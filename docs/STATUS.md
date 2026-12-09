@@ -2,7 +2,7 @@
 
 - ID: 8
 - Size: M
-- Current step: GATE 2 (waiting). Build, QA, code-review done.
+- Current step: DONE. Gate 2: keep local (no push/deploy). Sheet J9 summary written, D9 = done (2026-12-10).
 - Done criteria: แสดงเฉพาะการ์ดที่ถึงรอบวันนี้ และ test ของตัวคำนวณรอบผ่าน
 - Skill focus: อัลกอริทึมทบทวน, ฝึกอังกฤษ
 - Subtasks: 7/7 ticked in sheet 2026-12-10
