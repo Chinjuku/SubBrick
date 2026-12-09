@@ -61,6 +61,8 @@ const SCHEMA = {
 };
 
 export async function meanings(req, res) {
+  // JSON-only forces a CORS preflight, so other sites can't spend the key via a simple form/text POST
+  if (!String(req.headers['content-type']).startsWith('application/json')) return send(res, 415, { error: 'json_only' });
   let words;
   try {
     words = (await readJson(req)).words;
@@ -88,8 +90,12 @@ export async function meanings(req, res) {
       messages: [{ role: 'user', content: `word | sentence\n${list}` }],
     });
     if (msg.stop_reason === 'refusal') return send(res, 502, { error: 'refused', message: 'Claude ไม่ตอบคำขอนี้ พิมพ์ความหมายเองได้' });
-    const text = msg.content.find(b => b.type === 'text')?.text ?? '{}';
-    const items = JSON.parse(text).items ?? [];
+    let items;
+    try {
+      items = JSON.parse(msg.content.find(b => b.type === 'text')?.text ?? '').items ?? [];
+    } catch {
+      return send(res, 502, { error: 'bad_reply', message: `Claude ตอบไม่ครบ (${msg.stop_reason}) ลองติ๊กน้อยลงแล้วลองใหม่` });
+    }
     send(res, 200, { meanings: Object.fromEntries(items.map(i => [i.word.toLowerCase(), i.meaning])) });
   } catch (e) {
     if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) {

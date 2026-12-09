@@ -9,6 +9,7 @@ const BATCH = 50; // server accepts at most 50 words per meanings call
 
 async function getJson(res) {
   const body = await res.json().catch(() => ({}));
+  if (res.status === 404 && !body.error) throw new Error('หน้านี้ใช้ได้เฉพาะตอนรัน npm run dev');
   if (!res.ok) throw Object.assign(new Error(body.message || `ผิดพลาด (${res.status})`), { code: body.error });
   return body;
 }
@@ -25,7 +26,7 @@ export function renderImport(ctx) {
 
   root.append(
     h('form', { class: 'form', onsubmit: onFetch },
-      h('h1', {}, 'นำเข้าคำจาก YouTube'),
+      h('h1', {}, 'นำเข้าจาก YouTube'),
       h('label', { for: 'yt-url' }, 'ลิงก์คลิป (ต้องมีซับภาษาอังกฤษ)'),
       urlInput,
       h('div', { class: 'actions' }, fetchBtn),
@@ -55,10 +56,14 @@ export function renderImport(ctx) {
 
   const picked = () => video.words.filter(w => w.checked);
 
+  let filling = false;
   async function onFillMeanings() {
+    if (filling) return;
     const todo = picked().filter(w => !w.meaning.trim());
     if (!todo.length) return say('', 'ไม่มีคำที่ต้องเติมความหมาย');
     say('กำลังถาม Claude…');
+    filling = true;
+    draw();
     try {
       for (let i = 0; i < todo.length; i += BATCH) {
         const chunk = todo.slice(i, i + BATCH);
@@ -67,12 +72,14 @@ export function renderImport(ctx) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ words: chunk.map(({ word, sentence }) => ({ word, sentence })) }),
         }));
-        for (const w of chunk) if (meanings[w.word]) w.meaning = meanings[w.word];
+        // keep anything the user typed while waiting
+        for (const w of chunk) if (meanings[w.word] && !w.meaning.trim()) w.meaning = meanings[w.word];
       }
       say('เติมความหมายแล้ว ตรวจและแก้ได้ก่อนเพิ่ม');
     } catch (err) {
       say('', err.message);
     }
+    filling = false;
     draw();
   }
 
@@ -100,7 +107,7 @@ export function renderImport(ctx) {
     results.replaceChildren(
       h('h2', { class: 'video-title' }, video.title),
       h('div', { class: 'actions sticky' },
-        h('button', { type: 'button', class: 'btn', onclick: onFillMeanings, disabled: !n }, `เติมความหมายด้วย Claude (${n})`),
+        h('button', { type: 'button', class: 'btn', onclick: onFillMeanings, disabled: !n || filling }, `เติมความหมายด้วย Claude (${n})`),
         h('button', { type: 'button', class: 'btn primary', onclick: onAdd, disabled: !n }, `เพิ่ม ${n} การ์ด`),
       ),
       h('ul', { class: 'list' }, video.words.map((w, i) => h('li', { class: 'pick' },
@@ -110,10 +117,8 @@ export function renderImport(ctx) {
         ),
         h('span', { class: 'muted sentence' }, w.sentence, ' ',
           h('a', { href: timeLink(video.id, w.t), target: '_blank', rel: 'noopener', 'aria-label': `เปิดคลิปที่ ${formatTime(w.t)}` }, formatTime(w.t))),
-        w.checked && h('input', {
-          class: 'meaning-input', 'aria-label': `ความหมายของ ${w.word}`, placeholder: 'ความหมาย (ไทย)', value: w.meaning,
-          oninput: e => { w.meaning = e.target.value; },
-        }),
+        w.checked && h('label', { class: 'meaning-field' }, 'ความหมาย (ไทย)',
+          h('input', { class: 'meaning-input', value: w.meaning, oninput: e => { w.meaning = e.target.value; } })),
       ))),
     );
   }

@@ -27,10 +27,10 @@ export function formatTime(sec) {
 const ENTITIES = { '&amp;': '&', '&quot;': '"', '&#39;': "'", '&lt;': '<', '&gt;': '>', '&nbsp;': ' ' };
 const decode = s => s.replace(/&(?:amp|quot|#39|lt|gt|nbsp);/g, m => ENTITIES[m]);
 
-// youtube-transcript returns offsets in ms (srv3) or seconds (legacy XML).
-// shortcut: anything above 10h is read as ms, so a 10h+ video in seconds would be misread.
+// youtube-transcript returns offset/duration in ms (srv3) or seconds (legacy XML).
+// shortcut: a caption lasting >100 or starting past 10h is read as ms; fine for real captions.
 export function normalizeLines(raw) {
-  const ms = raw.some(l => l.offset > 36000);
+  const ms = raw.some(l => l.duration > 100 || l.offset > 36000);
   return raw
     .map(l => ({
       text: decode(decode(String(l.text))).replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim(),
@@ -49,13 +49,13 @@ function stems(w) {
   if (w.endsWith('ies')) out.push(w.slice(0, -3) + 'y');
   if (w.endsWith('ily')) out.push(w.slice(0, -3) + 'y');
   if (w.endsWith('ied')) out.push(w.slice(0, -3) + 'y');
-  for (const suf of ['ing', 'ed', 'es', 's', 'ly', 'er', 'est']) if (w.endsWith(suf) && w.length - suf.length >= 2) add(w.slice(0, -suf.length));
+  for (const suf of ['ing', 'ed', 'es', 's', 'ly', 'est']) if (w.endsWith(suf) && w.length - suf.length >= 2) add(w.slice(0, -suf.length));
   return out;
 }
 
 export function extractHardWords(lines, common, deckWords) {
   const deck = new Set(deckWords.map(w => w.toLowerCase().trim()));
-  const tokenize = text => text.split(/[^A-Za-z']+/).filter(Boolean);
+  const tokenize = text => text.replace(/[\u2018\u2019]/g, "'").split(/[^A-Za-z']+/).filter(Boolean);
   // a word that never appears lowercase is most likely a name (Nancy, Kerrigan)
   const lowerSeen = new Set(lines.flatMap(l => tokenize(l.text)).filter(tk => tk === tk.toLowerCase()));
   const seen = new Set();

@@ -82,7 +82,8 @@ a { color: var(--primary); }
 .pick-head { display: flex; align-items: center; gap: 8px; min-height: 48px; cursor: pointer; }
 .pick-head input { width: 24px; height: 24px; accent-color: var(--primary); margin: 0; }
 .sentence { font-size: 14px; padding-left: 32px; overflow-wrap: anywhere; }
+.meaning-field { display: grid; gap: 4px; margin-left: 32px; font-size: 14px; color: var(--muted); }
 .meaning-input {
-  margin-left: 32px; width: calc(100% - 32px); font: inherit; padding: 8px 16px;
+  width: 100%; min-height: 48px; font: inherit; font-size: 16px; padding: 8px 16px;
   border: 1px solid var(--border); border-radius: var(--r-btn); background: var(--card); color: var(--ink);
 }

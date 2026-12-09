@@ -30,7 +30,10 @@ describe('normalizeLines', () => {
     expect(out.map(l => l.t)).toEqual([1.5, 120]);
   });
   it('keeps second offsets', () => {
-    expect(normalizeLines([{ text: 'a', offset: 1.5 }, { text: 'b', offset: 300 }]).map(l => l.t)).toEqual([1.5, 300]);
+    expect(normalizeLines([{ text: 'a', offset: 1.5, duration: 2 }, { text: 'b', offset: 300, duration: 3 }]).map(l => l.t)).toEqual([1.5, 300]);
+  });
+  it('detects ms from duration on short clips', () => {
+    expect(normalizeLines([{ text: 'a', offset: 1500, duration: 2000 }, { text: 'b', offset: 20000, duration: 1800 }]).map(l => l.t)).toEqual([1.5, 20]);
   });
   it('decodes entities, drops [Music] tags and blank lines', () => {
     const out = normalizeLines([{ text: 'it&amp;#39;s [Music] fine', offset: 1 }, { text: '[Applause]', offset: 2 }, { text: '(Laughter)', offset: 3 }]);
@@ -67,6 +70,11 @@ describe('extractHardWords', () => {
       [{ text: 'Nancy Kerrigan skated', t: 1 }, { text: 'Gratitude helps; gratitude matters', t: 2 }],
       new Set(['helps', 'matters']), []).map(w => w.word);
     expect(words).toEqual(['skated', 'gratitude']);
+  });
+
+  it('ignores curly-apostrophe contractions and does not stem -er words', () => {
+    const words = extractHardWords([{ text: 'it doesn’t matter, isn’t it, summer corner', t: 1 }], new Set(['matter', 'sum', 'corn']), []).map(w => w.word);
+    expect(words).toEqual(['summer', 'corner']);
   });
 
   it('skips words already in the deck (case-insensitive) and short words / contractions', () => {
