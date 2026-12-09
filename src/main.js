@@ -3,6 +3,7 @@ import { dueCards } from './scheduler.js';
 import { today } from './clock.js';
 import { renderReview } from './review.js';
 import { renderManage } from './manage.js';
+import { renderImport } from './importer.js';
 
 const app = document.getElementById('app');
 const state = { cards: load(localStorage, today()) };
@@ -21,13 +22,14 @@ function updateCount() {
   document.getElementById('due-count').textContent = n ? String(n) : '';
 }
 
+const ROUTES = { '#/cards': ['tab-cards', renderManage], '#/import': ['tab-import', renderImport] };
+
 function route() {
-  const onCards = location.hash === '#/cards';
-  for (const [id, on] of [['tab-review', !onCards], ['tab-cards', onCards]]) {
-    const tab = document.getElementById(id);
-    on ? tab.setAttribute('aria-current', 'page') : tab.removeAttribute('aria-current');
+  const [tabId, render] = ROUTES[location.hash] ?? ['tab-review', renderReview];
+  for (const tab of document.querySelectorAll('.tabs a')) {
+    tab.id === tabId ? tab.setAttribute('aria-current', 'page') : tab.removeAttribute('aria-current');
   }
-  app.replaceChildren((onCards ? renderManage : renderReview)(ctx));
+  app.replaceChildren(render(ctx));
   app.querySelector('.card')?.focus({ preventScroll: true }); // Space flips without tabbing first
   updateCount();
 }

@@ -71,3 +71,18 @@ h1 { font-size: 20px; margin: 0 0 16px; }
 .row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--border); }
 .row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .row-text > * { overflow-wrap: anywhere; }
+
+a { color: var(--primary); }
+.source { text-align: center; font-size: 14px; margin: 8px 0 0; overflow-wrap: anywhere; }
+.status { margin: 16px 0 0; }
+.video-title { font-size: 16px; margin: 24px 0 8px; overflow-wrap: anywhere; }
+.sticky { position: sticky; top: 0; background: var(--bg); padding: 8px 0; margin-top: 0; z-index: 1; }
+.sticky .btn:disabled { opacity: .5; cursor: not-allowed; }
+.pick { display: grid; gap: 4px; padding: 8px 0; border-top: 1px solid var(--border); }
+.pick-head { display: flex; align-items: center; gap: 8px; min-height: 48px; cursor: pointer; }
+.pick-head input { width: 24px; height: 24px; accent-color: var(--primary); margin: 0; }
+.sentence { font-size: 14px; padding-left: 32px; overflow-wrap: anywhere; }
+.meaning-input {
+  margin-left: 32px; width: calc(100% - 32px); font: inherit; padding: 8px 16px;
+  border: 1px solid var(--border); border-radius: var(--r-btn); background: var(--card); color: var(--ink);
+}

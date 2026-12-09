@@ -1,6 +1,7 @@
 import { h } from './dom.js';
 import { dueCards, answer, nextDue } from './scheduler.js';
 import { today } from './clock.js';
+import { formatTime } from './youtube.js';
 
 const thaiDate = s => new Date(s + 'T12:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
 
@@ -44,8 +45,7 @@ export function renderReview(ctx) {
     const face = flipped
       ? [h('span', { class: 'word small' }, card.word),
          h('span', { class: 'meaning' }, card.meaning),
-         card.example && h('span', { class: 'example' }, card.example),
-         card.source?.url && h('span', { class: 'muted source' }, `จาก: ${card.source.title || card.source.url}`)]
+         card.example && h('span', { class: 'example' }, card.example)]
       : [h('span', { class: 'word' }, card.word), h('span', { class: 'hint muted' }, 'แตะเพื่อดูความหมาย')];
 
     const btn = h('button', {
@@ -56,6 +56,10 @@ export function renderReview(ctx) {
     root.replaceChildren(
       h('p', { class: 'muted progress' }, `เหลือ ${due.length} ใบ · กล่อง ${card.box}`),
       btn,
+      // a link can't live inside the card <button>, so the clip source sits below it
+      flipped && card.source?.url && h('p', { class: 'source muted' }, 'จาก: ',
+        h('a', { href: card.source.url, target: '_blank', rel: 'noopener' },
+          `${card.source.title} @ ${formatTime(card.source.t)}`)),
       h('div', { class: 'actions', hidden: !flipped },
         h('button', { class: 'btn primary', onclick: () => grade(true) }, 'จำได้ (1)'),
         h('button', { class: 'btn ghost-danger', onclick: () => grade(false) }, 'จำไม่ได้ (2)'),
