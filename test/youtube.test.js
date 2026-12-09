@@ -33,7 +33,7 @@ describe('normalizeLines', () => {
     expect(normalizeLines([{ text: 'a', offset: 1.5 }, { text: 'b', offset: 300 }]).map(l => l.t)).toEqual([1.5, 300]);
   });
   it('decodes entities, drops [Music] tags and blank lines', () => {
-    const out = normalizeLines([{ text: 'it&amp;#39;s [Music] fine', offset: 1 }, { text: '[Applause]', offset: 2 }]);
+    const out = normalizeLines([{ text: 'it&amp;#39;s [Music] fine', offset: 1 }, { text: '[Applause]', offset: 2 }, { text: '(Laughter)', offset: 3 }]);
     expect(out).toEqual([{ text: "it's fine", t: 1 }]);
   });
 });
@@ -60,6 +60,13 @@ describe('extractHardWords', () => {
   it('treats simple inflections of common words as common', () => {
     const words = extractHardWords(lines, common, []).map(w => w.word);
     for (const w of ['running', 'studies', 'happily', 'used']) expect(words).not.toContain(w);
+  });
+
+  it('drops likely names: words never seen in lowercase', () => {
+    const words = extractHardWords(
+      [{ text: 'Nancy Kerrigan skated', t: 1 }, { text: 'Gratitude helps; gratitude matters', t: 2 }],
+      new Set(['helps', 'matters']), []).map(w => w.word);
+    expect(words).toEqual(['skated', 'gratitude']);
   });
 
   it('skips words already in the deck (case-insensitive) and short words / contractions', () => {

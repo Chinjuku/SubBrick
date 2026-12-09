@@ -33,7 +33,7 @@ export function normalizeLines(raw) {
   const ms = raw.some(l => l.offset > 36000);
   return raw
     .map(l => ({
-      text: decode(decode(String(l.text))).replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim(),
+      text: decode(decode(String(l.text))).replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim(),
       t: ms ? l.offset / 1000 : l.offset,
     }))
     .filter(l => l.text);
@@ -55,13 +55,16 @@ function stems(w) {
 
 export function extractHardWords(lines, common, deckWords) {
   const deck = new Set(deckWords.map(w => w.toLowerCase().trim()));
+  const tokenize = text => text.split(/[^A-Za-z']+/).filter(Boolean);
+  // a word that never appears lowercase is most likely a name (Nancy, Kerrigan)
+  const lowerSeen = new Set(lines.flatMap(l => tokenize(l.text)).filter(tk => tk === tk.toLowerCase()));
   const seen = new Set();
   const out = [];
   for (const { text, t } of lines) {
-    for (const token of text.split(/[^A-Za-z']+/)) {
+    for (const token of tokenize(text)) {
       if (token.includes("'")) continue;
       const w = token.toLowerCase();
-      if (w.length < 3 || seen.has(w) || deck.has(w)) continue;
+      if (w.length < 3 || seen.has(w) || deck.has(w) || !lowerSeen.has(w)) continue;
       seen.add(w);
       if (stems(w).some(s => common.has(s))) continue;
       out.push({ word: w, sentence: text, t });
