@@ -1,0 +1,71 @@
+import { describe, it, expect } from 'vitest';
+import { parseVideoId, timeLink, formatTime, normalizeLines, extractHardWords } from '../src/youtube.js';
+
+describe('parseVideoId', () => {
+  it.each([
+    ['https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'dQw4w9WgXcQ'],
+    ['https://youtube.com/watch?feature=share&v=dQw4w9WgXcQ&t=30', 'dQw4w9WgXcQ'],
+    ['https://youtu.be/dQw4w9WgXcQ?si=abc', 'dQw4w9WgXcQ'],
+    ['https://m.youtube.com/shorts/dQw4w9WgXcQ', 'dQw4w9WgXcQ'],
+    ['https://www.youtube.com/embed/dQw4w9WgXcQ', 'dQw4w9WgXcQ'],
+    ['  dQw4w9WgXcQ ', 'dQw4w9WgXcQ'],
+  ])('%s', (url, id) => expect(parseVideoId(url)).toBe(id));
+
+  it.each(['', 'hello', 'https://vimeo.com/123', 'https://evil.com/watch?v=dQw4w9WgXcQ', 'https://youtube.com/watch?v=short'])(
+    'rejects %s', url => expect(parseVideoId(url)).toBeNull());
+});
+
+describe('time helpers', () => {
+  it('timeLink floors seconds', () => expect(timeLink('abc', 75.9)).toBe('https://youtu.be/abc?t=75'));
+  it('formatTime', () => {
+    expect(formatTime(5)).toBe('0:05');
+    expect(formatTime(75.9)).toBe('1:15');
+    expect(formatTime(3725)).toBe('1:02:05');
+  });
+});
+
+describe('normalizeLines', () => {
+  it('converts ms offsets to seconds when values are clearly ms', () => {
+    const out = normalizeLines([{ text: 'a', offset: 1500 }, { text: 'b', offset: 120000 }]);
+    expect(out.map(l => l.t)).toEqual([1.5, 120]);
+  });
+  it('keeps second offsets', () => {
+    expect(normalizeLines([{ text: 'a', offset: 1.5 }, { text: 'b', offset: 300 }]).map(l => l.t)).toEqual([1.5, 300]);
+  });
+  it('decodes entities, drops [Music] tags and blank lines', () => {
+    const out = normalizeLines([{ text: 'it&amp;#39;s [Music] fine', offset: 1 }, { text: '[Applause]', offset: 2 }]);
+    expect(out).toEqual([{ text: "it's fine", t: 1 }]);
+  });
+});
+
+describe('extractHardWords', () => {
+  const common = new Set(['the', 'run', 'make', 'happy', 'study', 'big', 'was', 'very', 'she', 'and', 'use']);
+  const lines = [
+    { text: 'She was running very fast', t: 1 },
+    { text: 'The meticulous analysis was BIG', t: 5 },
+    { text: 'Meticulous again and studies, happily used', t: 9 },
+    { text: "don't serendipity", t: 12 },
+  ];
+
+  it('keeps rare words once, with first sentence and time, in order', () => {
+    expect(extractHardWords(lines, common, [])).toEqual([
+      { word: 'fast', sentence: 'She was running very fast', t: 1 },
+      { word: 'meticulous', sentence: 'The meticulous analysis was BIG', t: 5 },
+      { word: 'analysis', sentence: 'The meticulous analysis was BIG', t: 5 },
+      { word: 'again', sentence: 'Meticulous again and studies, happily used', t: 9 },
+      { word: 'serendipity', sentence: "don't serendipity", t: 12 },
+    ]);
+  });
+
+  it('treats simple inflections of common words as common', () => {
+    const words = extractHardWords(lines, common, []).map(w => w.word);
+    for (const w of ['running', 'studies', 'happily', 'used']) expect(words).not.toContain(w);
+  });
+
+  it('skips words already in the deck (case-insensitive) and short words / contractions', () => {
+    const words = extractHardWords(lines, common, ['Meticulous', 'figure out']).map(w => w.word);
+    expect(words).not.toContain('meticulous');
+    expect(words).not.toContain("don't");
+    expect(words).not.toContain('don');
+  });
+});

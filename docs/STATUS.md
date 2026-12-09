@@ -20,3 +20,16 @@ Idea (not in scope): import hard words from YouTube/Netflix subtitles with sourc
 - Browser QA: seed 30, flip, know/forget update box+due, answered card leaves queue, add/edit/delete persist after reload, empty state shows next due, 375px no overflow, Space/1/2 keys.
 - Code review (standards + spec) fixed: today() moved to clock.js, grade the shown card, card focus on load, no aria-label override, buttons 48px, meaning 20px, [hidden] fix, corrupt data backed up to flashcards.v1.corrupt.
 - Not done: unslop + qa-test skills not run formally (manual browser QA instead); spacing nits; .claude hook points to parent template script (by design of template).
+
+## Add-on: YouTube import (started 2026-12-10)
+- Current step: GATE 1 for add-on (waiting)
+Q: New project name → A: Flashcard คำศัพท์ทบทวนตามรอบ + ดึงคำจาก YouTube
+Q: Add-on scope → A: YouTube paste-link only (no extension, no Netflix)
+Q: Thai meaning source → A: Claude API (Haiku) with user's key in .env, server side only
+Q: Sheet status → A: back to doing
+Q: Transcript fetch → A: npm youtube-transcript
+Q: Server → A: local only, endpoint inside Vite dev server (npm run dev)
+Q: "Hard" word → A: not in top 3,000 most common words
+Q: API key → A: user has none yet; I never type or read the key
+Q: Word list → A: google-10000-english (no-swears), first 3,000, downloaded once and committed
+Q: No key / Claude fails → A: still add card, user types meaning

@@ -1,0 +1,71 @@
+// Pure helpers for the YouTube import (no DOM, no network) so both the dev server and the page can use them.
+
+const ID = /^[A-Za-z0-9_-]{11}$/;
+const HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be']);
+
+export function parseVideoId(input) {
+  const s = String(input).trim();
+  if (ID.test(s)) return s;
+  let url;
+  try { url = new URL(s); } catch { return null; }
+  if (!HOSTS.has(url.hostname)) return null;
+  const id = url.hostname === 'youtu.be'
+    ? url.pathname.slice(1)
+    : url.searchParams.get('v') ?? url.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1];
+  return id && ID.test(id) ? id : null;
+}
+
+export const timeLink = (id, t) => `https://youtu.be/${id}?t=${Math.floor(t)}`;
+
+export function formatTime(sec) {
+  const s = Math.floor(sec);
+  const [h, m, r] = [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60];
+  const pad = n => String(n).padStart(2, '0');
+  return h ? `${h}:${pad(m)}:${pad(r)}` : `${m}:${pad(r)}`;
+}
+
+const ENTITIES = { '&amp;': '&', '&quot;': '"', '&#39;': "'", '&lt;': '<', '&gt;': '>', '&nbsp;': ' ' };
+const decode = s => s.replace(/&(?:amp|quot|#39|lt|gt|nbsp);/g, m => ENTITIES[m]);
+
+// youtube-transcript returns offsets in ms (srv3) or seconds (legacy XML).
+// shortcut: anything above 10h is read as ms, so a 10h+ video in seconds would be misread.
+export function normalizeLines(raw) {
+  const ms = raw.some(l => l.offset > 36000);
+  return raw
+    .map(l => ({
+      text: decode(decode(String(l.text))).replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim(),
+      t: ms ? l.offset / 1000 : l.offset,
+    }))
+    .filter(l => l.text);
+}
+
+// Candidate base forms for simple English inflections (running -> run, studies -> study, used -> use)
+function stems(w) {
+  const out = [w];
+  const add = (base) => {
+    out.push(base, base + 'e');
+    if (/([b-df-hj-np-tv-z])\1$/.test(base)) out.push(base.slice(0, -1));
+  };
+  if (w.endsWith('ies')) out.push(w.slice(0, -3) + 'y');
+  if (w.endsWith('ily')) out.push(w.slice(0, -3) + 'y');
+  if (w.endsWith('ied')) out.push(w.slice(0, -3) + 'y');
+  for (const suf of ['ing', 'ed', 'es', 's', 'ly', 'er', 'est']) if (w.endsWith(suf) && w.length - suf.length >= 2) add(w.slice(0, -suf.length));
+  return out;
+}
+
+export function extractHardWords(lines, common, deckWords) {
+  const deck = new Set(deckWords.map(w => w.toLowerCase().trim()));
+  const seen = new Set();
+  const out = [];
+  for (const { text, t } of lines) {
+    for (const token of text.split(/[^A-Za-z']+/)) {
+      if (token.includes("'")) continue;
+      const w = token.toLowerCase();
+      if (w.length < 3 || seen.has(w) || deck.has(w)) continue;
+      seen.add(w);
+      if (stems(w).some(s => common.has(s))) continue;
+      out.push({ word: w, sentence: text, t });
+    }
+  }
+  return out;
+}

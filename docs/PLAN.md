@@ -22,3 +22,13 @@ Contract (src/scheduler.js, pure, no DOM):
 Sheet ticks: after each verified task. Mapping: T3->1, T4->2, T5->3,4, T2->5 (algorithm), T6->6, T2 tests->7.
 Skill: tdd for T2/T3; ponytail for all code; unslop in polish; qa-test + code-review at the end.
 No deploy task (not in sheet; not planned).
+
+## Add-on plan (sequential)
+| # | Task (sheet #) | Files | Verify |
+|---|---|---|---|
+| A1 | Word list: download google-10000-english no-swears, keep first 3,000 | src/data/common3000.txt | wc -l = 3000 |
+| A2 | Pure logic, tests-first: parseVideoId(url), extractHardWords(lines, common, deck), timeLink(id,t), formatTime (9) | src/youtube.js, test/youtube.test.js | vitest |
+| A3 | Dev endpoints /api/transcript and /api/meanings (Vite plugin, .env key, errors as JSON) (8,11) | vite.config.js, server/api.js, .env.example | curl real video; meanings without key -> 503 JSON |
+| A4 | Import page: paste URL, list hard words with sentence + time, tick, fill meanings, add (10) | src/importer.js, main.js, index.html | browser with real video |
+| A5 | Card back source link (12) | src/review.js | click opens youtu.be at the right second |
+Claude call: Haiku, one request for all ticked words, JSON out. Key only read on server; .env gitignored.
