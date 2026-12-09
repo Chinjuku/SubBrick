@@ -22,7 +22,10 @@ Idea (not in scope): import hard words from YouTube/Netflix subtitles with sourc
 - Not done: unslop + qa-test skills not run formally (manual browser QA instead); spacing nits; .claude hook points to parent template script (by design of template).
 
 ## Add-on: YouTube import (started 2026-12-10)
-- Current step: GATE 1 for add-on (waiting)
+- Gate 1 for add-on: approved. A1-A5 built (commits d21e670, f2923a6, e170fc8), review fixes d1ddd50. 38 tests pass, build OK, bundle has no key/SDK.
+- Sheet: tasks 8, 9, 10, 12 ticked. Task 11 (Claude meanings) open: no-key path verified, real call untested until the user adds ANTHROPIC_API_KEY to .env (or runs `ant auth login`).
+- Known limits: dev-server only (npm run dev); word filter is heuristic (simple stemming, names = never-lowercase words).
+- Current step: GATE 2 for add-on (waiting)
 Q: New project name → A: Flashcard คำศัพท์ทบทวนตามรอบ + ดึงคำจาก YouTube
 Q: Add-on scope → A: YouTube paste-link only (no extension, no Netflix)
 Q: Thai meaning source → A: Claude API (Haiku) with user's key in .env, server side only
