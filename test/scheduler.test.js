@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { newCard, answer, isDue, dueCards, addDays, toDateStr } from '../src/scheduler.js';
+import { newCard, answer, isDue, dueCards, nextDue, addDays, toDateStr } from '../src/scheduler.js';
 
 const T = '2026-12-10';
 
@@ -41,6 +41,11 @@ describe('scheduler', () => {
   it('dueCards keeps only due cards', () => {
     const cards = [{ id: 'a', due: T }, { id: 'b', due: '2027-01-01' }, { id: 'c', due: '2026-11-01' }];
     expect(dueCards(cards, T).map(c => c.id)).toEqual(['a', 'c']);
+  });
+
+  it('nextDue gives the earliest due date', () => {
+    expect(nextDue([{ due: '2026-12-20' }, { due: '2026-12-12' }])).toBe('2026-12-12');
+    expect(nextDue([])).toBeUndefined();
   });
 
   it('addDays crosses month and year ends', () => {

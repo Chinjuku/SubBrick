@@ -4,7 +4,6 @@ const MAX_BOX = 3;
 
 const pad = n => String(n).padStart(2, '0');
 export const toDateStr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-export const today = () => toDateStr(new Date());
 
 export function addDays(dateStr, days) {
   const [y, m, d] = dateStr.split('-').map(Number);
@@ -24,3 +23,4 @@ export function answer(card, correct, day) {
 // YYYY-MM-DD strings compare correctly as text
 export const isDue = (card, day) => card.due <= day;
 export const dueCards = (cards, day) => cards.filter(c => isDue(c, day));
+export const nextDue = cards => cards.map(c => c.due).sort()[0];

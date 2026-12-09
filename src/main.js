@@ -1,5 +1,6 @@
 import { load, save } from './store.js';
-import { today, dueCards } from './scheduler.js';
+import { dueCards } from './scheduler.js';
+import { today } from './clock.js';
 import { renderReview } from './review.js';
 import { renderManage } from './manage.js';
 
@@ -27,6 +28,7 @@ function route() {
     on ? tab.setAttribute('aria-current', 'page') : tab.removeAttribute('aria-current');
   }
   app.replaceChildren((onCards ? renderManage : renderReview)(ctx));
+  app.querySelector('.card')?.focus({ preventScroll: true }); // Space flips without tabbing first
   updateCount();
 }
 

@@ -1,5 +1,6 @@
 import { h } from './dom.js';
-import { today, newCard } from './scheduler.js';
+import { newCard } from './scheduler.js';
+import { today } from './clock.js';
 
 export function renderManage(ctx) {
   const root = h('section', { class: 'manage' });

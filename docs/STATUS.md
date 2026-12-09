@@ -2,7 +2,7 @@
 
 - ID: 8
 - Size: M
-- Current step: GATE 1 (waiting for approval)
+- Current step: Build done (T1-T6), QA + code-review next. Gate 1 approved 2026-12-10.
 - Done criteria: แสดงเฉพาะการ์ดที่ถึงรอบวันนี้ และ test ของตัวคำนวณรอบผ่าน
 - Skill focus: อัลกอริทึมทบทวน, ฝึกอังกฤษ
 - Subtasks: 0/7 done (see Tasks sheet, ID 8)

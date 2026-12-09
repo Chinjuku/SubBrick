@@ -31,6 +31,7 @@ describe('store', () => {
   it('survives corrupt JSON by returning [] without throwing', () => {
     s.setItem(KEY, '{not json');
     expect(load(s, '2026-12-10')).toEqual([]);
+    expect(s.getItem(KEY + '.corrupt')).toBe('{not json');
   });
 
   it('seed has about 30 complete words', () => {

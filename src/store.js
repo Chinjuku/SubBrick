@@ -15,6 +15,7 @@ export function load(storage, day) {
     const cards = JSON.parse(raw);
     return Array.isArray(cards) ? cards : [];
   } catch {
+    storage.setItem(KEY + '.corrupt', raw); // keep unreadable data before the next save overwrites it
     return [];
   }
 }

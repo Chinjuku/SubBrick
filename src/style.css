@@ -4,6 +4,7 @@
   --r-card: 14px; --r-btn: 10px; --shadow: 0 1px 3px rgba(0,0,0,.08);
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; } /* .btn's inline-flex would otherwise show hidden buttons */
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
@@ -36,7 +37,7 @@ h1 { font-size: 20px; margin: 0 0 16px; }
 }
 .word { font-size: 32px; font-weight: 600; overflow-wrap: anywhere; }
 .word.small { font-size: 20px; color: var(--muted); }
-.meaning { font-size: 24px; font-weight: 600; }
+.meaning { font-size: 20px; font-weight: 600; }
 .example { font-style: italic; color: var(--muted); }
 .hint, .source { font-size: 14px; }
 @keyframes fade { from { opacity: .4; transform: scale(.99); } to { opacity: 1; transform: none; } }
@@ -52,7 +53,7 @@ h1 { font-size: 20px; margin: 0 0 16px; }
 }
 .btn.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .btn.ghost-danger { color: var(--danger); border-color: var(--danger); }
-.btn.small { min-height: 44px; padding: 0 12px; font-weight: 400; }
+.btn.small { min-height: 48px; padding: 0 16px; font-weight: 400; }
 
 .empty { text-align: center; padding: 48px 0; }
 .empty .btn { margin-top: 16px; }
