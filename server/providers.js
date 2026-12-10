@@ -6,9 +6,10 @@ export class ProviderError extends Error {
   constructor(http, code, message) { super(message); this.http = http; this.code = code; }
 }
 
-const INSTRUCTION = 'You give short Thai meanings (1-6 Thai words) for English words, matching the sense used in the given sentence from a video transcript. Return one item per input word, keeping the word exactly as given.';
+export const POS = ['n.', 'v.', 'adj.', 'adv.', 'prep.', 'conj.', 'pron.', 'interj.', 'other'];
+const INSTRUCTION = 'You give short Thai meanings (1-6 Thai words) for English words, matching the sense used in the given sentence from a video transcript, plus the part of speech as used in that sentence. Return one item per input word, keeping the word exactly as given.';
 
-const item = { type: 'object', properties: { word: { type: 'string' }, meaning: { type: 'string' } }, required: ['word', 'meaning'] };
+const item = { type: 'object', properties: { word: { type: 'string' }, meaning: { type: 'string' }, pos: { type: 'string', enum: POS } }, required: ['word', 'meaning', 'pos'] };
 const schema = extra => ({ type: 'object', properties: { items: { type: 'array', items: { ...item, ...extra } } }, required: ['items'], ...extra });
 
 export const GEMINI_MODEL_DEFAULT = 'gemini-3.5-flash-lite'; // cheapest current model per ai.google.dev/gemini-api/docs/models
@@ -63,7 +64,7 @@ async function gemini(prompt, env = process.env, retryMs = 1500) {
       throw new ProviderError(502, 'ai_error', 'เรียก Gemini ไม่ได้ (เน็ตหรือหมดเวลา)');
     }
     // Gemini sometimes answers 500/503 when busy; a short retry usually clears it
-    if ((res.status === 500 || res.status === 503) && attempt < 3) { await new Promise(r => setTimeout(r, retryMs * attempt)); continue; }
+    if ((res.status === 500 || res.status === 503) && attempt < 4) { await new Promise(r => setTimeout(r, retryMs * attempt)); continue; }
     break;
   }
   if (res.status === 429) throw new ProviderError(429, 'rate_limited', 'เรียก Gemini ถี่เกินไป ลองใหม่อีกครั้ง');

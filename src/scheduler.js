@@ -11,8 +11,8 @@ export function addDays(dateStr, days) {
   return toDateStr(new Date(y, m - 1, d + days, 12));
 }
 
-export function newCard({ word, meaning, example = '', source }, day) {
-  return { id: crypto.randomUUID(), word, meaning, example, ...(source && { source }), box: 1, due: day };
+export function newCard({ word, meaning, example = '', pos, source }, day) {
+  return { id: crypto.randomUUID(), word, meaning, example, ...(pos && { pos }), ...(source && { source }), box: 1, due: day };
 }
 
 export function answer(card, correct, day) {

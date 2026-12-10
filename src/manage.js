@@ -71,7 +71,7 @@ export function renderManage(ctx) {
       h('li', { class: 'muted list-head' }, `ทั้งหมด ${ctx.cards.length} ใบ`),
       ...ctx.cards.map(card => h('li', { class: 'row' },
         h('div', { class: 'row-text' },
-          h('strong', {}, card.word),
+          h('strong', {}, card.word, card.pos && h('span', { class: 'pos' }, card.pos)),
           h('span', { class: 'muted' }, card.meaning),
         ),
         h('button', { class: 'btn small ghost', onclick: () => edit(card), 'aria-label': `แก้ไข ${card.word}` }, 'แก้ไข'),

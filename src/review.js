@@ -43,7 +43,7 @@ export function renderReview(ctx) {
     }
     const card = due[0];
     const face = flipped
-      ? [h('span', { class: 'word small' }, card.word),
+      ? [h('span', { class: 'word small' }, card.word, card.pos && h('span', { class: 'pos' }, card.pos)),
          h('span', { class: 'meaning' }, card.meaning),
          card.example && h('span', { class: 'example' }, card.example)]
       : [h('span', { class: 'word' }, card.word), h('span', { class: 'hint muted' }, 'แตะเพื่อดูความหมาย')];
@@ -53,7 +53,8 @@ export function renderReview(ctx) {
       onclick: () => { flipped = !flipped; draw(true); },
     }, face);
 
-    root.replaceChildren(
+    // replaceChildren turns false/undefined into the text "false"/"undefined", so drop the empty slots
+    root.replaceChildren(...[
       h('p', { class: 'muted progress' }, `เหลือ ${due.length} ใบ · กล่อง ${card.box}`),
       btn,
       // a link can't live inside the card <button>, so the clip source sits below it
@@ -64,7 +65,7 @@ export function renderReview(ctx) {
         h('button', { class: 'btn primary', onclick: () => grade(true) }, 'จำได้ (1)'),
         h('button', { class: 'btn ghost-danger', onclick: () => grade(false) }, 'จำไม่ได้ (2)'),
       ),
-    );
+    ].filter(Boolean));
     if (focusCard) btn.focus({ preventScroll: true });
   }
 

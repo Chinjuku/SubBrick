@@ -55,7 +55,7 @@ describe('gemini provider', () => {
     expect({ http: err.http, code: err.code }).toEqual({ http, code });
   });
 
-  it('retries a busy 503 and succeeds; gives up after 3 tries', async () => {
+  it('retries a busy 503 and succeeds; gives up after 4 tries', async () => {
     const ok = { candidates: [{ content: { parts: [{ text: '{"items":[]}' }] } }] };
     const f = vi.fn().mockResolvedValueOnce(new Response('{}', { status: 503 })).mockResolvedValueOnce(new Response(JSON.stringify(ok), { status: 200 }));
     vi.stubGlobal('fetch', f);
@@ -64,7 +64,7 @@ describe('gemini provider', () => {
     const g = vi.fn().mockImplementation(async () => new Response('{}', { status: 503 }));
     vi.stubGlobal('fetch', g);
     await expect(fillMeanings('x', env, 1)).rejects.toMatchObject({ http: 502, code: 'ai_error' });
-    expect(g).toHaveBeenCalledTimes(3);
+    expect(g).toHaveBeenCalledTimes(4);
   });
 
   it('blocked prompt -> refused; MAX_TOKENS marked truncated', async () => {

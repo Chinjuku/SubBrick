@@ -3,6 +3,13 @@ import { newCard, answer, isDue, dueCards, nextDue, addDays, toDateStr } from '.
 
 const T = '2026-12-10';
 
+describe('newCard pos', () => {
+  it('keeps part of speech only when given', () => {
+    expect(newCard({ word: 'a', meaning: 'b', pos: 'adj.' }, '2026-01-01').pos).toBe('adj.');
+    expect('pos' in newCard({ word: 'a', meaning: 'b' }, '2026-01-01')).toBe(false);
+  });
+});
+
 describe('scheduler', () => {
   it('new card starts in box 1 and is due today', () => {
     const c = newCard({ word: 'vivid', meaning: 'สดใส', example: '' }, T);

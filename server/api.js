@@ -1,7 +1,7 @@
 // Dev-server endpoints (run inside `npm run dev` only). AI keys stay here, never in the browser bundle.
 import { fetchTranscript } from 'youtube-transcript';
 import { parseVideoId, normalizeLines } from '../src/youtube.js';
-import { fillMeanings, ProviderError } from './providers.js';
+import { fillMeanings, ProviderError, POS } from './providers.js';
 
 const MAX_WORDS = 50;
 const MAX_BODY = 20_000;
@@ -66,7 +66,8 @@ export async function meanings(req, res) {
     } catch {
       return send(res, 502, { error: 'bad_reply', message: `AI ตอบไม่ครบ${truncated ? ' (ยาวเกินกำหนด)' : ''} ลองติ๊กน้อยลงแล้วลองใหม่` });
     }
-    send(res, 200, { meanings: Object.fromEntries(items.map(i => [String(i.word).toLowerCase(), i.meaning])) });
+    // pos 'other' (or anything unexpected) is dropped so the card just shows no tag
+    send(res, 200, { meanings: Object.fromEntries(items.map(i => [String(i.word).toLowerCase(), { meaning: i.meaning, pos: POS.includes(i.pos) && i.pos !== 'other' ? i.pos : '' }])) });
   } catch (e) {
     if (e instanceof ProviderError) return send(res, e.http, { error: e.code, message: e.message });
     send(res, 502, { error: 'ai_error', message: 'เรียก AI ไม่สำเร็จ พิมพ์ความหมายเองได้' });

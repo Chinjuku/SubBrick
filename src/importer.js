@@ -54,7 +54,8 @@ export function renderImport(ctx) {
       if (words.length) {
         watch = renderWatch(video, {
           onAdd: w => { addWords([w]); say(`เพิ่ม "${w.word}" แล้ว`); safeDraw(); },
-          onFirstPlay: () => fillMeanings(video.words), // one background call for all words, only once playback starts
+          onFirstPlay: () => fillMeanings(video.words), // background fill for all words, only once playback starts
+          onVisible: ensureMeanings,
         });
         watchBox.replaceChildren(watch.el);
       }
@@ -69,6 +70,15 @@ export function renderImport(ctx) {
   const picked = () => video.words.filter(w => w.checked);
 
   let filling = false;
+  // words shown live that still have no meaning get one retry each (the background fill may have failed on a busy AI)
+  const tried = new Set();
+  function ensureMeanings(words) {
+    if (filling) return;
+    const todo = words.filter(w => !w.meaning.trim() && !tried.has(w));
+    if (!todo.length) return;
+    todo.forEach(w => tried.add(w));
+    fillMeanings(todo);
+  }
   const safeDraw = () => { if (!results.contains(document.activeElement)) draw(); };
 
   async function fillMeanings(list) {
@@ -78,22 +88,29 @@ export function renderImport(ctx) {
     say('กำลังถาม AI…');
     filling = true;
     safeDraw();
-    try {
-      for (let i = 0; i < todo.length; i += BATCH) {
-        const chunk = todo.slice(i, i + BATCH);
+    let lastErr = '';
+    for (let i = 0; i < todo.length; i += BATCH) {
+      const chunk = todo.slice(i, i + BATCH);
+      try {
         const { meanings } = await getJson(await fetch('/api/meanings', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ words: chunk.map(({ word, sentence }) => ({ word, sentence })) }),
         }));
-        // keep anything the user typed while waiting
-        for (const w of chunk) if (meanings[w.word] && !w.meaning.trim()) w.meaning = meanings[w.word];
+        for (const w of chunk) {
+          const m = meanings[w.word];
+          if (m?.pos) w.pos = m.pos;
+          // keep anything the user typed while waiting
+          if (m?.meaning && !w.meaning.trim()) w.meaning = m.meaning;
+        }
         watch?.refreshMeanings();
+      } catch (err) {
+        lastErr = err.message; // keep going: later chunks may still work
+        if (err.code === 'no_key') break;
       }
-      say('เติมความหมายแล้ว ตรวจและแก้ได้ก่อนเพิ่ม');
-    } catch (err) {
-      say('', err.message);
     }
+    if (lastErr) say('', `${lastErr} (คำที่ขึ้นมาแล้วไม่มีความหมาย จะลองถามใหม่ให้ทีละคำ หรือพิมพ์เองได้)`);
+    else say('เติมความหมายแล้ว ตรวจและแก้ได้ก่อนเพิ่ม');
     filling = false;
     safeDraw();
   }
@@ -103,6 +120,7 @@ export function renderImport(ctx) {
     const cards = list.map(w => newCard({
       word: w.word,
       meaning: w.meaning.trim(),
+      pos: w.pos,
       example: w.sentence,
       source: { title: video.title, url: timeLink(video.id, w.t), t: w.t },
     }, day));
@@ -133,6 +151,7 @@ export function renderImport(ctx) {
         h('label', { class: 'pick-head' },
           h('input', { type: 'checkbox', checked: w.checked, onchange: e => { w.checked = e.target.checked; draw(); focusRow(i); } }),
           h('strong', {}, w.word),
+          w.pos && h('span', { class: 'pos' }, w.pos),
         ),
         h('span', { class: 'muted sentence' }, w.sentence, ' ',
           h('a', { href: timeLink(video.id, w.t), target: '_blank', rel: 'noopener', 'aria-label': `เปิดคลิปที่ ${formatTime(w.t)}` }, formatTime(w.t))),
