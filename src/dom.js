@@ -9,3 +9,6 @@ export function h(tag, props = {}, ...children) {
   for (const c of children.flat()) if (c != null && c !== false) el.append(c);
   return el;
 }
+
+// replaceChildren prints `false`/`undefined` as text, so empty slots (a && b) must be dropped first
+export const fill = (el, ...children) => el.replaceChildren(...children.flat().filter(c => c != null && c !== false));

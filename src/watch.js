@@ -16,7 +16,7 @@ function loadApi() {
 
 // video.words is read fresh on every tick.
 // lookup(word) -> existing card or undefined; onSave(word) -> true if saved, false if it turned out to be a duplicate.
-export function renderWatch(video, { lookup, onSave, onFirstPlay, onVisible, onReset }) {
+export function renderWatch(video, { lookup, onSave, onKnown, onFirstPlay, onVisible, onReset }) {
   const status = h('p', { class: 'muted', role: 'status' });
   const error = h('p', { class: 'error', role: 'alert' });
   const count = h('span', { class: 'muted' });
@@ -52,7 +52,7 @@ export function renderWatch(video, { lookup, onSave, onFirstPlay, onVisible, onR
 
   // "save all": the words in the log (already filtered by level) that are not in the deck yet and have a meaning
   const shownWords = () => (blocked ? video.words : logWords(video.words, player?.getCurrentTime?.() ?? 0)).filter(levelOn);
-  const open = ws => ws.filter(w => !w.saved && !lookup(w.word));
+  const open = ws => ws.filter(w => !w.saved && !w.known && !lookup(w.word));
 
   function drawBulk() {
     const todo = open(shownWords()), ready = todo.filter(w => w.meaning.trim());
@@ -96,11 +96,16 @@ export function renderWatch(video, { lookup, onSave, onFirstPlay, onVisible, onR
   function paintState(w) {
     const e = entries.get(w);
     const dup = !w.saved && lookup(w.word);
+    const setKnown = on => { w.known = on; onKnown(w, on); paintState(w); drawBulk(); };
     e.state.replaceChildren(w.saved
       ? h('p', { class: 'entry-note ok' }, '✓ เก็บแล้ว')
-      : dup
-        ? h('p', { class: 'entry-note' }, `มีในเด็คแล้ว · ${dup.meaning}`)
-        : h('button', { type: 'button', class: 'btn primary', onclick: () => saveClicked(w) }, 'เก็บคำนี้'));
+      : w.known
+        ? h('div', { class: 'actions' }, h('p', { class: 'entry-note' }, 'รู้แล้ว · ไม่ขึ้นในคลิปอื่น'), h('button', { type: 'button', class: 'btn small', onclick: () => setKnown(false) }, 'ยกเลิก'))
+        : dup
+          ? h('p', { class: 'entry-note' }, `มีในเด็คแล้ว · ${dup.meaning}`)
+          : h('div', { class: 'actions' },
+              h('button', { type: 'button', class: 'btn primary', onclick: () => saveClicked(w) }, 'เก็บคำนี้'),
+              h('button', { type: 'button', class: 'btn', onclick: () => setKnown(true) }, 'รู้แล้ว')));
   }
 
   function paintMeaning(w) {

@@ -144,3 +144,13 @@ body.stage-mode .tabs { margin-bottom: 8px; }
 .undo.on { display: flex; }
 .undo .btn { background: transparent; color: var(--bg); border-color: var(--bg); }
 .empty-list { padding: 16px 0; }
+.panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-card); padding: 16px; margin-top: 16px; display: grid; gap: 8px; }
+.panel h2 { margin: 0; font-size: 16px; }
+.panel p { margin: 0; }
+.btn.file { position: relative; cursor: pointer; }
+.btn.file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.btn.file:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
+.known { margin: 0; }
+.card.static { cursor: default; animation: none; }
+.result { font-size: 28px; font-weight: 600; margin: 8px 0; }
+.tabs { overflow-x: auto; }

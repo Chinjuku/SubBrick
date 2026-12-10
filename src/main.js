@@ -1,12 +1,13 @@
-import { load, save } from './store.js';
+import { load, save, loadPrefs, savePrefs } from './store.js';
 import { dueCards } from './scheduler.js';
 import { today } from './clock.js';
 import { renderReview } from './review.js';
 import { renderManage } from './manage.js';
 import { renderImport } from './importer.js';
+import { renderSettings, renderLevel } from './settings.js';
 
 const app = document.getElementById('app');
-const state = { cards: load(localStorage, today()) };
+const state = { cards: load(localStorage, today()), prefs: loadPrefs(localStorage) };
 
 const ctx = {
   get cards() { return state.cards; },
@@ -15,6 +16,11 @@ const ctx = {
     save(cards, localStorage);
     updateCount();
   },
+  get prefs() { return state.prefs; },
+  setPrefs(prefs) {
+    state.prefs = prefs;
+    savePrefs(prefs, localStorage);
+  },
 };
 
 function updateCount() {
@@ -22,7 +28,7 @@ function updateCount() {
   document.getElementById('due-count').textContent = n ? String(n) : '';
 }
 
-const ROUTES = { '#/cards': ['tab-cards', renderManage], '#/import': ['tab-import', renderImport] };
+const ROUTES = { '#/cards': ['tab-cards', renderManage], '#/import': ['tab-import', renderImport], '#/settings': ['tab-settings', renderSettings], '#/level': ['tab-settings', renderLevel] };
 
 function route() {
   const [tabId, render] = ROUTES[location.hash] ?? ['tab-review', renderReview];

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { load, save, KEY } from '../src/store.js';
+import { load, save, KEY, loadPrefs, savePrefs, exportData, parseBackup, mergeBackup } from '../src/store.js';
 import { SEED } from '../src/seed.js';
 
 const mem = () => {
@@ -37,5 +37,46 @@ describe('store', () => {
   it('seed has about 30 complete words', () => {
     expect(SEED.length).toBeGreaterThanOrEqual(30);
     expect(SEED.every(w => w.word && w.meaning && w.example)).toBe(true);
+  });
+});
+
+describe('prefs', () => {
+  it('defaults to nothing known and no level result', () => {
+    expect(loadPrefs(mem())).toEqual({ known: [], level: null });
+  });
+  it('round-trips, and survives corrupt data', () => {
+    const s = mem();
+    savePrefs({ known: ['cat'], level: { vocab: 5000, levels: ['hard', 'rare'] } }, s);
+    expect(loadPrefs(s).known).toEqual(['cat']);
+    s.setItem('flashcards.prefs.v1', '{oops');
+    expect(loadPrefs(s)).toEqual({ known: [], level: null });
+  });
+});
+
+describe('backup', () => {
+  const card = { id: 'a', word: 'Light', meaning: 'แสง', example: '', box: 2, due: '2026-12-13' };
+  const prefs = { known: ['cat'], level: null };
+
+  it('exports then parses back the same data', () => {
+    const b = parseBackup(exportData([card], prefs, '2026-12-10'));
+    expect(b.cards).toEqual([card]);
+    expect(b.known).toEqual(['cat']);
+  });
+  it('rejects things that are not a backup of this app', () => {
+    expect(() => parseBackup('{oops')).toThrow(/ไฟล์/);
+    expect(() => parseBackup('{"app":"other"}')).toThrow(/ไฟล์/);
+    expect(() => parseBackup(JSON.stringify({ app: 'flashcards', version: 1, cards: [{ word: 'x' }], known: [] }))).toThrow(/การ์ด/);
+    expect(() => parseBackup(JSON.stringify({ app: 'flashcards', version: 1, cards: [{ ...card, box: 9 }], known: [] }))).toThrow(/การ์ด/);
+  });
+  it('merge adds only unseen words, never overwrites, and unions known words', () => {
+    const mine = { ...card, meaning: 'ของฉัน', box: 3 };
+    const incoming = [{ ...card, id: 'z', word: ' light ', meaning: 'เปลี่ยน' }, { ...card, id: 'n', word: 'new' }];
+    const r = mergeBackup([mine], ['dog'], { cards: incoming, known: ['cat', 'DOG'] });
+    expect(r.cards.find(c => c.id === 'a')).toEqual(mine);
+    expect(r.cards.map(c => c.word)).toEqual(['new', 'Light']);
+    expect(r.addedCards).toBe(1);
+    expect(r.skipped).toBe(1);
+    expect(r.known.sort()).toEqual(['cat', 'dog']);
+    expect(r.addedKnown).toBe(1);
   });
 });

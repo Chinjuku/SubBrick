@@ -3,11 +3,8 @@ import { findByWord, newCard } from './scheduler.js';
 import { today } from './clock.js';
 import { extractHardWords, timeLink } from './youtube.js';
 import { renderWatch } from './watch.js';
-import commonText from './data/common10000.txt?raw';
+import { COMMON, RANKS } from './words.js';
 
-const LIST = commonText.split('\n').map(w => w.trim()).filter(Boolean); // ordered by frequency
-const COMMON = new Set(LIST.slice(0, 3000));
-const RANKS = new Map(LIST.map((w, i) => [w, i + 1]));
 const BATCH = 50; // server accepts at most 50 words per meanings call
 
 async function getJson(res) {
@@ -49,9 +46,10 @@ export function renderImport(ctx) {
     fetchBtn.disabled = true;
     try {
       const data = await getJson(await fetch(`/api/transcript?url=${encodeURIComponent(urlInput.value)}`));
-      const words = extractHardWords(data.lines, COMMON, ctx.cards.map(c => c.word), RANKS);
+      const words = extractHardWords(data.lines, COMMON, [...ctx.cards.map(c => c.word), ...ctx.prefs.known], RANKS);
       if (!words.length) return say('ไม่พบคำยากที่ยังไม่มีในเด็ค');
-      video = { id: data.id, title: data.title, levels: new Set(['mid', 'hard', 'rare']), words: words.map(w => ({ ...w, meaning: '', pos: '', saved: false })) };
+      // levels start from the placement test result if there is one
+      video = { id: data.id, title: data.title, levels: new Set(ctx.prefs.level?.levels ?? ['mid', 'hard', 'rare']), words: words.map(w => ({ ...w, meaning: '', pos: '', saved: false })) };
       say('');
       openStage();
     } catch (err) {
@@ -67,6 +65,7 @@ export function renderImport(ctx) {
     watch = renderWatch(video, {
       lookup: word => findByWord(ctx.cards, word),
       onSave: saveWord,
+      onKnown: (w, on) => ctx.setPrefs({ ...ctx.prefs, known: on ? [...new Set([...ctx.prefs.known, w.word])] : ctx.prefs.known.filter(k => k !== w.word) }),
       onFirstPlay: () => fillMeanings(video.words), // background fill for all words, only once playback starts
       onVisible: ensureMeanings,
       onReset: closeStage,
