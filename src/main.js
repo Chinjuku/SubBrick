@@ -40,5 +40,11 @@ function route() {
   updateCount();
 }
 
+// first visit: offer the level test once (replaceState so Back does not bounce the user into it again)
+if (!state.prefs.asked) {
+  ctx.setPrefs({ ...state.prefs, asked: true });
+  if (!location.hash.startsWith('#/level')) history.replaceState(null, '', '#/level');
+}
+
 addEventListener('hashchange', route);
 route();

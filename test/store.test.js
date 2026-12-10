@@ -42,14 +42,19 @@ describe('store', () => {
 
 describe('prefs', () => {
   it('defaults to nothing known and no level result', () => {
-    expect(loadPrefs(mem())).toEqual({ known: [], level: null });
+    expect(loadPrefs(mem())).toEqual({ known: [], level: null, asked: false });
   });
   it('round-trips, and survives corrupt data', () => {
     const s = mem();
     savePrefs({ known: ['cat'], level: { vocab: 5000, levels: ['hard', 'rare'] } }, s);
     expect(loadPrefs(s).known).toEqual(['cat']);
     s.setItem('flashcards.prefs.v1', '{oops');
-    expect(loadPrefs(s)).toEqual({ known: [], level: null });
+    expect(loadPrefs(s)).toEqual({ known: [], level: null, asked: false });
+  });
+  it('remembers that the first-visit test was offered', () => {
+    const s = mem();
+    savePrefs({ known: [], level: null, asked: true }, s);
+    expect(loadPrefs(s).asked).toBe(true);
   });
 });
 
@@ -78,5 +83,14 @@ describe('backup', () => {
     expect(r.skipped).toBe(1);
     expect(r.known.sort()).toEqual(['cat', 'dog']);
     expect(r.addedKnown).toBe(1);
+  });
+});
+
+describe('format guide', () => {
+  it('the example shown on the page is a valid backup', async () => {
+    const { EXAMPLE } = await import('../src/settings.js');
+    const b = parseBackup(EXAMPLE);
+    expect(b.cards.length).toBe(1);
+    expect(b.known).toEqual(['apple', 'table']);
   });
 });

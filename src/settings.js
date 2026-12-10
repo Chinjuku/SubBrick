@@ -7,6 +7,38 @@ import { LEVELS } from './youtube.js';
 
 const levelName = id => LEVELS.find(([k]) => k === id)[1];
 
+export const EXAMPLE = `{
+  "app": "flashcards",
+  "version": 1,
+  "cards": [
+    {
+      "id": "any-unique-text",
+      "word": "procrastinate",
+      "meaning": "ผัดวันประกันพรุ่ง",
+      "example": "I always procrastinate.",
+      "pos": "v.",
+      "box": 1,
+      "due": "2026-12-10",
+      "source": { "title": "Clip title", "url": "https://youtu.be/ID?t=463", "t": 463 }
+    }
+  ],
+  "known": ["apple", "table"]
+}`;
+
+// the file format, so a backup can be written or edited by hand
+function guide() {
+  return h('details', { class: 'guide' },
+    h('summary', {}, 'รูปแบบไฟล์ที่นำเข้าได้'),
+    h('p', { class: 'muted' }, 'ไฟล์ .json แบบนี้ (ไฟล์สำรองที่ดาวน์โหลดก็เป็นรูปแบบนี้ แก้ด้วยมือได้)'),
+    h('pre', {}, EXAMPLE),
+    h('ul', { class: 'guide-rules' },
+      h('li', {}, h('code', {}, 'app'), ' ต้องเป็น "flashcards" ส่วน ', h('code', {}, 'cards'), ' ต้องเป็นรายการ'),
+      h('li', {}, 'การ์ดต้องมี ', h('code', {}, 'id'), ' (ข้อความไม่ซ้ำกัน), ', h('code', {}, 'word'), ', ', h('code', {}, 'meaning'), ', ', h('code', {}, 'box'), ' (เลข 1 ถึง 3) และ ', h('code', {}, 'due'), ' (วันที่ แบบ ปปปป-ดด-วว)'),
+      h('li', {}, 'ใส่หรือไม่ใส่ก็ได้: ', h('code', {}, 'example'), ', ', h('code', {}, 'pos'), ', ', h('code', {}, 'source'), ', ', h('code', {}, 'known'), ', ', h('code', {}, 'level')),
+      h('li', {}, 'ถ้ามีการ์ดผิดแม้ใบเดียว จะไม่นำเข้าอะไรเลยและบอกว่าไฟล์ไม่ถูกต้อง'),
+      h('li', {}, 'คำที่มีในเด็คแล้ว (สะกดตรงกัน ไม่สนตัวพิมพ์ใหญ่เล็ก) จะถูกข้าม ไม่ทับการ์ดเดิม')));
+}
+
 export function renderSettings(ctx) {
   const root = h('section', { class: 'settings' });
   const msg = h('p', { class: 'muted', role: 'status' });
@@ -60,39 +92,51 @@ export function renderSettings(ctx) {
 
   drawLevel(); drawKnown();
   root.append(
-    h('h1', {}, 'ตั้งค่า'), msg, err,
+    h('h1', {}, 'ทดสอบระดับ'), msg, err,
     h('div', { class: 'panel' }, h('h2', {}, 'ระดับของฉัน'), levelBox),
     h('div', { class: 'panel' }, h('h2', {}, 'คำที่รู้แล้ว'), knownBox),
     h('div', { class: 'panel' }, h('h2', {}, 'สำรองข้อมูล'),
       h('p', { class: 'muted' }, 'ข้อมูลอยู่ในเบราว์เซอร์นี้เท่านั้น ล้างข้อมูลเบราว์เซอร์แล้วจะหาย ควรสำรองไว้เป็นระยะ การนำเข้าจะเพิ่มเฉพาะคำที่ยังไม่มี ไม่ทับการ์ดเดิม'),
       h('div', { class: 'actions' },
         h('button', { type: 'button', class: 'btn primary', onclick: download }, 'ดาวน์โหลดไฟล์สำรอง'),
-        h('label', { class: 'btn file' }, 'นำเข้าจากไฟล์', h('input', { type: 'file', accept: 'application/json,.json', onchange: restore })))));
+        h('label', { class: 'btn file' }, 'นำเข้าจากไฟล์', h('input', { type: 'file', accept: 'application/json,.json', onchange: restore }))),
+      guide()));
   return root;
 }
 
 export function renderLevel(ctx) {
   const root = h('section', { class: 'level' });
-  const items = buildTest(LIST);
-  const answers = [];
-  let i = 0;
+  let items = [], answers = [], i = 0, phase = 'intro';
 
   function onKey(e) {
     if (!root.isConnected) return removeEventListener('keydown', onKey);
+    if (phase !== 'test') return;
     if (e.key === '1') answer(true);
     if (e.key === '2') answer(false);
   }
   addEventListener('keydown', onKey);
 
+  function begin() { items = buildTest(LIST); answers = []; i = 0; phase = 'test'; draw(); } // a fresh random test each time
+
   function answer(known) {
-    if (i >= items.length) return;
     answers.push({ ...items[i], known });
     i++;
     draw();
   }
 
   function draw() {
+    if (phase === 'intro') {
+      fill(root,
+        h('h1', {}, 'ทดสอบระดับคำศัพท์'),
+        h('p', {}, `ดูคำทีละคำ 48 คำ (ประมาณ 3 นาที) แล้วกด "รู้" ถ้ารู้ความหมาย หรือ "ไม่รู้"`),
+        h('p', { class: 'muted' }, 'มีคำปลอมปนอยู่ ถ้าไม่แน่ใจให้กด "ไม่รู้" ผลใช้ตั้งระดับคำเริ่มต้นในหน้านำเข้า และทดสอบใหม่ได้ทุกเมื่อ'),
+        h('div', { class: 'actions' },
+          h('a', { href: '#/', class: 'btn' }, 'ข้ามไปก่อน'),
+          h('button', { type: 'button', class: 'btn primary', onclick: begin }, 'เริ่มทดสอบ')));
+      return;
+    }
     if (i >= items.length) {
+      phase = 'result';
       const r = scoreTest(answers);
       if (r.reliable) ctx.setPrefs({ ...ctx.prefs, level: { vocab: r.vocab, levels: r.levels } }); // an unreliable run must not overwrite a good result
       fill(root,
@@ -102,19 +146,17 @@ export function renderLevel(ctx) {
         h('p', {}, `หน้านำเข้าจะเปิดระดับ: ${r.levels.map(levelName).join(', ')} (ปรับเองได้ในหน้านำเข้า)`),
         h('p', { class: 'muted' }, 'เป็นค่าประมาณจากการกดตอบ ไม่ใช่คะแนนมาตรฐาน'),
         h('div', { class: 'actions' },
-          h('button', { type: 'button', class: 'btn', onclick: () => location.reload() }, 'ทำใหม่'), // a fresh page builds a fresh random test
-          h('a', { href: '#/import', class: 'btn primary' }, 'ไปหน้านำเข้า')),
-      );
+          h('button', { type: 'button', class: 'btn', onclick: begin }, 'ทำใหม่'),
+          h('a', { href: '#/import', class: 'btn primary' }, 'ไปหน้านำเข้า')));
       return;
     }
     fill(root,
       h('p', { class: 'muted progress' }, `คำที่ ${i + 1} จาก ${items.length}`),
       h('div', { class: 'bar', role: 'progressbar', 'aria-label': 'ความคืบหน้า', 'aria-valuemin': 0, 'aria-valuemax': items.length, 'aria-valuenow': i }, h('span', { style: `width:${Math.round(i / items.length * 100)}%` })),
-      h('div', { class: 'card static' }, h('span', { class: 'word' }, items[i].word), h('span', { class: 'hint muted' }, 'รู้ความหมายไหม? มีคำปลอมปนอยู่ ถ้าไม่แน่ใจให้กด "ไม่รู้"')),
+      h('div', { class: 'card static' }, h('span', { class: 'word' }, items[i].word), h('span', { class: 'hint muted' }, 'รู้ความหมายไหม? ถ้าไม่แน่ใจให้กด "ไม่รู้"')),
       h('div', { class: 'actions' },
         h('button', { type: 'button', class: 'btn primary', onclick: () => answer(true) }, 'รู้ (1)'),
-        h('button', { type: 'button', class: 'btn', onclick: () => answer(false) }, 'ไม่รู้ (2)')),
-    );
+        h('button', { type: 'button', class: 'btn', onclick: () => answer(false) }, 'ไม่รู้ (2)')));
   }
 
   draw();

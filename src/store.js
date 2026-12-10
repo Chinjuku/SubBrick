@@ -30,12 +30,12 @@ export function save(cards, storage) {
 
 // --- prefs: words the user already knows (never offered on import) and the placement-test result ---
 const PREFS_KEY = 'flashcards.prefs.v1';
-const emptyPrefs = () => ({ known: [], level: null });
+const emptyPrefs = () => ({ known: [], level: null, asked: false }); // asked: the first-visit level test was offered
 
 export function loadPrefs(storage) {
   try {
     const p = JSON.parse(storage.getItem(PREFS_KEY));
-    return { known: Array.isArray(p?.known) ? p.known : [], level: p?.level ?? null };
+    return { known: Array.isArray(p?.known) ? p.known : [], level: p?.level ?? null, asked: !!p?.asked };
   } catch {
     return emptyPrefs();
   }
