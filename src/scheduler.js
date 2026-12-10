@@ -27,3 +27,9 @@ export const nextDue = cards => cards.map(c => c.due).sort()[0];
 
 // Same spelling (ignoring case and surrounding spaces) counts as the same word.
 export const findByWord = (cards, word) => cards.find(c => c.word.trim().toLowerCase() === word.trim().toLowerCase());
+
+// Card list filter: text in word or meaning (ignoring case), optionally only cards due on `day`.
+export function filterCards(cards, query, dueOnly, day) {
+  const q = query.trim().toLowerCase();
+  return cards.filter(c => (!dueOnly || isDue(c, day)) && (!q || c.word.toLowerCase().includes(q) || c.meaning.toLowerCase().includes(q)));
+}

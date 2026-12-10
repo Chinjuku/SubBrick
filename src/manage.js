@@ -1,36 +1,48 @@
 import { h } from './dom.js';
-import { newCard } from './scheduler.js';
+import { filterCards, newCard, isDue } from './scheduler.js';
 import { today } from './clock.js';
 
 export function renderManage(ctx) {
   const root = h('section', { class: 'manage' });
   let editingId = null;
+  let query = '', dueOnly = false;
+  let undo = null, undoTimer = null; // last deleted card, restorable for a few seconds
 
   const field = (name, label, required) => {
     const input = h(name === 'example' ? 'textarea' : 'input', { id: `f-${name}`, name, required, rows: 2 });
     return [h('label', { for: `f-${name}` }, label), input];
   };
 
-  const form = h('form', { class: 'form', onsubmit: onSubmit },
+  const form = h('form', { class: 'form', hidden: true, onsubmit: onSubmit },
     h('h1', { id: 'form-title' }, 'เพิ่มการ์ด'),
     field('word', 'คำศัพท์ (อังกฤษ)', true),
     field('meaning', 'ความหมาย (ไทย)', true),
     field('example', 'ประโยคตัวอย่าง'),
     h('p', { class: 'error', id: 'form-error', role: 'alert' }),
     h('div', { class: 'actions' },
-      h('button', { type: 'button', class: 'btn ghost', id: 'cancel', hidden: true, onclick: reset }, 'ยกเลิก'),
+      h('button', { type: 'button', class: 'btn ghost', id: 'cancel', onclick: closeForm }, 'ปิด'),
       h('button', { type: 'submit', class: 'btn primary', id: 'submit' }, 'เพิ่ม'),
     ),
   );
+  const addBtn = h('button', { type: 'button', class: 'btn primary', onclick: () => { reset(); openForm(); } }, 'เพิ่มการ์ด');
+  const search = h('input', { type: 'search', class: 'search', 'aria-label': 'ค้นหาคำหรือความหมาย', placeholder: 'ค้นหาคำหรือความหมาย', oninput: e => { query = e.target.value; drawList(); } });
+  const dueChip = h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', onclick: () => { dueOnly = !dueOnly; drawList(); } });
+  const undoBar = h('div', { class: 'undo', role: 'status' });
   const list = h('ul', { class: 'list' });
-  root.append(form, list);
+  root.append(
+    h('div', { class: 'page-head' }, h('h1', {}, 'การ์ดทั้งหมด'), addBtn),
+    form,
+    h('div', { class: 'toolbar' }, search, dueChip),
+    undoBar, list);
+
+  function openForm() { form.hidden = false; form.elements.word.focus(); }
+  function closeForm() { reset(); form.hidden = true; addBtn.focus(); }
 
   function reset() {
     editingId = null;
     form.reset();
     form.querySelector('#form-title').textContent = 'เพิ่มการ์ด';
     form.querySelector('#submit').textContent = 'เพิ่ม';
-    form.querySelector('#cancel').hidden = true;
     form.querySelector('#form-error').textContent = '';
   }
 
@@ -44,9 +56,10 @@ export function renderManage(ctx) {
     ctx.setCards(editingId
       ? ctx.cards.map(c => (c.id === editingId ? { ...c, ...data } : c))
       : [newCard(data, today()), ...ctx.cards]);
+    const wasEditing = !!editingId;
     reset();
     drawList();
-    form.elements.word.focus();
+    if (wasEditing) closeForm(); else form.elements.word.focus(); // keep the form open for adding several in a row
   }
 
   function edit(card) {
@@ -54,22 +67,47 @@ export function renderManage(ctx) {
     for (const k of ['word', 'meaning', 'example']) form.elements[k].value = card[k] || '';
     form.querySelector('#form-title').textContent = 'แก้ไขการ์ด';
     form.querySelector('#submit').textContent = 'บันทึก';
-    form.querySelector('#cancel').hidden = false;
-    form.elements.word.focus();
+    openForm();
     form.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 
   function remove(card) {
-    if (!confirm(`ลบ "${card.word}"?`)) return;
+    const index = ctx.cards.findIndex(c => c.id === card.id);
     ctx.setCards(ctx.cards.filter(c => c.id !== card.id));
-    if (editingId === card.id) reset();
+    if (editingId === card.id) closeForm();
+    undo = { card, index };
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => { undo = null; drawUndo(); }, 6000);
+    drawList();
+    drawUndo();
+  }
+
+  function restore() {
+    if (!undo) return;
+    const cards = [...ctx.cards];
+    cards.splice(Math.min(undo.index, cards.length), 0, undo.card);
+    ctx.setCards(cards);
+    undo = null;
+    clearTimeout(undoTimer);
+    drawUndo();
     drawList();
   }
 
+  function drawUndo() {
+    undoBar.replaceChildren(...(undo ? [h('span', {}, `ลบ "${undo.card.word}" แล้ว`), h('button', { type: 'button', class: 'btn small', onclick: restore }, 'เลิกทำ')] : []));
+    undoBar.classList.toggle('on', !!undo);
+  }
+
   function drawList() {
-    list.replaceChildren(
-      h('li', { class: 'muted list-head' }, `ทั้งหมด ${ctx.cards.length} ใบ`),
-      ...ctx.cards.map(card => h('li', { class: 'row' },
+    const day = today();
+    const dueN = ctx.cards.filter(c => isDue(c, day)).length;
+    dueChip.textContent = `ครบกำหนดวันนี้ (${dueN})`;
+    dueChip.setAttribute('aria-pressed', String(dueOnly));
+    const shown = filterCards(ctx.cards, query, dueOnly, day);
+    list.replaceChildren(...[
+      h('li', { class: 'muted list-head' }, shown.length === ctx.cards.length ? `ทั้งหมด ${ctx.cards.length} ใบ` : `แสดง ${shown.length} จาก ${ctx.cards.length} ใบ`),
+      !shown.length && h('li', { class: 'muted empty-list' }, ctx.cards.length ? 'ไม่พบการ์ดที่ตรงกับที่ค้นหา' : 'ยังไม่มีการ์ด กด "เพิ่มการ์ด" เพื่อเริ่ม'),
+      ...shown.map(card => h('li', { class: 'row' },
         h('div', { class: 'row-text' },
           h('strong', {}, card.word, card.pos && h('span', { class: 'pos' }, card.pos)),
           h('span', { class: 'muted' }, card.meaning),
@@ -77,7 +115,7 @@ export function renderManage(ctx) {
         h('button', { class: 'btn small ghost', onclick: () => edit(card), 'aria-label': `แก้ไข ${card.word}` }, 'แก้ไข'),
         h('button', { class: 'btn small ghost-danger', onclick: () => remove(card), 'aria-label': `ลบ ${card.word}` }, 'ลบ'),
       )),
-    );
+    ].filter(Boolean)); // replaceChildren would print `false` as text
   }
 
   drawList();

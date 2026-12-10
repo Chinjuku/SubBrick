@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { findByWord, newCard, answer, isDue, dueCards, nextDue, addDays, toDateStr } from '../src/scheduler.js';
+import { filterCards, findByWord, newCard, answer, isDue, dueCards, nextDue, addDays, toDateStr } from '../src/scheduler.js';
 
 const T = '2026-12-10';
 
@@ -78,4 +78,17 @@ describe('findByWord', () => {
     expect(findByWord(cards, 'FIGURE OUT')).toBe(cards[1]);
   });
   it('returns undefined when absent', () => expect(findByWord(cards, 'lighter')).toBeUndefined());
+});
+
+describe('filterCards', () => {
+  const cards = [{ word: 'Light', meaning: 'แสง', due: '2026-01-01' }, { word: 'figure out', meaning: 'คิดออก', due: '2026-02-01' }];
+  it('matches word or meaning, ignoring case', () => {
+    expect(filterCards(cards, 'LIG', false, '2026-03-01')).toEqual([cards[0]]);
+    expect(filterCards(cards, 'คิด', false, '2026-03-01')).toEqual([cards[1]]);
+    expect(filterCards(cards, '  ', false, '2026-03-01')).toEqual(cards);
+  });
+  it('can keep only cards due by the given day', () => {
+    expect(filterCards(cards, '', true, '2026-01-15')).toEqual([cards[0]]);
+    expect(filterCards(cards, 'fig', true, '2026-01-15')).toEqual([]);
+  });
 });

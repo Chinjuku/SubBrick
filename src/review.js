@@ -1,14 +1,23 @@
 import { h } from './dom.js';
-import { dueCards, answer, nextDue } from './scheduler.js';
+import { dueCards, answer, nextDue, INTERVALS } from './scheduler.js';
 import { today } from './clock.js';
 import { formatTime } from './youtube.js';
 
 const thaiDate = s => new Date(s + 'T12:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
 
+// browser text-to-speech: free, no key; needs an English voice on the device
+function speak(text) {
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  speechSynthesis.speak(u);
+}
+
 export function renderReview(ctx) {
   const root = h('section', { class: 'review' });
   let flipped = false;
   let shown = null; // the card on screen; grade this one, not a re-picked one
+  let total = dueCards(ctx.cards, today()).length, done = 0; // for the progress bar (this visit)
 
   function onKey(e) {
     if (!root.isConnected) return removeEventListener('keydown', onKey);
@@ -23,6 +32,7 @@ export function renderReview(ctx) {
     const day = today();
     ctx.setCards(ctx.cards.map(c => (c.id === shown.id ? answer(c, correct, day) : c)));
     flipped = false;
+    done++;
     draw(true);
   }
 
@@ -55,8 +65,13 @@ export function renderReview(ctx) {
 
     // replaceChildren turns false/undefined into the text "false"/"undefined", so drop the empty slots
     root.replaceChildren(...[
-      h('p', { class: 'muted progress' }, `เหลือ ${due.length} ใบ · กล่อง ${card.box}`),
+      h('p', { class: 'muted progress' }, `ทบทวนแล้ว ${done} จาก ${done + due.length} ใบ`),
+      h('div', { class: 'bar', role: 'progressbar', 'aria-label': 'ความคืบหน้าวันนี้', 'aria-valuemin': 0, 'aria-valuemax': done + due.length, 'aria-valuenow': done },
+        h('span', { style: `width:${Math.round(done / (done + due.length) * 100)}%` })),
       btn,
+      h('div', { class: 'card-tools' },
+        h('span', { class: 'muted' }, `กล่อง ${card.box} · ทบทวนทุก ${INTERVALS[card.box]} วัน`),
+        'speechSynthesis' in window && h('button', { type: 'button', class: 'btn small', onclick: () => speak(card.word), 'aria-label': `ฟังเสียงอ่าน ${card.word}` }, 'ฟังเสียง')),
       // a link can't live inside the card <button>, so the clip source sits below it
       flipped && card.source?.url && h('p', { class: 'source muted' }, 'จาก: ',
         h('a', { href: card.source.url, target: '_blank', rel: 'noopener' },

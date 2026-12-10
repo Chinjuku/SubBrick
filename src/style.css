@@ -9,7 +9,7 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
   font: 16px/1.5 'IBM Plex Sans Thai', system-ui, sans-serif;
-  max-width: 560px; margin-inline: auto; padding: 16px;
+  max-width: 720px; margin-inline: auto; padding: 16px;
 }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .muted { color: var(--muted); }
@@ -131,3 +131,16 @@ body.stage-mode .tabs { margin-bottom: 8px; }
 .bulk .btn { width: 100%; }
 .bulk .actions { margin-top: 0; }
 .bulk-note { margin: 4px 0 0; font-size: 14px; }
+.bar { height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+.bar span { display: block; height: 100%; background: var(--primary); transition: width .2s; }
+@media (prefers-reduced-motion: reduce) { .bar span { transition: none; } }
+.card-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 14px; }
+@media (min-width: 900px) { .word { font-size: 44px; } .word.small { font-size: 24px; } .meaning { font-size: 26px; } .example { font-size: 18px; } }
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
+.page-head h1 { margin: 0; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0 0; }
+.search { flex: 1; min-width: 180px; min-height: 48px; font: inherit; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--r-btn); background: var(--card); color: var(--ink); }
+.undo { display: none; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 4px 4px 4px 16px; background: var(--ink); color: var(--bg); border-radius: var(--r-btn); }
+.undo.on { display: flex; }
+.undo .btn { background: transparent; color: var(--bg); border-color: var(--bg); }
+.empty-list { padding: 16px 0; }
