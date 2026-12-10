@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseVideoId, timeLink, formatTime, normalizeLines, extractHardWords, logWords } from '../src/youtube.js';
+import { parseVideoId, timeLink, formatTime, normalizeLines, extractHardWords, levelOf, logWords } from '../src/youtube.js';
 
 describe('parseVideoId', () => {
   it.each([
@@ -67,11 +67,11 @@ describe('extractHardWords', () => {
 
   it('keeps rare words once, with first sentence and time, in order', () => {
     expect(extractHardWords(lines, common, [])).toEqual([
-      { word: 'fast', sentence: 'She was running very fast', t: 1, at: 1 },
-      { word: 'meticulous', sentence: 'The meticulous analysis was BIG', t: 5, at: 5 },
-      { word: 'analysis', sentence: 'The meticulous analysis was BIG', t: 5, at: 5 },
-      { word: 'again', sentence: 'Meticulous again and studies, happily used', t: 9, at: 9 },
-      { word: 'serendipity', sentence: "don't serendipity", t: 12, at: 12 },
+      { word: 'fast', sentence: 'She was running very fast', t: 1, at: 1, level: 'rare' },
+      { word: 'meticulous', sentence: 'The meticulous analysis was BIG', t: 5, at: 5, level: 'rare' },
+      { word: 'analysis', sentence: 'The meticulous analysis was BIG', t: 5, at: 5, level: 'rare' },
+      { word: 'again', sentence: 'Meticulous again and studies, happily used', t: 9, at: 9, level: 'rare' },
+      { word: 'serendipity', sentence: "don't serendipity", t: 12, at: 12, level: 'rare' },
     ]);
   });
 
@@ -97,6 +97,30 @@ describe('extractHardWords', () => {
     expect(words).not.toContain('meticulous');
     expect(words).not.toContain("don't");
     expect(words).not.toContain('don');
+  });
+});
+
+describe('levelOf', () => {
+  const ranks = new Map([['alpha', 3500], ['beta', 6001], ['gamma', 9000], ['run', 100], ['studied', 4000]]);
+  it('bands by frequency rank', () => {
+    expect(levelOf('alpha', ranks)).toBe('mid');
+    expect(levelOf('beta', ranks)).toBe('hard');
+    expect(levelOf('gamma', ranks)).toBe('hard');
+  });
+  it('is rare when not in the list, and the common band is not a level', () => {
+    expect(levelOf('zzyzx', ranks)).toBe('rare');
+    expect(levelOf('zzyzx', new Map())).toBe('rare');
+  });
+  it('uses the best rank among stems (studies -> study)', () => {
+    expect(levelOf('studying', new Map([['study', 4500]]))).toBe('mid');
+  });
+});
+
+describe('extractHardWords levels', () => {
+  it('tags each word with its level', () => {
+    const ranks = new Map([['alpha', 3500], ['beta', 7000], ['the', 1]]);
+    const out = extractHardWords([{ text: 'the alpha beta zzyzx', t: 0, d: 4 }], new Set(['the']), [], ranks);
+    expect(out.map(w => [w.word, w.level])).toEqual([['alpha', 'mid'], ['beta', 'hard'], ['zzyzx', 'rare']]);
   });
 });
 

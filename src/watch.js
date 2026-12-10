@@ -1,6 +1,6 @@
 // Watch stage: big YouTube player on the left, live word log on the right (newest on top, newest highlighted).
 import { h } from './dom.js';
-import { formatTime, logWords, timeLink } from './youtube.js';
+import { formatTime, LEVELS, logWords, timeLink } from './youtube.js';
 
 let apiReady;
 function loadApi() {
@@ -23,6 +23,9 @@ export function renderWatch(video, { lookup, onSave, onFirstPlay, onVisible, onR
   const log = h('ol', { class: 'log', 'aria-label': 'คำศัพท์ที่ขึ้นแล้ว ใหม่สุดอยู่บน' });
   const empty = h('p', { class: 'muted empty-log' }, 'กดเล่นวิดีโอ คำยากจะขึ้นที่นี่ คำใหม่อยู่บนสุด');
   const slot = h('div', { id: 'yt-player' });
+  const chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'ระดับความยากที่แสดง' });
+  const bulk = h('div', { class: 'bulk' });
+  let confirming = false;
   const fsBtn = h('button', { type: 'button', class: 'btn small', onclick: toggleFullscreen }, 'เต็มจอ');
   const el = h('section', { class: 'stage', 'aria-label': 'ดูคลิปและเก็บคำศัพท์' },
     h('div', { class: 'stage-bar' },
@@ -32,12 +35,45 @@ export function renderWatch(video, { lookup, onSave, onFirstPlay, onVisible, onR
     ),
     h('div', { class: 'stage-video' }, h('div', { class: 'player' }, slot)),
     h('aside', { class: 'stage-panel' },
-      h('div', { class: 'stage-panel-head' }, h('h2', {}, 'คำศัพท์ ', count), status, error),
+      h('div', { class: 'stage-panel-head' }, h('h2', {}, 'คำศัพท์ ', count), chips, bulk, status, error),
       log, empty,
     ));
 
   const entries = new Map(); // word object -> { li, slot, state, input }
   let player, started = false, blocked = false, shownKey = null;
+  const levelOn = w => video.levels.has(w.level);
+
+  function drawChips() {
+    chips.replaceChildren(...LEVELS.map(([id, label]) => h('button', {
+      type: 'button', class: 'chip', 'aria-pressed': String(video.levels.has(id)),
+      onclick: () => { video.levels.has(id) ? video.levels.delete(id) : video.levels.add(id); confirming = false; shownKey = null; drawChips(); paint(); },
+    }, `${label} (${video.words.filter(w => w.level === id).length})`)));
+  }
+
+  // "save all": the words in the log (already filtered by level) that are not in the deck yet and have a meaning
+  const shownWords = () => (blocked ? video.words : logWords(video.words, player?.getCurrentTime?.() ?? 0)).filter(levelOn);
+  const open = ws => ws.filter(w => !w.saved && !lookup(w.word));
+
+  function drawBulk() {
+    const todo = open(shownWords()), ready = todo.filter(w => w.meaning.trim());
+    const skipped = todo.length - ready.length;
+    bulk.replaceChildren(confirming
+      ? h('div', { class: 'actions' },
+          h('button', { type: 'button', class: 'btn primary', onclick: saveAll }, `ยืนยันเก็บ ${ready.length} คำ`),
+          h('button', { type: 'button', class: 'btn', onclick: () => { confirming = false; drawBulk(); } }, 'ยกเลิก'))
+      : h('button', { type: 'button', class: 'btn', disabled: !ready.length, onclick: () => { confirming = true; drawBulk(); } },
+          `เก็บทั้งหมดที่เห็น (${ready.length})`),
+      skipped > 0 && !confirming && h('p', { class: 'muted bulk-note' }, `ข้าม ${skipped} คำที่ยังไม่มีความหมาย`));
+  }
+
+  function saveAll() {
+    const ready = open(shownWords()).filter(w => w.meaning.trim());
+    let n = 0;
+    for (const w of ready) if (onSave(w)) { w.saved = true; n++; paintState(w); }
+    confirming = false;
+    say(`เก็บ ${n} คำแล้ว`);
+    drawBulk();
+  }
 
   const say = (msg = '', err = '') => { status.textContent = msg; error.textContent = err; };
 
@@ -54,6 +90,7 @@ export function renderWatch(video, { lookup, onSave, onFirstPlay, onVisible, onR
     if (saved) w.saved = true;
     say(saved ? `เก็บ "${w.word}" แล้ว` : '', saved ? '' : `"${w.word}" มีในเด็คแล้ว ไม่บันทึกซ้ำ`);
     paintState(w);
+    drawBulk();
   }
 
   function paintState(w) {
@@ -93,7 +130,8 @@ export function renderWatch(video, { lookup, onSave, onFirstPlay, onVisible, onR
     if (a?.tagName === 'INPUT' && log.contains(a)) return; // don't reshuffle under someone who is typing
     const now = player?.getCurrentTime?.() ?? 0;
     // embed blocked: no clock, so list everything in order instead of a time-synced log
-    const ordered = blocked ? video.words : logWords(video.words, now);
+    const ordered = (blocked ? video.words : logWords(video.words, now)).filter(levelOn);
+    drawBulk();
     onVisible?.(ordered.slice(0, 5));
     const key = ordered.map(w => w.word).join();
     if (key === shownKey) return;
@@ -107,7 +145,7 @@ export function renderWatch(video, { lookup, onSave, onFirstPlay, onVisible, onR
     ordered.forEach((w, i) => entries.get(w).li.classList.toggle('latest', i === 0 && !blocked));
     log.replaceChildren(...ordered.map(w => entries.get(w).li));
     empty.hidden = ordered.length > 0;
-    count.textContent = `(${ordered.length}/${video.words.length})`;
+    count.textContent = `(${ordered.length}/${video.words.filter(levelOn).length})`;
   }
 
   loadApi().then(YT => {
@@ -125,6 +163,7 @@ export function renderWatch(video, { lookup, onSave, onFirstPlay, onVisible, onR
     });
   }).catch(e => say('', e.message));
 
+  drawChips();
   const timer = setInterval(() => {
     if (!el.isConnected) return api.destroy(); // page changed
     paint();

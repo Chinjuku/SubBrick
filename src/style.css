@@ -125,3 +125,9 @@ body.stage-mode .tabs { margin-bottom: 8px; }
   .stage-video .player { max-height: 45vh; }
   .stage-panel { max-height: none; }
 }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.chip { min-height: 48px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font: inherit; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: 600; }
+.bulk .btn { width: 100%; }
+.bulk .actions { margin-top: 0; }
+.bulk-note { margin: 4px 0 0; font-size: 14px; }

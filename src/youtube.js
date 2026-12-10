@@ -55,7 +55,14 @@ function stems(w) {
   return out;
 }
 
-export function extractHardWords(lines, common, deckWords) {
+export const LEVELS = [['mid', 'กลาง'], ['hard', 'ยาก'], ['rare', 'ยากมาก']];
+// Level by frequency rank (3,001-6,000 mid, 6,001-10,000 hard, not in the list rare); stems count, e.g. studying -> study.
+export function levelOf(word, ranks) {
+  const best = Math.min(...stems(word).map(s => ranks.get(s) ?? Infinity));
+  return best <= 6000 ? 'mid' : best <= 10000 ? 'hard' : 'rare';
+}
+
+export function extractHardWords(lines, common, deckWords, ranks = new Map()) {
   const deck = new Set(deckWords.map(w => w.toLowerCase().trim()));
   const tokenize = text => text.replace(/[\u2018\u2019]/g, "'").split(/[^A-Za-z']+/).filter(Boolean);
   // a word that never appears lowercase is most likely a name (Nancy, Kerrigan)
@@ -74,7 +81,7 @@ export function extractHardWords(lines, common, deckWords) {
       seen.add(w);
       if (stems(w).some(s => common.has(s))) continue;
       // `at`: estimated moment the word is spoken, by its character position in the caption line (captions have no per-word times)
-      out.push({ word: w, sentence: text, t, at: t + d * (idx / Math.max(1, norm.length)) });
+      out.push({ word: w, level: levelOf(w, ranks), sentence: text, t, at: t + d * (idx / Math.max(1, norm.length)) });
     }
   }
   return out;
