@@ -144,7 +144,7 @@ body.stage-mode .tabs { margin-bottom: 8px; }
 .undo.on { display: flex; }
 .undo .btn { background: transparent; color: var(--bg); border-color: var(--bg); }
 .empty-list { padding: 16px 0; }
-.panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-card); padding: 16px; margin-top: 16px; display: grid; gap: 8px; }
+.panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-card); padding: 16px; margin-top: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; } /* minmax(0,…) lets wide children (the JSON example) scroll instead of stretching the card */
 .panel h2 { margin: 0; font-size: 16px; }
 .panel p { margin: 0; }
 .btn.file { position: relative; cursor: pointer; }
@@ -153,7 +153,8 @@ body.stage-mode .tabs { margin-bottom: 8px; }
 .known { margin: 0; }
 .card.static { cursor: default; animation: none; }
 .result { font-size: 28px; font-weight: 600; margin: 8px 0; }
-.tabs { overflow-x: auto; }
+.tabs { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; } /* the -1px underline overlap otherwise adds a vertical scrollbar */
+.tabs::-webkit-scrollbar { display: none; }
 .tabs a { white-space: nowrap; }
 @media (max-width: 480px) { .tabs { gap: 0; } .tabs a { padding: 12px 8px; font-size: 15px; } }
 .guide summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; font-weight: 600; }
