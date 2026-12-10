@@ -2,6 +2,7 @@ import { h } from './dom.js';
 import { newCard } from './scheduler.js';
 import { today } from './clock.js';
 import { extractHardWords, formatTime, timeLink } from './youtube.js';
+import { renderWatch } from './watch.js';
 import commonText from './data/common3000.txt?raw';
 
 const COMMON = new Set(commonText.split('\n').map(w => w.trim()).filter(Boolean));
@@ -22,7 +23,9 @@ export function renderImport(ctx) {
   const error = h('p', { class: 'error', role: 'alert' });
   const urlInput = h('input', { id: 'yt-url', type: 'url', inputmode: 'url', placeholder: 'https://www.youtube.com/watch?v=…', required: true });
   const fetchBtn = h('button', { type: 'submit', class: 'btn primary' }, 'ดึงคำศัพท์');
+  const watchBox = h('div');
   const results = h('div', { class: 'results' });
+  let watch = null;
 
   root.append(
     h('form', { class: 'form', onsubmit: onFetch },
@@ -31,7 +34,7 @@ export function renderImport(ctx) {
       urlInput,
       h('div', { class: 'actions' }, fetchBtn),
     ),
-    status, error, results,
+    status, error, watchBox, results,
   );
 
   const say = (msg = '', err = '') => { status.textContent = msg; error.textContent = err; };
@@ -41,11 +44,20 @@ export function renderImport(ctx) {
     say('กำลังดึงซับ…');
     fetchBtn.disabled = true;
     results.replaceChildren();
+    watchBox.replaceChildren();
+    watch = null;
     try {
       const data = await getJson(await fetch(`/api/transcript?url=${encodeURIComponent(urlInput.value)}`));
       const words = extractHardWords(data.lines, COMMON, ctx.cards.map(c => c.word));
       video = { id: data.id, title: data.title, words: words.map(w => ({ ...w, checked: false, meaning: '' })) };
-      say(words.length ? `พบคำยาก ${words.length} คำ ติ๊กคำที่อยากจำ` : 'ไม่พบคำยากที่ยังไม่มีในเด็ค');
+      say(words.length ? `พบคำยาก ${words.length} คำ กดเล่นแล้วเลือกคำที่ขึ้น หรือติ๊กจากรายการด้านล่าง` : 'ไม่พบคำยากที่ยังไม่มีในเด็ค');
+      if (words.length) {
+        watch = renderWatch(video, {
+          onAdd: w => { addWords([w]); say(`เพิ่ม "${w.word}" แล้ว`); safeDraw(); },
+          onFirstPlay: () => fillMeanings(video.words), // one background call for all words, only once playback starts
+        });
+        watchBox.replaceChildren(watch.el);
+      }
       draw();
     } catch (err) {
       say('', err.message);
@@ -57,13 +69,15 @@ export function renderImport(ctx) {
   const picked = () => video.words.filter(w => w.checked);
 
   let filling = false;
-  async function onFillMeanings() {
+  const safeDraw = () => { if (!results.contains(document.activeElement)) draw(); };
+
+  async function fillMeanings(list) {
     if (filling) return;
-    const todo = picked().filter(w => !w.meaning.trim());
+    const todo = list.filter(w => !w.meaning.trim());
     if (!todo.length) return say('', 'ไม่มีคำที่ต้องเติมความหมาย');
-    say('กำลังถาม Claude…');
+    say('กำลังถาม AI…');
     filling = true;
-    draw();
+    safeDraw();
     try {
       for (let i = 0; i < todo.length; i += BATCH) {
         const chunk = todo.slice(i, i + BATCH);
@@ -74,20 +88,17 @@ export function renderImport(ctx) {
         }));
         // keep anything the user typed while waiting
         for (const w of chunk) if (meanings[w.word] && !w.meaning.trim()) w.meaning = meanings[w.word];
+        watch?.refreshMeanings();
       }
       say('เติมความหมายแล้ว ตรวจและแก้ได้ก่อนเพิ่ม');
     } catch (err) {
       say('', err.message);
     }
     filling = false;
-    draw();
+    safeDraw();
   }
 
-  function onAdd() {
-    const list = picked();
-    if (!list.length) return say('', 'ยังไม่ได้ติ๊กคำ');
-    const missing = list.filter(w => !w.meaning.trim());
-    if (missing.length) return say('', `ยังไม่มีความหมาย: ${missing.map(w => w.word).join(', ')}`);
+  function addWords(list) {
     const day = today();
     const cards = list.map(w => newCard({
       word: w.word,
@@ -96,8 +107,16 @@ export function renderImport(ctx) {
       source: { title: video.title, url: timeLink(video.id, w.t), t: w.t },
     }, day));
     ctx.setCards([...cards, ...ctx.cards]);
-    video.words = video.words.filter(w => !w.checked);
-    say(`เพิ่ม ${cards.length} การ์ดแล้ว ไปทบทวนได้ที่แท็บทบทวน`);
+    video.words = video.words.filter(w => !list.includes(w));
+    return cards.length;
+  }
+
+  function onAdd() {
+    const list = picked();
+    if (!list.length) return say('', 'ยังไม่ได้ติ๊กคำ');
+    const missing = list.filter(w => !w.meaning.trim());
+    if (missing.length) return say('', `ยังไม่มีความหมาย: ${missing.map(w => w.word).join(', ')}`);
+    say(`เพิ่ม ${addWords(list)} การ์ดแล้ว ไปทบทวนได้ที่แท็บทบทวน`);
     draw();
   }
 
@@ -107,7 +126,7 @@ export function renderImport(ctx) {
     results.replaceChildren(
       h('h2', { class: 'video-title' }, video.title),
       h('div', { class: 'actions sticky' },
-        h('button', { type: 'button', class: 'btn', onclick: onFillMeanings, disabled: !n || filling }, `เติมความหมายด้วย Claude (${n})`),
+        h('button', { type: 'button', class: 'btn', onclick: () => fillMeanings(picked()), disabled: !n || filling }, `เติมความหมายด้วย AI (${n})`),
         h('button', { type: 'button', class: 'btn primary', onclick: onAdd, disabled: !n }, `เพิ่ม ${n} การ์ด`),
       ),
       h('ul', { class: 'list' }, video.words.map((w, i) => h('li', { class: 'pick' },

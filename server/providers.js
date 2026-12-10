@@ -43,23 +43,28 @@ async function claude(prompt) {
   }
 }
 
-async function gemini(prompt, env = process.env) {
+async function gemini(prompt, env = process.env, retryMs = 1500) {
   const key = env.GEMINI_API_KEY;
   if (!key) throw new ProviderError(503, 'no_key', 'ยังไม่ได้ตั้งค่า GEMINI_API_KEY (ดู .env.example) พิมพ์ความหมายเองได้');
   const model = env.GEMINI_MODEL || GEMINI_MODEL_DEFAULT;
   let res;
-  try {
-    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-      method: 'POST',
-      headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' }, // key in header, never in the URL
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: `${INSTRUCTION}\n\n${prompt}` }] }],
-        generationConfig: { responseFormat: { text: { mimeType: 'APPLICATION_JSON', schema: schema({}) } } },
-      }),
-      signal: AbortSignal.timeout(60_000),
-    });
-  } catch {
-    throw new ProviderError(502, 'ai_error', 'เรียก Gemini ไม่ได้ (เน็ตหรือหมดเวลา)');
+  for (let attempt = 1; ; attempt++) {
+    try {
+      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: 'POST',
+        headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' }, // key in header, never in the URL
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `${INSTRUCTION}\n\n${prompt}` }] }],
+          generationConfig: { responseFormat: { text: { mimeType: 'APPLICATION_JSON', schema: schema({}) } } },
+        }),
+        signal: AbortSignal.timeout(60_000),
+      });
+    } catch {
+      throw new ProviderError(502, 'ai_error', 'เรียก Gemini ไม่ได้ (เน็ตหรือหมดเวลา)');
+    }
+    // Gemini sometimes answers 500/503 when busy; a short retry usually clears it
+    if ((res.status === 500 || res.status === 503) && attempt < 3) { await new Promise(r => setTimeout(r, retryMs * attempt)); continue; }
+    break;
   }
   if (res.status === 429) throw new ProviderError(429, 'rate_limited', 'เรียก Gemini ถี่เกินไป ลองใหม่อีกครั้ง');
   if (res.status === 401 || res.status === 403 || res.status === 400) {
@@ -74,4 +79,4 @@ async function gemini(prompt, env = process.env) {
   return { text: (cand?.content?.parts ?? []).map(p => p.text ?? '').join(''), truncated: cand?.finishReason === 'MAX_TOKENS' };
 }
 
-export const fillMeanings = (prompt, env = process.env) => (pickProvider(env) === 'gemini' ? gemini(prompt, env) : claude(prompt));
+export const fillMeanings = (prompt, env = process.env, retryMs) => (pickProvider(env) === 'gemini' ? gemini(prompt, env, retryMs) : claude(prompt));

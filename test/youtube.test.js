@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseVideoId, timeLink, formatTime, normalizeLines, extractHardWords } from '../src/youtube.js';
+import { parseVideoId, timeLink, formatTime, normalizeLines, extractHardWords, visibleWords } from '../src/youtube.js';
 
 describe('parseVideoId', () => {
   it.each([
@@ -82,5 +82,26 @@ describe('extractHardWords', () => {
     expect(words).not.toContain('meticulous');
     expect(words).not.toContain("don't");
     expect(words).not.toContain('don');
+  });
+});
+
+describe('visibleWords', () => {
+  const w = (word, t, extra = {}) => ({ word, t, ...extra });
+  const words = [w('a', 5), w('b', 20), w('c', 22), w('d', 25), w('e', 26), w('f', 40)];
+
+  it('shows words from the last 12s up to now, at most 3, latest ones, in time order', () => {
+    expect(visibleWords(words, 26).map(x => x.word)).toEqual(['c', 'd', 'e']);
+    expect(visibleWords(words, 20).map(x => x.word)).toEqual(['b']);
+  });
+  it('shows nothing before the first word and after the window', () => {
+    expect(visibleWords(words, 2)).toEqual([]);
+    expect(visibleWords(words, 100)).toEqual([]);
+  });
+  it('allows a 1s lookahead so a word appears as it is spoken', () => {
+    expect(visibleWords(words, 39.5).map(x => x.word)).toEqual(['f']);
+  });
+  it('hides skipped words and respects max', () => {
+    expect(visibleWords([w('a', 1), w('b', 2, { skipped: true }), w('c', 3)], 3).map(x => x.word)).toEqual(['a', 'c']);
+    expect(visibleWords(words, 26, 2).map(x => x.word)).toEqual(['d', 'e']);
   });
 });

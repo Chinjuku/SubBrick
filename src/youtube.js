@@ -72,3 +72,8 @@ export function extractHardWords(lines, common, deckWords) {
   }
   return out;
 }
+
+// Words to show live: spoken within the last `windowSec` (or 1s ahead), not skipped; the latest `max`, in time order.
+export function visibleWords(words, now, max = 3, windowSec = 12) {
+  return words.filter(w => !w.skipped && w.t <= now + 1 && w.t >= now - windowSec).slice(-max);
+}

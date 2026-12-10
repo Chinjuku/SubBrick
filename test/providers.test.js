@@ -50,9 +50,21 @@ describe('gemini provider', () => {
     [400, { error: { message: 'bad schema' } }, 502, 'ai_error'],
   ])('HTTP %s -> %s %s', async (status, body, http, code) => {
     vi.stubGlobal('fetch', reply(status, body));
-    const err = await fillMeanings('x', env).catch(e => e);
+    const err = await fillMeanings('x', env, 1).catch(e => e);
     expect(err).toBeInstanceOf(ProviderError);
     expect({ http: err.http, code: err.code }).toEqual({ http, code });
+  });
+
+  it('retries a busy 503 and succeeds; gives up after 3 tries', async () => {
+    const ok = { candidates: [{ content: { parts: [{ text: '{"items":[]}' }] } }] };
+    const f = vi.fn().mockResolvedValueOnce(new Response('{}', { status: 503 })).mockResolvedValueOnce(new Response(JSON.stringify(ok), { status: 200 }));
+    vi.stubGlobal('fetch', f);
+    expect((await fillMeanings('x', env, 1)).text).toBe('{"items":[]}');
+    expect(f).toHaveBeenCalledTimes(2);
+    const g = vi.fn().mockImplementation(async () => new Response('{}', { status: 503 }));
+    vi.stubGlobal('fetch', g);
+    await expect(fillMeanings('x', env, 1)).rejects.toMatchObject({ http: 502, code: 'ai_error' });
+    expect(g).toHaveBeenCalledTimes(3);
   });
 
   it('blocked prompt -> refused; MAX_TOKENS marked truncated', async () => {
