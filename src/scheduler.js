@@ -24,3 +24,6 @@ export function answer(card, correct, day) {
 export const isDue = (card, day) => card.due <= day;
 export const dueCards = (cards, day) => cards.filter(c => isDue(c, day));
 export const nextDue = cards => cards.map(c => c.due).sort()[0];
+
+// Same spelling (ignoring case and surrounding spaces) counts as the same word.
+export const findByWord = (cards, word) => cards.find(c => c.word.trim().toLowerCase() === word.trim().toLowerCase());

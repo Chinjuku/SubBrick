@@ -80,7 +80,7 @@ export function extractHardWords(lines, common, deckWords) {
   return out;
 }
 
-// Words to show live: spoken within the last `windowSec` (or 0.5s ahead), not skipped; the latest `max`, in time order.
-export function visibleWords(words, now, max = 3, windowSec = 12) {
-  return words.filter(w => { const at = w.at ?? w.t; return !w.skipped && at <= now + 0.5 && at >= now - windowSec; }).slice(-max);
+// The live log: every word spoken so far (estimated time, 0.5s lookahead), newest first. Rewinding the video shrinks it.
+export function logWords(words, now) {
+  return words.filter(w => (w.at ?? w.t) <= now + 0.5).reverse();
 }

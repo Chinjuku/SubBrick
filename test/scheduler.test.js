@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { newCard, answer, isDue, dueCards, nextDue, addDays, toDateStr } from '../src/scheduler.js';
+import { findByWord, newCard, answer, isDue, dueCards, nextDue, addDays, toDateStr } from '../src/scheduler.js';
 
 const T = '2026-12-10';
 
@@ -69,4 +69,13 @@ describe('scheduler', () => {
   it('toDateStr uses local date parts', () => {
     expect(toDateStr(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05');
   });
+});
+
+describe('findByWord', () => {
+  const cards = [{ word: 'Light', meaning: 'x' }, { word: 'figure out', meaning: 'y' }];
+  it('matches ignoring case and spaces', () => {
+    expect(findByWord(cards, ' light ')).toBe(cards[0]);
+    expect(findByWord(cards, 'FIGURE OUT')).toBe(cards[1]);
+  });
+  it('returns undefined when absent', () => expect(findByWord(cards, 'lighter')).toBeUndefined());
 });

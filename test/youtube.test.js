@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseVideoId, timeLink, formatTime, normalizeLines, extractHardWords, visibleWords } from '../src/youtube.js';
+import { parseVideoId, timeLink, formatTime, normalizeLines, extractHardWords, logWords } from '../src/youtube.js';
 
 describe('parseVideoId', () => {
   it.each([
@@ -100,27 +100,27 @@ describe('extractHardWords', () => {
   });
 });
 
-describe('visibleWords', () => {
+describe('logWords', () => {
   const w = (word, t, extra = {}) => ({ word, t, ...extra });
-  const words = [w('a', 5), w('b', 20), w('c', 22), w('d', 25), w('e', 26), w('f', 40)];
+  const words = [w('a', 5), w('b', 20), w('c', 22)];
 
-  it('shows words from the last 12s up to now, at most 3, latest ones, in time order', () => {
-    expect(visibleWords(words, 26).map(x => x.word)).toEqual(['c', 'd', 'e']);
-    expect(visibleWords(words, 20).map(x => x.word)).toEqual(['b']);
+  it('lists everything spoken so far, newest first', () => {
+    expect(logWords(words, 21).map(x => x.word)).toEqual(['b', 'a']);
+    expect(logWords(words, 100).map(x => x.word)).toEqual(['c', 'b', 'a']);
   });
-  it('shows nothing before the first word and after the window', () => {
-    expect(visibleWords(words, 2)).toEqual([]);
-    expect(visibleWords(words, 100)).toEqual([]);
+  it('is empty before the first word and shrinks when the video is rewound', () => {
+    expect(logWords(words, 1)).toEqual([]);
+    expect(logWords(words, 4.4)).toEqual([]);
+    expect(logWords(words, 100).length).toBe(3);
+    expect(logWords(words, 6).map(x => x.word)).toEqual(['a']);
   });
   it('shows a word as it is spoken (0.5s lookahead), using the estimated time when present', () => {
-    expect(visibleWords(words, 39.6).map(x => x.word)).toEqual(['f']);
-    expect(visibleWords(words, 39.4)).toEqual([]);
+    expect(logWords(words, 4.6).map(x => x.word)).toEqual(['a']);
     const late = [w('x', 10, { at: 14 })];
-    expect(visibleWords(late, 12)).toEqual([]);
-    expect(visibleWords(late, 13.6).map(x => x.word)).toEqual(['x']);
+    expect(logWords(late, 12)).toEqual([]);
+    expect(logWords(late, 13.6).map(x => x.word)).toEqual(['x']);
   });
-  it('hides skipped words and respects max', () => {
-    expect(visibleWords([w('a', 1), w('b', 2, { skipped: true }), w('c', 3)], 3).map(x => x.word)).toEqual(['a', 'c']);
-    expect(visibleWords(words, 26, 2).map(x => x.word)).toEqual(['d', 'e']);
+  it('does not mutate its input', () => {
+    const copy = [...words]; logWords(words, 100); expect(words).toEqual(copy);
   });
 });
