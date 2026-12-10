@@ -1,7 +1,7 @@
-// Dev-server endpoints (run inside `npm run dev` only). The Claude key stays here, never in the browser bundle.
-import Anthropic from '@anthropic-ai/sdk';
+// Dev-server endpoints (run inside `npm run dev` only). AI keys stay here, never in the browser bundle.
 import { fetchTranscript } from 'youtube-transcript';
 import { parseVideoId, normalizeLines } from '../src/youtube.js';
+import { fillMeanings, ProviderError } from './providers.js';
 
 const MAX_WORDS = 50;
 const MAX_BODY = 20_000;
@@ -43,23 +43,6 @@ export async function transcript(req, res) {
   }
 }
 
-const SCHEMA = {
-  type: 'object',
-  properties: {
-    items: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: { word: { type: 'string' }, meaning: { type: 'string' } },
-        required: ['word', 'meaning'],
-        additionalProperties: false,
-      },
-    },
-  },
-  required: ['items'],
-  additionalProperties: false,
-};
-
 export async function meanings(req, res) {
   // JSON-only forces a CORS preflight, so other sites can't spend the key via a simple form/text POST
   if (!String(req.headers['content-type']).startsWith('application/json')) return send(res, 415, { error: 'json_only' });
@@ -75,36 +58,18 @@ export async function meanings(req, res) {
   }
 
   const list = words.map(w => `- ${w.word.slice(0, 40)} | ${w.sentence.slice(0, 300)}`).join('\n');
-  let client;
   try {
-    client = new Anthropic();
-  } catch {
-    return send(res, 503, { error: 'no_key', message: 'ยังไม่ได้ตั้งค่า Claude API key (ดู .env.example) พิมพ์ความหมายเองได้' });
-  }
-  try {
-    const msg = await client.messages.create({
-      model: 'claude-haiku-5-5',
-      max_tokens: 4000,
-      output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
-      system: 'You give short Thai meanings (1-6 Thai words) for English words, matching the sense used in the given sentence from a video transcript. Return one item per input word, keeping the word exactly as given.',
-      messages: [{ role: 'user', content: `word | sentence\n${list}` }],
-    });
-    if (msg.stop_reason === 'refusal') return send(res, 502, { error: 'refused', message: 'Claude ไม่ตอบคำขอนี้ พิมพ์ความหมายเองได้' });
+    const { text, truncated } = await fillMeanings(`word | sentence\n${list}`);
     let items;
     try {
-      items = JSON.parse(msg.content.find(b => b.type === 'text')?.text ?? '').items ?? [];
+      items = JSON.parse(text).items ?? [];
     } catch {
-      return send(res, 502, { error: 'bad_reply', message: `Claude ตอบไม่ครบ (${msg.stop_reason}) ลองติ๊กน้อยลงแล้วลองใหม่` });
+      return send(res, 502, { error: 'bad_reply', message: `AI ตอบไม่ครบ${truncated ? ' (ยาวเกินกำหนด)' : ''} ลองติ๊กน้อยลงแล้วลองใหม่` });
     }
-    send(res, 200, { meanings: Object.fromEntries(items.map(i => [i.word.toLowerCase(), i.meaning])) });
+    send(res, 200, { meanings: Object.fromEntries(items.map(i => [String(i.word).toLowerCase(), i.meaning])) });
   } catch (e) {
-    if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) {
-      return send(res, 503, { error: 'no_key', message: 'Claude API key ใช้ไม่ได้ พิมพ์ความหมายเองได้' });
-    }
-    if (e instanceof Anthropic.RateLimitError) return send(res, 429, { error: 'rate_limited', message: 'เรียก Claude ถี่เกินไป ลองใหม่อีกครั้ง' });
-    if (e instanceof Anthropic.APIError) return send(res, 502, { error: 'claude_error', message: `Claude ตอบกลับผิดพลาด (${e.status})` });
-    // missing credentials surface as a non-HTTP SDK error before any request is sent
-    send(res, 503, { error: 'no_key', message: 'เรียก Claude ไม่ได้ (ยังไม่ได้ตั้งค่า key?) พิมพ์ความหมายเองได้' });
+    if (e instanceof ProviderError) return send(res, e.http, { error: e.code, message: e.message });
+    send(res, 502, { error: 'ai_error', message: 'เรียก AI ไม่สำเร็จ พิมพ์ความหมายเองได้' });
   }
 }
 

@@ -1,0 +1,64 @@
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { pickProvider, fillMeanings, ProviderError, GEMINI_MODEL_DEFAULT } from '../server/providers.js';
+
+describe('pickProvider', () => {
+  it.each([
+    [{}, 'claude'],
+    [{ ANTHROPIC_API_KEY: 'a' }, 'claude'],
+    [{ GEMINI_API_KEY: 'g' }, 'gemini'],
+    [{ ANTHROPIC_API_KEY: 'a', GEMINI_API_KEY: 'g' }, 'claude'],
+    [{ ANTHROPIC_API_KEY: 'a', GEMINI_API_KEY: 'g', AI_PROVIDER: 'Gemini' }, 'gemini'],
+    [{ GEMINI_API_KEY: 'g', AI_PROVIDER: 'claude' }, 'claude'],
+    [{ GEMINI_API_KEY: 'g', AI_PROVIDER: 'nonsense' }, 'gemini'],
+  ])('%j -> %s', (env, want) => expect(pickProvider(env)).toBe(want));
+});
+
+describe('gemini provider', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const env = { AI_PROVIDER: 'gemini', GEMINI_API_KEY: 'SECRET' };
+  const reply = (status, body) => vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status }));
+
+  it('sends the key in a header only, with the default model and a JSON schema', async () => {
+    const f = reply(200, { candidates: [{ content: { parts: [{ text: '{"items":[]}' }] }, finishReason: 'STOP' }] });
+    vi.stubGlobal('fetch', f);
+    expect(await fillMeanings('word | sentence', env)).toEqual({ text: '{"items":[]}', truncated: false });
+    const [url, opt] = f.mock.calls[0];
+    expect(url).toContain(`/models/${GEMINI_MODEL_DEFAULT}:generateContent`);
+    expect(url).not.toContain('SECRET');
+    expect(opt.headers['x-goog-api-key']).toBe('SECRET');
+    expect(JSON.parse(opt.body).generationConfig.responseFormat.text.schema.type).toBe('object');
+  });
+
+  it('honours GEMINI_MODEL', async () => {
+    const f = reply(200, { candidates: [{ content: { parts: [{ text: '{}' }] } }] });
+    vi.stubGlobal('fetch', f);
+    await fillMeanings('x', { ...env, GEMINI_MODEL: 'gemini-4-hydrogen' });
+    expect(f.mock.calls[0][0]).toContain('/models/gemini-4-hydrogen:');
+  });
+
+  it('missing key -> 503 no_key without any request', async () => {
+    const f = vi.fn(); vi.stubGlobal('fetch', f);
+    await expect(fillMeanings('x', { AI_PROVIDER: 'gemini' })).rejects.toMatchObject({ http: 503, code: 'no_key' });
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [400, { error: { message: 'API key not valid. Please pass a valid API key.' } }, 503, 'no_key'],
+    [403, { error: { status: 'PERMISSION_DENIED' } }, 503, 'no_key'],
+    [429, {}, 429, 'rate_limited'],
+    [500, {}, 502, 'ai_error'],
+    [400, { error: { message: 'bad schema' } }, 502, 'ai_error'],
+  ])('HTTP %s -> %s %s', async (status, body, http, code) => {
+    vi.stubGlobal('fetch', reply(status, body));
+    const err = await fillMeanings('x', env).catch(e => e);
+    expect(err).toBeInstanceOf(ProviderError);
+    expect({ http: err.http, code: err.code }).toEqual({ http, code });
+  });
+
+  it('blocked prompt -> refused; MAX_TOKENS marked truncated', async () => {
+    vi.stubGlobal('fetch', reply(200, { promptFeedback: { blockReason: 'SAFETY' } }));
+    await expect(fillMeanings('x', env)).rejects.toMatchObject({ code: 'refused' });
+    vi.stubGlobal('fetch', reply(200, { candidates: [{ content: { parts: [{ text: '{"it' }] }, finishReason: 'MAX_TOKENS' }] }));
+    expect(await fillMeanings('x', env)).toMatchObject({ truncated: true });
+  });
+});
