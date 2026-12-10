@@ -31,12 +31,14 @@ const decode = s => s.replace(/&(?:amp|quot|#39|lt|gt|nbsp);/g, m => ENTITIES[m]
 // shortcut: a caption lasting >100 or starting past 10h is read as ms; fine for real captions.
 export function normalizeLines(raw) {
   const ms = raw.some(l => l.duration > 100 || l.offset > 36000);
-  return raw
-    .map(l => ({
-      text: decode(decode(String(l.text))).replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim(),
-      t: ms ? l.offset / 1000 : l.offset,
-    }))
-    .filter(l => l.text);
+  const lines = raw.map(l => ({
+    text: decode(decode(String(l.text))).replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim(),
+    t: ms ? l.offset / 1000 : l.offset,
+    d: Math.max(0, (ms ? l.duration / 1000 : l.duration) || 0),
+  }));
+  // auto captions overlap: a line is never spoken past the start of the next one
+  lines.forEach((l, i) => { if (lines[i + 1]?.t > l.t) l.d = Math.min(l.d, lines[i + 1].t - l.t); });
+  return lines.filter(l => l.text);
 }
 
 // Candidate base forms for simple English inflections (running -> run, studies -> study, used -> use)
@@ -60,20 +62,25 @@ export function extractHardWords(lines, common, deckWords) {
   const lowerSeen = new Set(lines.flatMap(l => tokenize(l.text)).filter(tk => tk === tk.toLowerCase()));
   const seen = new Set();
   const out = [];
-  for (const { text, t } of lines) {
+  for (const { text, t, d = 0 } of lines) {
+    const norm = text.replace(/[\u2018\u2019]/g, "'");
+    let from = 0;
     for (const token of tokenize(text)) {
+      const idx = norm.indexOf(token, from);
+      from = idx + token.length;
       if (token.includes("'")) continue;
       const w = token.toLowerCase();
       if (w.length < 3 || seen.has(w) || deck.has(w) || !lowerSeen.has(w)) continue;
       seen.add(w);
       if (stems(w).some(s => common.has(s))) continue;
-      out.push({ word: w, sentence: text, t });
+      // `at`: estimated moment the word is spoken, by its character position in the caption line (captions have no per-word times)
+      out.push({ word: w, sentence: text, t, at: t + d * (idx / Math.max(1, norm.length)) });
     }
   }
   return out;
 }
 
-// Words to show live: spoken within the last `windowSec` (or 1s ahead), not skipped; the latest `max`, in time order.
+// Words to show live: spoken within the last `windowSec` (or 0.5s ahead), not skipped; the latest `max`, in time order.
 export function visibleWords(words, now, max = 3, windowSec = 12) {
-  return words.filter(w => !w.skipped && w.t <= now + 1 && w.t >= now - windowSec).slice(-max);
+  return words.filter(w => { const at = w.at ?? w.t; return !w.skipped && at <= now + 0.5 && at >= now - windowSec; }).slice(-max);
 }

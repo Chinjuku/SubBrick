@@ -37,7 +37,22 @@ describe('normalizeLines', () => {
   });
   it('decodes entities, drops [Music] tags and blank lines', () => {
     const out = normalizeLines([{ text: 'it&amp;#39;s [Music] fine', offset: 1 }, { text: '[Applause]', offset: 2 }, { text: '(Laughter)', offset: 3 }]);
-    expect(out).toEqual([{ text: "it's fine", t: 1 }]);
+    expect(out).toEqual([{ text: "it's fine", t: 1, d: 0 }]);
+  });
+});
+
+describe('spoken-time estimate', () => {
+  it('normalizeLines keeps a duration in seconds, clamped to the gap before the next line', () => {
+    const out = normalizeLines([{ text: 'a', offset: 1000, duration: 5000 }, { text: 'b', offset: 3000, duration: 2000 }]);
+    expect(out.map(l => [l.t, l.d])).toEqual([[1, 2], [3, 2]]);
+  });
+  it('places a word inside its line by character position', () => {
+    const [w] = extractHardWords([{ text: 'the meticulous analysis', t: 10, d: 4 }], new Set(['the']), []);
+    expect(w.t).toBe(10); // link target stays the line start
+    expect(w.at).toBeCloseTo(10 + 4 * (4 / 23), 5);
+  });
+  it('first word of a line is spoken at the line start', () => {
+    expect(extractHardWords([{ text: 'meticulous work', t: 7, d: 3 }], new Set(['work']), [])[0].at).toBe(7);
   });
 });
 
@@ -52,11 +67,11 @@ describe('extractHardWords', () => {
 
   it('keeps rare words once, with first sentence and time, in order', () => {
     expect(extractHardWords(lines, common, [])).toEqual([
-      { word: 'fast', sentence: 'She was running very fast', t: 1 },
-      { word: 'meticulous', sentence: 'The meticulous analysis was BIG', t: 5 },
-      { word: 'analysis', sentence: 'The meticulous analysis was BIG', t: 5 },
-      { word: 'again', sentence: 'Meticulous again and studies, happily used', t: 9 },
-      { word: 'serendipity', sentence: "don't serendipity", t: 12 },
+      { word: 'fast', sentence: 'She was running very fast', t: 1, at: 1 },
+      { word: 'meticulous', sentence: 'The meticulous analysis was BIG', t: 5, at: 5 },
+      { word: 'analysis', sentence: 'The meticulous analysis was BIG', t: 5, at: 5 },
+      { word: 'again', sentence: 'Meticulous again and studies, happily used', t: 9, at: 9 },
+      { word: 'serendipity', sentence: "don't serendipity", t: 12, at: 12 },
     ]);
   });
 
@@ -97,8 +112,12 @@ describe('visibleWords', () => {
     expect(visibleWords(words, 2)).toEqual([]);
     expect(visibleWords(words, 100)).toEqual([]);
   });
-  it('allows a 1s lookahead so a word appears as it is spoken', () => {
-    expect(visibleWords(words, 39.5).map(x => x.word)).toEqual(['f']);
+  it('shows a word as it is spoken (0.5s lookahead), using the estimated time when present', () => {
+    expect(visibleWords(words, 39.6).map(x => x.word)).toEqual(['f']);
+    expect(visibleWords(words, 39.4)).toEqual([]);
+    const late = [w('x', 10, { at: 14 })];
+    expect(visibleWords(late, 12)).toEqual([]);
+    expect(visibleWords(late, 13.6).map(x => x.word)).toEqual(['x']);
   });
   it('hides skipped words and respects max', () => {
     expect(visibleWords([w('a', 1), w('b', 2, { skipped: true }), w('c', 3)], 3).map(x => x.word)).toEqual(['a', 'c']);

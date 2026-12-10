@@ -21,7 +21,7 @@ export function renderWatch(video, { onAdd, onFirstPlay, onVisible }) {
   const live = h('div', { class: 'live', role: 'region', 'aria-label': 'คำยากตอนนี้', tabindex: '-1' });
   const el = h('section', { class: 'watch' }, h('div', { class: 'player' }, slot), msg, live);
   const inputs = new Map();
-  let player, shownKey = null, started = false;
+  let player, shownKey = null, started = false, shown = new Set();
 
   function paint(force = false) {
     const a = document.activeElement;
@@ -32,15 +32,17 @@ export function renderWatch(video, { onAdd, onFirstPlay, onVisible }) {
     if (key === shownKey && !force) return;
     shownKey = key;
     inputs.clear();
-    live.replaceChildren(...(words.length ? words.map(card) : [h('p', { class: 'muted' }, 'เล่นวิดีโอ คำยากจะขึ้นตรงนี้ (ทีละไม่เกิน 3 คำ)')]));
+    const prev = shown;
+    shown = new Set(words.map(w => w.word));
+    live.replaceChildren(...(words.length ? words.map(w => card(w, !prev.has(w.word))) : [h('p', { class: 'muted' }, 'เล่นวิดีโอ คำยากจะขึ้นตรงนี้ (ทีละไม่เกิน 3 คำ)')]));
   }
 
-  function card(w) {
+  function card(w, isNew) {
     // AI meaning present: just show it (one tap to add). Missing (no key / still loading): fall back to typing.
     const input = w.meaning ? null : h('input', { class: 'meaning-input', oninput: e => { w.meaning = e.target.value; } });
     if (input) inputs.set(w, input);
     const done = fn => () => { fn(); paint(true); live.focus({ preventScroll: true }); };
-    return h('div', { class: 'live-card' },
+    return h('div', { class: `live-card${isNew ? ' pop' : ''}` }, // only words that just appeared animate
       h('div', { class: 'live-head' }, h('strong', { class: 'live-word' }, w.word), w.pos && h('span', { class: 'pos' }, w.pos)),
       input ? h('label', { class: 'meaning-field' }, 'ความหมาย (ไทย)', input) : h('span', { class: 'live-meaning' }, w.meaning),
       h('span', { class: 'muted sentence' }, w.sentence),
