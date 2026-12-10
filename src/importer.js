@@ -43,7 +43,7 @@ export function renderImport(ctx) {
     urlInput,
     h('div', { class: 'actions' }, fetchBtn),
   );
-  const stageBox = h('div');
+  const stageBox = h('div', { class: 'stage-box' });
   root.append(form, status, error, stageBox);
 
   // messages go to the stage panel while a clip is open, otherwise under the form

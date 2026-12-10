@@ -119,11 +119,18 @@ body.stage-mode .tabs { margin-bottom: 8px; }
 .stage:fullscreen { background: var(--bg); padding: 12px; grid-template-columns: minmax(0, 1fr) minmax(320px, 25%); height: 100vh; }
 .stage:fullscreen .stage-video .player { max-height: calc(100vh - 80px); }
 .stage:fullscreen .stage-panel { max-height: calc(100vh - 80px); }
-@media (max-width: 800px) {
-  .stage { grid-template-columns: minmax(0, 1fr); }
-  .stage-video { top: 0; z-index: 1; background: var(--bg); padding-bottom: 8px; }
-  .stage-video .player { max-height: 45vh; }
-  .stage-panel { max-height: none; }
+/* Phone portrait: the page does not scroll. Video stays at the top, only the word panel scrolls beneath it. */
+@media (max-width: 800px) and (orientation: portrait) {
+  body.stage-mode { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  /* every level is a flex column with min-height 0, so the height reaches .stage and the panel can scroll */
+  body.stage-mode #app, body.stage-mode .importer, body.stage-mode .stage-box { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  body.stage-mode .importer > p { display: none; }
+  .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); flex: 1; min-height: 0; gap: 8px; }
+  .stage-video { position: static; }
+  .stage-video .player { max-height: 38vh; margin-inline: auto; }
+  .stage-panel { align-self: stretch; min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 16px; }
+  .stage-panel > * { flex-shrink: 0; }
+  .log { overflow: visible; }
 }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .chip { min-height: 48px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font: inherit; cursor: pointer; }
@@ -161,3 +168,5 @@ body.stage-mode .tabs { margin-bottom: 8px; }
 .guide pre { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-btn); padding: 12px; overflow-x: auto; font-size: 13px; margin: 8px 0; }
 .guide-rules { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14px; }
 .guide code { background: var(--bg); padding: 0 4px; border-radius: 4px; }
+/* short screens (phone landscape): keep the level chips on one swipeable row so the word list gets the space */
+@media (max-height: 500px) { .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .chip { flex: none; } }
