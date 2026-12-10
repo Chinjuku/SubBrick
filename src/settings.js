@@ -66,10 +66,12 @@ export function renderSettings(ctx) {
   }
 
   function download() {
-    const blob = new Blob([exportData(ctx.cards, ctx.prefs, today())], { type: 'application/json' });
-    const a = h('a', { href: URL.createObjectURL(blob), download: `flashcards-backup-${today()}.json` });
+    const url = URL.createObjectURL(new Blob([exportData(ctx.cards, ctx.prefs, today())], { type: 'application/json' }));
+    const a = h('a', { href: url, download: `flashcards-backup-${today()}.json` });
+    document.body.append(a); // Firefox ignores clicks on detached links
     a.click();
-    URL.revokeObjectURL(a.href);
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000); // revoking at once can cancel the download in Safari/Firefox
     msg.textContent = `สำรอง ${ctx.cards.length} การ์ดแล้ว`; err.textContent = '';
   }
 

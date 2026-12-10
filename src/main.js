@@ -35,6 +35,7 @@ function route() {
   for (const tab of document.querySelectorAll('.tabs a')) {
     tab.id === tabId ? tab.setAttribute('aria-current', 'page') : tab.removeAttribute('aria-current');
   }
+  document.body.classList.remove('stage-mode'); // the import page turns it on while a clip is open
   app.replaceChildren(render(ctx));
   app.querySelector('.card')?.focus({ preventScroll: true }); // Space flips without tabbing first
   updateCount();

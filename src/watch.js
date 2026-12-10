@@ -1,5 +1,5 @@
 // Watch stage: big YouTube player on the left, live word log on the right (newest on top, newest highlighted).
-import { h } from './dom.js';
+import { fill, h } from './dom.js';
 import { formatTime, LEVELS, logWords, timeLink } from './youtube.js';
 
 let apiReady;
@@ -54,16 +54,22 @@ export function renderWatch(video, { lookup, onSave, onKnown, onFirstPlay, onVis
   const shownWords = () => (blocked ? video.words : logWords(video.words, player?.getCurrentTime?.() ?? 0)).filter(levelOn);
   const open = ws => ws.filter(w => !w.saved && !w.known && !lookup(w.word));
 
+  let bulkKey = '';
   function drawBulk() {
     const todo = open(shownWords()), ready = todo.filter(w => w.meaning.trim());
     const skipped = todo.length - ready.length;
-    bulk.replaceChildren(confirming
+    const key = `${confirming}|${ready.length}|${skipped}`;
+    if (key === bulkKey) return; // rebuilding on every tick would drop keyboard focus and swallow clicks
+    bulkKey = key;
+    const hadFocus = bulk.contains(document.activeElement);
+    fill(bulk, confirming
       ? h('div', { class: 'actions' },
           h('button', { type: 'button', class: 'btn primary', onclick: saveAll }, `ยืนยันเก็บ ${ready.length} คำ`),
           h('button', { type: 'button', class: 'btn', onclick: () => { confirming = false; drawBulk(); } }, 'ยกเลิก'))
       : h('button', { type: 'button', class: 'btn', disabled: !ready.length, onclick: () => { confirming = true; drawBulk(); } },
           `เก็บทั้งหมดที่เห็น (${ready.length})`),
       skipped > 0 && !confirming && h('p', { class: 'muted bulk-note' }, `ข้าม ${skipped} คำที่ยังไม่มีความหมาย`));
+    if (hadFocus) bulk.querySelector('button')?.focus();
   }
 
   function saveAll() {
@@ -113,12 +119,14 @@ export function renderWatch(video, { lookup, onSave, onKnown, onFirstPlay, onVis
     // AI meaning present: plain text. Missing (no key / still loading): a box to type in.
     e.input = w.meaning ? null : h('input', { class: 'meaning-input', 'aria-label': `ความหมายของ ${w.word}`, placeholder: 'ความหมาย (ไทย)', oninput: ev => { w.meaning = ev.target.value; } });
     e.slot.replaceChildren(e.input ?? h('span', { class: 'entry-meaning' }, w.meaning));
+    e.pos.textContent = w.pos || ''; // the part of speech arrives together with the meaning
+    e.pos.hidden = !w.pos;
   }
 
   function createEntry(w) {
-    const e = { slot: h('div'), state: h('div') };
+    const e = { slot: h('div'), state: h('div'), pos: h('span', { class: 'pos' }) };
     e.li = h('li', { class: 'entry' },
-      h('div', { class: 'entry-head' }, h('strong', { class: 'entry-word' }, w.word), w.pos && h('span', { class: 'pos' }, w.pos)),
+      h('div', { class: 'entry-head' }, h('strong', { class: 'entry-word' }, w.word), e.pos),
       e.slot,
       h('span', { class: 'muted sentence' }, w.sentence, ' ',
         h('a', { href: timeLink(video.id, w.t), target: '_blank', rel: 'noopener', 'aria-label': `เปิดคลิปที่ ${formatTime(w.t)}` }, formatTime(w.t))),

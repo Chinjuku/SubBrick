@@ -98,7 +98,7 @@ body.stage-mode { max-width: none; padding: 8px 16px 16px; }
 body.stage-mode .tabs { margin-bottom: 8px; }
 .stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 25%); gap: 16px; align-items: start; }
 .stage-bar { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; }
-.stage-title { flex: 1; margin: 0; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stage-title { flex: 1; min-width: 0; margin: 0; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stage-video { position: sticky; top: 8px; }
 .stage-video .player { max-height: calc(100vh - 140px); width: 100%; }
 .stage-panel { display: flex; flex-direction: column; min-height: 0; max-height: calc(100vh - 140px); }
@@ -120,7 +120,7 @@ body.stage-mode .tabs { margin-bottom: 8px; }
 .stage:fullscreen .stage-video .player { max-height: calc(100vh - 80px); }
 .stage:fullscreen .stage-panel { max-height: calc(100vh - 80px); }
 @media (max-width: 800px) {
-  .stage { grid-template-columns: 1fr; }
+  .stage { grid-template-columns: minmax(0, 1fr); }
   .stage-video { top: 0; z-index: 1; background: var(--bg); padding-bottom: 8px; }
   .stage-video .player { max-height: 45vh; }
   .stage-panel { max-height: none; }
@@ -154,6 +154,8 @@ body.stage-mode .tabs { margin-bottom: 8px; }
 .card.static { cursor: default; animation: none; }
 .result { font-size: 28px; font-weight: 600; margin: 8px 0; }
 .tabs { overflow-x: auto; }
+.tabs a { white-space: nowrap; }
+@media (max-width: 480px) { .tabs { gap: 0; } .tabs a { padding: 12px 8px; font-size: 15px; } }
 .guide summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; font-weight: 600; }
 .guide pre { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-btn); padding: 12px; overflow-x: auto; font-size: 13px; margin: 8px 0; }
 .guide-rules { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14px; }

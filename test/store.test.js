@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { load, save, KEY, loadPrefs, savePrefs, exportData, parseBackup, mergeBackup } from '../src/store.js';
+import { load, save, KEY, loadPrefs, savePrefs, exportData, parseBackup, mergeBackup, cleanLevel } from '../src/store.js';
 import { SEED } from '../src/seed.js';
 
 const mem = () => {
@@ -92,5 +92,30 @@ describe('format guide', () => {
     const b = parseBackup(EXAMPLE);
     expect(b.cards.length).toBe(1);
     expect(b.known).toEqual(['apple', 'table']);
+  });
+});
+
+describe('level data is sanitized (bad data must not crash the settings page)', () => {
+  it('cleanLevel keeps only a valid {vocab, levels}', () => {
+    expect(cleanLevel({ vocab: 5000, levels: ['hard', 'rare'] })).toEqual({ vocab: 5000, levels: ['hard', 'rare'] });
+    expect(cleanLevel({ vocab: 1, levels: ['x'] })).toBeNull();
+    expect(cleanLevel({ vocab: 'a', levels: ['rare'] })).toBeNull();
+    expect(cleanLevel({ vocab: 1, levels: ['mid', 'zzz'] })).toEqual({ vocab: 1, levels: ['mid'] });
+    expect(cleanLevel(null)).toBeNull();
+    expect(cleanLevel('x')).toBeNull();
+  });
+  it('loadPrefs and parseBackup apply it', () => {
+    const s = mem();
+    s.setItem('flashcards.prefs.v1', JSON.stringify({ known: [], level: { vocab: 1, levels: ['x'] }, asked: true }));
+    expect(loadPrefs(s).level).toBeNull();
+    const card = { id: 'a', word: 'x', meaning: 'y', box: 1, due: '2026-01-01' };
+    expect(parseBackup(JSON.stringify({ app: 'flashcards', version: 1, cards: [card], known: [], level: { levels: 5 } })).level).toBeNull();
+  });
+  it('merge gives an incoming card a new id when that id is already used by a different word', () => {
+    const mine = { id: 'same', word: 'cat', meaning: 'แมว', box: 1, due: '2026-01-01' };
+    const incoming = { id: 'same', word: 'dog', meaning: 'หมา', box: 1, due: '2026-01-01' };
+    const r = mergeBackup([mine], [], { cards: [incoming], known: [] });
+    expect(new Set(r.cards.map(c => c.id)).size).toBe(2);
+    expect(r.cards.find(c => c.word === 'cat').id).toBe('same');
   });
 });

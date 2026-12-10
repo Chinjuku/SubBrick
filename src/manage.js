@@ -1,5 +1,5 @@
-import { h } from './dom.js';
-import { filterCards, newCard, isDue } from './scheduler.js';
+import { fill, h } from './dom.js';
+import { filterCards, findByWord, newCard, isDue } from './scheduler.js';
 import { today } from './clock.js';
 
 export function renderManage(ctx) {
@@ -53,6 +53,11 @@ export function renderManage(ctx) {
       form.querySelector('#form-error').textContent = 'กรอกคำศัพท์และความหมายก่อน';
       return;
     }
+    const dup = findByWord(ctx.cards.filter(c => c.id !== editingId), data.word);
+    if (dup) {
+      form.querySelector('#form-error').textContent = `"${dup.word}" มีในเด็คแล้ว (${dup.meaning}) แก้การ์ดเดิมแทน`;
+      return;
+    }
     ctx.setCards(editingId
       ? ctx.cards.map(c => (c.id === editingId ? { ...c, ...data } : c))
       : [newCard(data, today()), ...ctx.cards]);
@@ -104,7 +109,7 @@ export function renderManage(ctx) {
     dueChip.textContent = `ครบกำหนดวันนี้ (${dueN})`;
     dueChip.setAttribute('aria-pressed', String(dueOnly));
     const shown = filterCards(ctx.cards, query, dueOnly, day);
-    list.replaceChildren(...[
+    fill(list,
       h('li', { class: 'muted list-head' }, shown.length === ctx.cards.length ? `ทั้งหมด ${ctx.cards.length} ใบ` : `แสดง ${shown.length} จาก ${ctx.cards.length} ใบ`),
       !shown.length && h('li', { class: 'muted empty-list' }, ctx.cards.length ? 'ไม่พบการ์ดที่ตรงกับที่ค้นหา' : 'ยังไม่มีการ์ด กด "เพิ่มการ์ด" เพื่อเริ่ม'),
       ...shown.map(card => h('li', { class: 'row' },
@@ -115,7 +120,7 @@ export function renderManage(ctx) {
         h('button', { class: 'btn small ghost', onclick: () => edit(card), 'aria-label': `แก้ไข ${card.word}` }, 'แก้ไข'),
         h('button', { class: 'btn small ghost-danger', onclick: () => remove(card), 'aria-label': `ลบ ${card.word}` }, 'ลบ'),
       )),
-    ].filter(Boolean)); // replaceChildren would print `false` as text
+    );
   }
 
   drawList();

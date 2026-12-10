@@ -7,6 +7,18 @@ import { COMMON, RANKS } from './words.js';
 
 const BATCH = 50; // server accepts at most 50 words per meanings call
 
+// fetch + JSON with a timeout, so a stuck request frees the UI instead of spinning forever
+async function fetchJson(url, opts = {}, ms = 25000) {
+  let res;
+  try {
+    res = await fetch(url, { ...opts, signal: AbortSignal.timeout(ms) });
+  } catch (e) {
+    if (e.name === 'TimeoutError') throw new Error('รอนานเกินไป ลองใหม่อีกครั้ง');
+    throw e;
+  }
+  return getJson(res);
+}
+
 async function getJson(res) {
   const body = await res.json().catch(() => ({}));
   if (res.status === 404 && !body.error) throw new Error('หน้านี้ใช้ได้เฉพาะตอนรัน npm run dev');
@@ -45,7 +57,7 @@ export function renderImport(ctx) {
     say('กำลังดึงซับ…');
     fetchBtn.disabled = true;
     try {
-      const data = await getJson(await fetch(`/api/transcript?url=${encodeURIComponent(urlInput.value)}`));
+      const data = await fetchJson(`/api/transcript?url=${encodeURIComponent(urlInput.value)}`);
       const words = extractHardWords(data.lines, COMMON, [...ctx.cards.map(c => c.word), ...ctx.prefs.known], RANKS);
       if (!words.length) return say('ไม่พบคำยากที่ยังไม่มีในเด็ค');
       // levels start from the placement test result if there is one
@@ -66,7 +78,7 @@ export function renderImport(ctx) {
       lookup: word => findByWord(ctx.cards, word),
       onSave: saveWord,
       onKnown: (w, on) => ctx.setPrefs({ ...ctx.prefs, known: on ? [...new Set([...ctx.prefs.known, w.word])] : ctx.prefs.known.filter(k => k !== w.word) }),
-      onFirstPlay: () => fillMeanings(video.words), // background fill for all words, only once playback starts
+      onFirstPlay: () => fillMeanings(video.words.filter(w => video.levels.has(w.level))), // background fill only for the levels switched on, once playback starts
       onVisible: ensureMeanings,
       onReset: closeStage,
     });
@@ -121,11 +133,11 @@ export function renderImport(ctx) {
     for (let i = 0; i < todo.length; i += BATCH) {
       const chunk = todo.slice(i, i + BATCH);
       try {
-        const { meanings } = await getJson(await fetch('/api/meanings', {
+        const { meanings } = await fetchJson('/api/meanings', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ words: chunk.map(({ word, sentence }) => ({ word, sentence })) }),
-        }));
+        }, 90000);
         for (const w of chunk) {
           const m = meanings[w.word];
           if (m?.pos) w.pos = m.pos;

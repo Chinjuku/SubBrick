@@ -1,4 +1,4 @@
-import { h } from './dom.js';
+import { fill, h } from './dom.js';
 import { dueCards, answer, nextDue, INTERVALS } from './scheduler.js';
 import { today } from './clock.js';
 import { formatTime } from './youtube.js';
@@ -17,7 +17,7 @@ export function renderReview(ctx) {
   const root = h('section', { class: 'review' });
   let flipped = false;
   let shown = null; // the card on screen; grade this one, not a re-picked one
-  let total = dueCards(ctx.cards, today()).length, done = 0; // for the progress bar (this visit)
+  let done = 0; // cards graded this visit, for the progress bar
 
   function onKey(e) {
     if (!root.isConnected) return removeEventListener('keydown', onKey);
@@ -63,8 +63,7 @@ export function renderReview(ctx) {
       onclick: () => { flipped = !flipped; draw(true); },
     }, face);
 
-    // replaceChildren turns false/undefined into the text "false"/"undefined", so drop the empty slots
-    root.replaceChildren(...[
+    fill(root,
       h('p', { class: 'muted progress' }, `ทบทวนแล้ว ${done} จาก ${done + due.length} ใบ`),
       h('div', { class: 'bar', role: 'progressbar', 'aria-label': 'ความคืบหน้าวันนี้', 'aria-valuemin': 0, 'aria-valuemax': done + due.length, 'aria-valuenow': done },
         h('span', { style: `width:${Math.round(done / (done + due.length) * 100)}%` })),
@@ -80,7 +79,7 @@ export function renderReview(ctx) {
         h('button', { class: 'btn primary', onclick: () => grade(true) }, 'จำได้ (1)'),
         h('button', { class: 'btn ghost-danger', onclick: () => grade(false) }, 'จำไม่ได้ (2)'),
       ),
-    ].filter(Boolean));
+    );
     if (focusCard) btn.focus({ preventScroll: true });
   }
 
