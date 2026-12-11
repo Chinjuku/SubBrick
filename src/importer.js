@@ -44,7 +44,16 @@ export function renderImport(ctx) {
     h('div', { class: 'actions' }, fetchBtn),
   );
   const stageBox = h('div', { class: 'stage-box' });
-  root.append(form, status, error, stageBox);
+  const intro = h('div', { class: 'import-intro' }, form,
+    h('div', { class: 'panel steps' },
+      h('h2', {}, 'ทำงานอย่างไร'),
+      h('ol', {},
+        h('li', {}, 'วางลิงก์ YouTube ที่มีซับภาษาอังกฤษ'),
+        h('li', {}, 'ดูคลิป คำยากจะเด้งขึ้นตามเวลาที่พูด พร้อมความหมายจาก AI'),
+        h('li', {}, 'กด "เก็บคำนี้" เป็นการ์ด หรือ "รู้แล้ว" เพื่อไม่ให้เจออีก'),
+        h('li', {}, 'คำที่มีในเด็คแล้วจะไม่ถูกบันทึกทับ')),
+      h('p', { class: 'muted' }, 'เลือกระดับความยากได้ที่ชิปเหนือรายการคำ ทำแบบทดสอบระดับเพื่อให้ระบบเลือกให้')));
+  root.append(intro, status, error, stageBox);
 
   // messages go to the stage panel while a clip is open, otherwise under the form
   const say = (msg = '', err = '') => {
@@ -83,7 +92,7 @@ export function renderImport(ctx) {
       onReset: closeStage,
     });
     stageBox.replaceChildren(watch.el);
-    form.hidden = true;
+    intro.hidden = true;
     document.body.classList.add('stage-mode');
   }
 
@@ -94,7 +103,7 @@ export function renderImport(ctx) {
     video = null;
     stageBox.replaceChildren();
     document.body.classList.remove('stage-mode');
-    form.hidden = false;
+    intro.hidden = false;
     urlInput.value = '';
     say('');
     urlInput.focus();

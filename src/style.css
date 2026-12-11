@@ -170,3 +170,29 @@ body.stage-mode .tabs { margin-bottom: 8px; }
 .guide code { background: var(--bg); padding: 0 4px; border-radius: 4px; }
 /* short screens (phone landscape): keep the level chips on one swipeable row so the word list gets the space */
 @media (max-height: 500px) { .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .chip { flex: none; } }
+
+/* Desktop: left nav, content in the middle, context panel on the right. Phones keep the single column. */
+.review-aside, .steps { display: none; }
+.boxrow { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; font-size: 14px; }
+.boxrow .bar { grid-column: 1 / -1; height: 6px; margin: 0; }
+.stat strong { font-size: 32px; }
+@media (min-width: 1100px) {
+  body:not(.stage-mode) { max-width: 1280px; display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: 32px; align-items: start; padding: 24px 32px; }
+  body:not(.stage-mode) .tabs { position: sticky; top: 24px; flex-direction: column; gap: 4px; border-bottom: 0; margin: 0; }
+  body:not(.stage-mode) .tabs a { border: 0; border-radius: var(--r-btn); padding: 0 16px; margin: 0; }
+  body:not(.stage-mode) .tabs a[aria-current="page"] { background: var(--card); box-shadow: var(--shadow); }
+  body:not(.stage-mode) .tabs .count:not(:empty) { margin-left: auto; }
+  .phone-only { display: none; }
+  .review { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+  .review-aside { display: grid; gap: 0; }
+  .review .card { min-height: 55vh; }
+  .settings { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 24px; grid-auto-flow: row dense; align-items: start; }
+  .settings > h1, .settings > p { grid-column: 1 / -1; }
+  .settings > .panel:nth-of-type(1), .settings > .panel:nth-of-type(2) { grid-column: 1; }
+  .settings > .panel:nth-of-type(3) { grid-column: 2; grid-row: span 2; }
+  .settings > .panel { margin-top: 0; margin-bottom: 16px; }
+  .import-intro { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+  .import-intro .steps { display: grid; margin-top: 0; }
+  .steps ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+  .manage, .level { max-width: 900px; }
+}
