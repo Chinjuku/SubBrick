@@ -1,0 +1,38 @@
+import { BLUEPRINTS } from './blueprints.js';
+// Ledger: {earned: [{w, d}], plan: id | null, built: [{id, d}]}. Pure; never mutates.
+const norm = w => w.trim().toLowerCase();
+
+export function syncBricks(cards, bricks, day) {
+  const seen = new Set(bricks.earned.map(e => e.w));
+  const add = [];
+  for (const c of cards) {
+    const w = norm(c.word);
+    if (c.box === 3 && !seen.has(w)) { seen.add(w); add.push({ w, d: day }); }
+  }
+  return add.length ? { ...bricks, earned: [...bricks.earned, ...add] } : bricks;
+}
+
+const sizeOf = (list, id) => list.find(b => b.id === id)?.size ?? 0;
+
+export function layout(bricks, blueprints) {
+  const used = bricks.built.reduce((n, b) => n + sizeOf(blueprints, b.id), 0);
+  const rest = bricks.earned.slice(used);
+  if (!bricks.plan) return { current: null, built: bricks.built, spare: rest.length };
+  const size = sizeOf(blueprints, bricks.plan);
+  const mine = rest.slice(0, size);
+  return {
+    current: { id: bricks.plan, placed: mine.length, size, words: mine.map(e => e.w) },
+    built: bricks.built,
+    spare: rest.length - mine.length,
+  };
+}
+
+export function completePlan(bricks, blueprints, day) {
+  const { current } = layout(bricks, blueprints);
+  if (!current || current.placed < current.size) return bricks;
+  return { ...bricks, plan: null, built: [...bricks.built, { id: current.id, d: day }] };
+}
+
+export function pickPlan(bricks, id) {
+  return bricks.plan === null && BLUEPRINTS.some(b => b.id === id) ? { ...bricks, plan: id } : bricks;
+}

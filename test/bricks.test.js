@@ -1,0 +1,80 @@
+import { describe, it, expect } from 'vitest';
+import { BLUEPRINTS, slots, toSvg } from '../src/blueprints.js';
+import { syncBricks, layout, completePlan, pickPlan } from '../src/bricks.js';
+
+const empty = { earned: [], plan: null, built: [] };
+const card = (word, box) => ({ word, box });
+const ledger = (n, extra = {}) => ({ ...empty, earned: Array.from({ length: n }, (_, i) => ({ w: 'w' + i, d: '2026-01-01' })), ...extra });
+
+describe('blueprints', () => {
+  it('has the agreed sizes', () => {
+    expect(Object.fromEntries(BLUEPRINTS.map(b => [b.id, b.size]))).toEqual({ lodge: 46, cottage: 72, lighthouse: 80, castle: 148 });
+  });
+  it('places bottom row first, left to right', () => {
+    const s = slots(BLUEPRINTS[0]);
+    expect(s[0]).toMatchObject({ y: 4, x: 0 });
+    expect(s[1]).toMatchObject({ y: 4, x: 1 });
+    expect(s[12].y).toBe(3);
+  });
+  it('renders ghosts and a Thai label', () => {
+    const svg = toSvg(BLUEPRINTS[0], 37);
+    expect(svg).toContain('aria-label="บ้านแดม 37/46 ก้อน"');
+    expect(svg).toContain('role="img"');
+    expect(svg).toContain('shape-rendering="crispEdges"');
+    expect(svg).toContain('stroke-dasharray="2 2"');
+  });
+});
+
+describe('syncBricks', () => {
+  it('gives retroactive bricks to box-3 cards only', () => {
+    const b = syncBricks([card('cat', 3), card('dog', 1), card('fox', 3)], empty, '2026-03-01');
+    expect(b.earned).toEqual([{ w: 'cat', d: '2026-03-01' }, { w: 'fox', d: '2026-03-01' }]);
+    expect(empty.earned).toEqual([]);
+  });
+  it('never double-awards a word (case/space variants)', () => {
+    const b = syncBricks([card(' Cat ', 3), card('cat', 3)], empty, 'd1');
+    expect(b.earned).toHaveLength(1);
+    expect(b.earned[0].w).toBe('cat');
+    expect(syncBricks([card('CAT', 3)], b, 'd2')).toBe(b);
+  });
+  it('keeps the brick after a fall to box 1 or deletion', () => {
+    const b = syncBricks([card('cat', 3)], empty, 'd1');
+    expect(syncBricks([card('cat', 1)], b, 'd2')).toBe(b);
+    expect(syncBricks([], b, 'd2').earned).toHaveLength(1);
+  });
+});
+
+describe('layout', () => {
+  it('fills finished, then current, then spare', () => {
+    const b = ledger(46 + 80 + 5, { built: [{ id: 'lodge', d: 'x' }], plan: 'lighthouse' });
+    const l = layout(b, BLUEPRINTS);
+    expect(l.current).toMatchObject({ id: 'lighthouse', placed: 80, size: 80 });
+    expect(l.current.words[0]).toBe('w46');
+    expect(l.spare).toBe(5);
+    expect(l.built).toEqual([{ id: 'lodge', d: 'x' }]);
+  });
+  it('spare goes into the next blueprint picked', () => {
+    let b = ledger(50, { plan: 'lodge' });
+    b = completePlan(b, BLUEPRINTS, '2026-02-02');
+    expect(layout(b, BLUEPRINTS)).toMatchObject({ current: null, spare: 4 });
+    b = pickPlan(b, 'cottage');
+    expect(layout(b, BLUEPRINTS).current).toMatchObject({ placed: 4, words: ['w46', 'w47', 'w48', 'w49'] });
+  });
+});
+
+describe('completePlan / pickPlan', () => {
+  it('completes only a full plan', () => {
+    const part = ledger(10, { plan: 'lodge' });
+    expect(completePlan(part, BLUEPRINTS, 'd')).toBe(part);
+    const full = ledger(46, { plan: 'lodge' });
+    const done = completePlan(full, BLUEPRINTS, '2026-02-02');
+    expect(done).toMatchObject({ plan: null, built: [{ id: 'lodge', d: '2026-02-02' }] });
+    expect(full.plan).toBe('lodge');
+  });
+  it('refuses pick while a plan is active or id is unknown', () => {
+    const active = ledger(1, { plan: 'lodge' });
+    expect(pickPlan(active, 'castle')).toBe(active);
+    expect(pickPlan(empty, 'nope')).toBe(empty);
+    expect(pickPlan(empty, 'castle').plan).toBe('castle');
+  });
+});
