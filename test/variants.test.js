@@ -25,3 +25,10 @@ describe('variantOf', () => {
     expect(variantOf('license')).toBeNull();
   });
 });
+
+describe('variantOf skips words that would mislabel', () => {
+  it('ambiguous everyday words and VarCon fragments get no tag', () => {
+    for (const w of ['check', 'checks', 'tire', 'story', 'prize', 'learned', 'meter', 'among', 'dependent', 'ce', 'eq', 'eric', 'niger', 'sake', 'mats', 'perv'])
+      expect(variantOf(w), w).toBeNull();
+  });
+});

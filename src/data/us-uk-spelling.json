@@ -15,25 +15,9 @@
   "region": "uk",
   "other": "adapters"
  },
- "aec": {
-  "region": "uk",
-  "other": "ec"
- },
- "aeq": {
-  "region": "uk",
-  "other": "eq"
- },
- "aeric": {
-  "region": "uk",
-  "other": "eric"
- },
  "aeroplane": {
   "region": "uk",
   "other": "airplane"
- },
- "aet": {
-  "region": "uk",
-  "other": "et"
  },
  "ageing": {
   "region": "uk",
@@ -54,14 +38,6 @@
  "aluminum": {
   "region": "us",
   "other": "aluminium"
- },
- "among": {
-  "region": "us",
-  "other": "amongst"
- },
- "amongst": {
-  "region": "uk",
-  "other": "among"
  },
  "analyse": {
   "region": "uk",
@@ -167,10 +143,6 @@
   "region": "uk",
   "other": "catalogs"
  },
- "ce": {
-  "region": "us",
-  "other": "coe"
- },
  "center": {
   "region": "us",
   "other": "centre"
@@ -211,38 +183,6 @@
   "region": "us",
   "other": "characterised"
  },
- "check": {
-  "region": "us",
-  "other": "cheque"
- },
- "checked": {
-  "region": "us",
-  "other": "chequed"
- },
- "checking": {
-  "region": "us",
-  "other": "chequing"
- },
- "checks": {
-  "region": "us",
-  "other": "cheques"
- },
- "cheque": {
-  "region": "uk",
-  "other": "check"
- },
- "chequed": {
-  "region": "uk",
-  "other": "checked"
- },
- "cheques": {
-  "region": "uk",
-  "other": "checks"
- },
- "chequing": {
-  "region": "uk",
-  "other": "checking"
- },
  "civilisation": {
   "region": "uk",
   "other": "civilization"
@@ -250,10 +190,6 @@
  "civilization": {
   "region": "us",
   "other": "civilisation"
- },
- "coe": {
-  "region": "uk",
-  "other": "ce"
  },
  "collectable": {
   "region": "uk",
@@ -327,18 +263,6 @@
   "region": "us",
   "other": "defence"
  },
- "dependant": {
-  "region": "uk",
-  "other": "dependent"
- },
- "dependent": {
-  "region": "us",
-  "other": "dependant"
- },
- "ec": {
-  "region": "us",
-  "other": "aec"
- },
  "enquire": {
   "region": "uk",
   "other": "inquire"
@@ -358,22 +282,6 @@
  "enrolment": {
   "region": "uk",
   "other": "enrollment"
- },
- "eq": {
-  "region": "us",
-  "other": "aeq"
- },
- "eric": {
-  "region": "us",
-  "other": "aeric"
- },
- "et": {
-  "region": "us",
-  "other": "aet"
- },
- "fae": {
-  "region": "uk",
-  "other": "fe"
  },
  "favor": {
   "region": "us",
@@ -407,14 +315,6 @@
   "region": "uk",
   "other": "favors"
  },
- "fe": {
-  "region": "us",
-  "other": "fae"
- },
- "ferd": {
-  "region": "us",
-  "other": "fred"
- },
  "fiber": {
   "region": "us",
   "other": "fibre"
@@ -430,18 +330,6 @@
  "flavour": {
   "region": "uk",
   "other": "flavor"
- },
- "flier": {
-  "region": "us",
-  "other": "flyer"
- },
- "flyer": {
-  "region": "uk",
-  "other": "flier"
- },
- "fred": {
-  "region": "uk",
-  "other": "ferd"
  },
  "gray": {
   "region": "us",
@@ -535,14 +423,6 @@
   "region": "uk",
   "other": "labor"
  },
- "learned": {
-  "region": "us",
-  "other": "learnt"
- },
- "learnt": {
-  "region": "uk",
-  "other": "learned"
- },
  "math": {
   "region": "us",
   "other": "maths"
@@ -551,13 +431,13 @@
   "region": "uk",
   "other": "math"
  },
- "mats": {
-  "region": "us",
-  "other": "matts"
- },
- "matts": {
+ "matt": {
   "region": "uk",
-  "other": "mats"
+  "other": "matte"
+ },
+ "matte": {
+  "region": "us",
+  "other": "matt"
  },
  "maximise": {
   "region": "uk",
@@ -566,22 +446,6 @@
  "maximize": {
   "region": "us",
   "other": "maximise"
- },
- "meter": {
-  "region": "us",
-  "other": "metre"
- },
- "meters": {
-  "region": "us",
-  "other": "metres"
- },
- "metre": {
-  "region": "uk",
-  "other": "meter"
- },
- "metres": {
-  "region": "uk",
-  "other": "meters"
  },
  "minimise": {
   "region": "uk",
@@ -603,10 +467,6 @@
   "region": "us",
   "other": "mould"
  },
- "mom": {
-  "region": "us",
-  "other": "mum"
- },
  "moms": {
   "region": "us",
   "other": "mums"
@@ -614,10 +474,6 @@
  "mould": {
   "region": "uk",
   "other": "mold"
- },
- "mum": {
-  "region": "uk",
-  "other": "mom"
  },
  "mums": {
   "region": "uk",
@@ -646,22 +502,6 @@
  "neighbours": {
   "region": "uk",
   "other": "neighbors"
- },
- "niger": {
-  "region": "us",
-  "other": "nigre"
- },
- "nigre": {
-  "region": "uk",
-  "other": "niger"
- },
- "noter": {
-  "region": "us",
-  "other": "notre"
- },
- "notre": {
-  "region": "uk",
-  "other": "noter"
  },
  "offence": {
   "region": "uk",
@@ -747,10 +587,6 @@
   "region": "uk",
   "other": "pediatric"
  },
- "pe": {
-  "region": "us",
-  "other": "poe"
- },
  "pediatric": {
   "region": "us",
   "other": "paediatric"
@@ -762,42 +598,6 @@
  "personalized": {
   "region": "us",
   "other": "personalised"
- },
- "perv": {
-  "region": "us",
-  "other": "prev"
- },
- "poe": {
-  "region": "uk",
-  "other": "pe"
- },
- "prev": {
-  "region": "uk",
-  "other": "perv"
- },
- "prise": {
-  "region": "uk",
-  "other": "prize"
- },
- "prises": {
-  "region": "uk",
-  "other": "prizes"
- },
- "prize": {
-  "region": "us",
-  "other": "prise"
- },
- "prizes": {
-  "region": "us",
-  "other": "prises"
- },
- "quae": {
-  "region": "uk",
-  "other": "que"
- },
- "que": {
-  "region": "us",
-  "other": "quae"
  },
  "realise": {
   "region": "uk",
@@ -831,14 +631,6 @@
   "region": "us",
   "other": "recognised"
  },
- "sake": {
-  "region": "us",
-  "other": "saki"
- },
- "saki": {
-  "region": "uk",
-  "other": "sake"
- },
  "specialised": {
   "region": "uk",
   "other": "specialized"
@@ -871,30 +663,6 @@
   "region": "us",
   "other": "speciality"
  },
- "storey": {
-  "region": "uk",
-  "other": "story"
- },
- "storeys": {
-  "region": "uk",
-  "other": "stories"
- },
- "stories": {
-  "region": "us",
-  "other": "storeys"
- },
- "story": {
-  "region": "us",
-  "other": "storey"
- },
- "tae": {
-  "region": "uk",
-  "other": "te"
- },
- "te": {
-  "region": "us",
-  "other": "tae"
- },
  "theater": {
   "region": "us",
   "other": "theatre"
@@ -910,14 +678,6 @@
  "theatres": {
   "region": "uk",
   "other": "theaters"
- },
- "tire": {
-  "region": "us",
-  "other": "tyre"
- },
- "tires": {
-  "region": "us",
-  "other": "tyres"
  },
  "traveler": {
   "region": "us",
@@ -950,14 +710,6 @@
  "tumour": {
   "region": "uk",
   "other": "tumor"
- },
- "tyre": {
-  "region": "uk",
-  "other": "tire"
- },
- "tyres": {
-  "region": "uk",
-  "other": "tires"
  },
  "unauthorised": {
   "region": "uk",

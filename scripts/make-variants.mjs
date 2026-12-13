@@ -4,6 +4,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const common = new Set(readFileSync('src/data/common10000.txt', 'utf8').split(/\r?\n/).map((w) => w.trim().toLowerCase()));
 const pairs = new Map(); // word -> {region, other}
 const bad = new Set(); // words with conflicting or ambiguous mappings
+// Words whose US form is also everyday UK English (or a different word), plus fragments from VarCon's
+// ae/oe ligature lines: tagging them would mislabel. Forms shorter than 4 letters are skipped too.
+const SKIP = new Set('check checked checking checks tire tires story stories prize prizes learned among dependent flier meter meters eric ferd niger noter perv sake mats'.split(' '));
 
 for (const raw of readFileSync(process.argv[2], 'utf8').split(/\r?\n/)) {
   if (!raw || raw.startsWith('#')) continue;
@@ -19,6 +22,7 @@ for (const raw of readFileSync(process.argv[2], 'utf8').split(/\r?\n/)) {
   const a = us.word, b = uk.word;
   if (a !== a.toLowerCase() || b !== b.toLowerCase() || /\s/.test(a + b)) continue;
   if (!common.has(a) && !common.has(b)) continue;
+  if (SKIP.has(a) || SKIP.has(b) || a.length < 4 || b.length < 4) continue;
   for (const [w, region, other] of [[a, 'us', b], [b, 'uk', a]]) {
     const old = pairs.get(w);
     if (old && (old.region !== region || old.other !== other)) bad.add(w);
