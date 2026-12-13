@@ -1,6 +1,6 @@
 import '@fontsource/ibm-plex-sans-thai/400.css';
 import '@fontsource/ibm-plex-sans-thai/600.css';
-import { load, save, loadPrefs, savePrefs, loadSettings, loadJson, saveJson } from './store.js';
+import { load, save, loadPrefs, savePrefs, loadSettings, saveSettings, loadJson, saveJson } from './store.js';
 import { migrate } from './migrate.js';
 import { dueCards } from './scheduler.js';
 import { today } from './clock.js';
@@ -59,9 +59,12 @@ const ctx = {
   get prefs() { return state.prefs; },
   setPrefs(prefs) { state.prefs = prefs; savePrefs(prefs, localStorage); },
   get settings() { return state.settings; },
+  setSettings(s) { saveSettings(s); state.settings = loadSettings(); }, // stored, then read back cleaned
   get bricks() { return state.bricks; },
   setBricks(b) { state.bricks = b; saveJson(localStorage, BRICKS, b); syncAll(); },
   get clips() { return loadJson(localStorage, CLIPS, []); },
+  // clip = {site, key, title, url?, d, saved}; newest first, unique by site + key, max 20
+  addClip(clip) { saveJson(localStorage, CLIPS, [clip, ...ctx.clips.filter(c => c.site !== clip.site || c.key !== clip.key)].slice(0, 20)); },
   logReview(correct) {
     setLog(addReviewed(openDay(state.log, today(), dueNow()), today()));
     hint();
