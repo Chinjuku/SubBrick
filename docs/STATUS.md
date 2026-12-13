@@ -108,5 +108,5 @@ Round 2 (after the feature table: 4You vs zTranslate vs ours)
 
 ## Next
 
-Sheet Tasks rows 104-122 = T1-T19 (T1-T3 ticked). Next: G1 parallel T4-T8 (sonnet worktree subagents). VarCon zip download (allowed) still to do, for T5.
+Sheet Tasks rows 104-122 = T1-T19 (T1-T3 ticked). G1 RUNNING (started 2026-12-14): T4-T8 by sonnet subagents in worktrees ../16-subbricks-wt/T4..T8 (branches wt/T4..wt/T8, node_modules symlinked), each commits once on its branch. T5 downloads VarCon itself. Next: read each result, merge wt/* into feat/subbricks, full npm test, tick sheet rows 107-111, remove worktrees, then T9.
 Mood board: `cd design && python3 -m http.server 5199 --bind 127.0.0.1`, then http://localhost:5199/moodboard.html.
