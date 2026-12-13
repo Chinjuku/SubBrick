@@ -1,0 +1,20 @@
+// YouTube watch page (fixture: test/fixtures/youtube). Reads the caption text already on screen; never touches the stream.
+const text = el => el?.textContent.replace(/\s+/g, ' ').trim() ?? '';
+
+export default {
+  id: 'youtube',
+  hideCss: '.ytp-caption-window-container { opacity: 0 !important; }', // our overlay shows the same lines
+  isWatchPage(url) {
+    const u = new URL(url);
+    return u.hostname === 'www.youtube.com' && u.pathname === '/watch' && u.searchParams.has('v');
+  },
+  cueRoot: doc => doc.querySelector('.ytp-caption-window-container'),
+  readCue: root => (root ? [...root.querySelectorAll('.caption-visual-line')].map(text).filter(Boolean) : []),
+  title: doc => text(doc.querySelector('h1.ytd-watch-metadata')) || doc.title.replace(/^\(\d+\)\s*/, '').replace(/ - YouTube$/, ''),
+  video: doc => doc.querySelector('video.html5-main-video') ?? doc.querySelector('video'),
+  // YouTube cards can replay their sentence in review
+  link(url, t) {
+    const videoId = new URL(url).searchParams.get('v');
+    return { videoId, url: `https://youtu.be/${videoId}?t=${Math.floor(t)}` };
+  },
+};

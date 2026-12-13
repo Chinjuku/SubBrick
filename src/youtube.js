@@ -42,7 +42,7 @@ export function normalizeLines(raw) {
 }
 
 // Candidate base forms for simple English inflections (running -> run, studies -> study, used -> use)
-function stems(w) {
+export function stems(w) {
   const out = [w];
   const add = (base) => {
     out.push(base, base + 'e');

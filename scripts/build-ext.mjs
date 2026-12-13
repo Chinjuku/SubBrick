@@ -1,13 +1,19 @@
 // Builds the unpacked extension into extension/dist: npm run build:ext, then Chrome > Extensions > Load unpacked > extension/dist
 import { build } from 'esbuild';
-import { cpSync, mkdirSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 
 const out = 'extension/dist';
 rmSync(out, { recursive: true, force: true });
 mkdirSync(`${out}/icons`, { recursive: true });
 // content scripts cannot be ES modules, so every entry is bundled to a plain script
 await build({
-  entryPoints: { bridge: 'extension/src/bridge-main.js', popup: 'extension/src/popup-main.js' },
+  entryPoints: { bridge: 'extension/src/bridge-main.js', popup: 'extension/src/popup-main.js', sw: 'extension/src/sw.js',
+    youtube: 'extension/src/content-youtube.js' },
+  // the app's word list is imported with Vite's ?raw; esbuild needs to be told it is text
+  plugins: [{ name: 'raw', setup(b) {
+    b.onResolve({ filter: /\?raw$/ }, a => ({ path: new URL(a.path.replace(/\?raw$/, ''), `file://${a.resolveDir}/`).pathname, namespace: 'raw' }));
+    b.onLoad({ filter: /.*/, namespace: 'raw' }, a => ({ contents: readFileSync(a.path, 'utf8'), loader: 'text' }));
+  } }],
   bundle: true, format: 'iife', target: 'chrome120', outdir: out, logLevel: 'warning',
 });
 cpSync('extension/manifest.json', `${out}/manifest.json`);

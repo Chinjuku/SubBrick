@@ -19,5 +19,19 @@ $('test').onclick = async () => {
   $('msg').textContent = 'ใส่คิวแล้ว เปิดหรือสลับไปที่แท็บ SubBricks เพื่อรับคำ';
   show();
 };
+// Thai line on by default; the overlay listens for the change
+store.get('thaiLine').then(d => { $('thai').checked = d.thaiLine !== false; });
+$('thai').onchange = () => store.set({ thaiLine: $('thai').checked });
+
+// save sample: the tab's overlay returns the sanitized subtitle HTML, saved to Downloads
+$('sample').onclick = async () => {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const r = await chrome.tabs.sendMessage(tab.id, { type: 'sample' }).catch(() => ({ error: 'หน้านี้ไม่ใช่หน้าดูวิดีโอที่ส่วนขยายรู้จัก' }));
+  if (r.error) { $('msg').textContent = r.error; return; }
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([r.value.text], { type: 'text/html' })), download: r.value.name });
+  a.click();
+  $('msg').textContent = `บันทึก ${r.value.name} แล้ว`;
+};
+
 show();
 chrome.storage.onChanged.addListener(show);
