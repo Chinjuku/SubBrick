@@ -1,4 +1,4 @@
-// Dev-server endpoints (run inside `npm run dev` only). AI keys stay here, never in the browser bundle.
+// API endpoints, mounted on both the dev server (`npm run dev`) and the preview server (`npm start`). AI keys stay here, never in the browser bundle.
 import { fetchTranscript } from 'youtube-transcript';
 import { parseVideoId, normalizeLines } from '../src/youtube.js';
 import { fillMeanings, ProviderError, POS } from './providers.js';
@@ -75,14 +75,12 @@ export async function meanings(req, res) {
 }
 
 export function apiPlugin() {
-  return {
-    name: 'flashcards-api',
-    configureServer(server) {
-      server.middlewares.use('/api/transcript', (req, res) => transcript(req, res));
-      server.middlewares.use('/api/meanings', (req, res) => {
-        if (req.method !== 'POST') return send(res, 405, { error: 'method' });
-        meanings(req, res);
-      });
-    },
+  const mount = server => {
+    server.middlewares.use('/api/transcript', (req, res) => transcript(req, res));
+    server.middlewares.use('/api/meanings', (req, res) => {
+      if (req.method !== 'POST') return send(res, 405, { error: 'method' });
+      meanings(req, res);
+    });
   };
+  return { name: 'subbricks-api', configureServer: mount, configurePreviewServer: mount };
 }
