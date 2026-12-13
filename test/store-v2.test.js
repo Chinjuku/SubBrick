@@ -86,3 +86,16 @@ describe('backup file v2', () => {
     expect(parseBackup(text).extra).toEqual({});
   });
 });
+
+import { save as saveCards, savePrefs as savePrefsFn } from '../src/store.js';
+describe('save results', () => {
+  const ok = { setItem() {} }, full = { setItem() { throw new Error('quota'); } };
+  it('tells whether cards and prefs were written', () => {
+    expect(saveCards([], ok)).toBe(true);
+    expect(savePrefsFn({}, ok)).toBe(true);
+    const warn = console.warn; console.warn = () => {};
+    expect(saveCards([], full)).toBe(false);
+    expect(savePrefsFn({}, full)).toBe(false);
+    console.warn = warn;
+  });
+});

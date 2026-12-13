@@ -23,8 +23,10 @@ export function load(storage, day) {
 export function save(cards, storage) {
   try {
     storage.setItem(KEY, JSON.stringify(cards));
+    return true;
   } catch (e) {
     console.warn('save failed', e); // quota or private mode: app keeps working in memory
+    return false;
   }
 }
 
@@ -52,8 +54,10 @@ export function loadPrefs(storage) {
 export function savePrefs(prefs, storage) {
   try {
     storage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    return true;
   } catch (e) {
     console.warn('save prefs failed', e);
+    return false;
   }
 }
 

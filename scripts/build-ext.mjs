@@ -1,0 +1,16 @@
+// Builds the unpacked extension into extension/dist: npm run build:ext, then Chrome > Extensions > Load unpacked > extension/dist
+import { build } from 'esbuild';
+import { cpSync, mkdirSync, rmSync } from 'node:fs';
+
+const out = 'extension/dist';
+rmSync(out, { recursive: true, force: true });
+mkdirSync(`${out}/icons`, { recursive: true });
+// content scripts cannot be ES modules, so every entry is bundled to a plain script
+await build({
+  entryPoints: { bridge: 'extension/src/bridge-main.js', popup: 'extension/src/popup-main.js' },
+  bundle: true, format: 'iife', target: 'chrome120', outdir: out, logLevel: 'warning',
+});
+cpSync('extension/manifest.json', `${out}/manifest.json`);
+for (const f of ['popup.html', 'popup.css']) cpSync(`extension/src/${f}`, `${out}/${f}`);
+for (const f of ['icon-192.png', 'icon-512.png']) cpSync(`public/icons/${f}`, `${out}/icons/${f}`);
+console.log('built', out);

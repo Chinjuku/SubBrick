@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "SubBricks",
+  "version": "0.1.0",
+  "description": "เก็บคำศัพท์จากซับ Netflix, Disney+ และ HBO Max เข้าแอป SubBricks บนเครื่อง ใช้ส่วนตัวเท่านั้น",
+  "permissions": ["storage"],
+  "host_permissions": ["http://localhost:5188/*"],
+  "action": { "default_popup": "popup.html", "default_icon": { "192": "icons/icon-192.png" } },
+  "icons": { "192": "icons/icon-192.png", "512": "icons/icon-512.png" },
+  "content_scripts": [
+    { "matches": ["http://localhost:5188/*"], "js": ["bridge.js"], "run_at": "document_start" }
+  ]
+}

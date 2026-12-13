@@ -10,13 +10,14 @@ import { openDay, addReviewed, goalMet, streak } from './log.js';
 import { nextStep } from './dam.js';
 import { mountDam } from './dam-view.js';
 import { iconSvg } from './icons.js';
+import { applyInbox } from './inbox.js';
 import { renderHome } from './home.js';
 import { renderReview } from './review.js';
 import { renderManage } from './manage.js';
 import { renderImport } from './importer.js';
 import { renderSettings, renderLevel } from './settings.js';
 
-const LOG = 'subbricks.log.v1', BRICKS = 'subbricks.bricks.v1', CLIPS = 'subbricks.clips.v1';
+const LOG = 'subbricks.log.v1', BRICKS = 'subbricks.bricks.v1', CLIPS = 'subbricks.clips.v1', INBOX = 'subbricks.inbox.v1';
 const app = document.getElementById('app');
 migrate(localStorage, today()); // before load(): back up #8 data untouched
 // the built app works offline; the dev server shares the port, so dev drops any worker to avoid stale files
@@ -30,6 +31,7 @@ const state = {
   settings: loadSettings(),
   log: loadJson(localStorage, LOG, {}),
   bricks: loadJson(localStorage, BRICKS, { earned: [], plan: null, built: [] }),
+  extension: false, // true once the Chrome extension's bridge answers
 };
 const dam = mountDam(document.getElementById('dam'));
 for (const a of document.querySelectorAll('.tabs a')) a.querySelector('.label').insertAdjacentHTML('beforebegin', iconSvg(a.id.slice(4)));
@@ -38,7 +40,7 @@ let page = 'home';
 // Dam's hint for the current page; call before dam.react so the reaction ends on the fresh resting pose
 function hint() {
   const t = ctx.today();
-  dam.say(nextStep({ page, due: t.due, goalLeft: t.goalLeft, plan: state.bricks.plan, extension: false }));
+  dam.say(nextStep({ page, due: t.due, goalLeft: t.goalLeft, plan: state.bricks.plan, extension: state.extension }));
 }
 
 function setLog(log) { if (log !== state.log) { state.log = log; saveJson(localStorage, LOG, log); } }
@@ -57,12 +59,15 @@ const ctx = {
   get cards() { return state.cards; },
   setCards(cards) {
     state.cards = cards;
-    save(cards, localStorage);
+    const ok = save(cards, localStorage);
     if (syncAll()) dam.react('brick');
     updateCount();
+    sendSnapshot();
+    return ok;
   },
   get prefs() { return state.prefs; },
-  setPrefs(prefs) { state.prefs = prefs; savePrefs(prefs, localStorage); },
+  setPrefs(prefs) { state.prefs = prefs; const ok = savePrefs(prefs, localStorage); sendSnapshot(); return ok; },
+  get extension() { return state.extension; },
   get settings() { return state.settings; },
   setSettings(s) { saveSettings(s); state.settings = loadSettings(); }, // stored, then read back cleaned
   get bricks() { return state.bricks; },
@@ -116,5 +121,30 @@ if (!state.prefs.asked) {
   if (!location.hash.startsWith('#/level')) history.replaceState(null, '', '#/level');
 }
 
+// Chrome extension bridge (docs/PLAN.md section 4): words saved on streaming sites arrive here
+const bridgeOk = e => e.source === window && e.origin === location.origin && e.data?.ns === 'subbricks';
+const toBridge = data => postMessage({ ns: 'subbricks', ...data }, location.origin);
+function sendSnapshot() {
+  if (!state.extension) return;
+  toBridge({ type: 'snapshot', deck: state.cards.map(c => c.word.toLowerCase()), known: state.prefs.known ?? [],
+    levels: state.prefs.level?.levels ?? ['mid', 'hard', 'rare'] });
+}
+addEventListener('message', e => {
+  if (!bridgeOk(e) || e.data.type !== 'items' || !Array.isArray(e.data.items)) return;
+  const first = !state.extension;
+  state.extension = true;
+  const inbox = loadJson(localStorage, INBOX, { seen: [] });
+  const r = applyInbox({ cards: state.cards, known: state.prefs.known ?? [] }, e.data.items, inbox.seen, today());
+  // ack only what is stored, so nothing is lost if storage is full
+  const stored = (r.cards === state.cards || ctx.setCards(r.cards))
+    && (r.known === (state.prefs.known ?? []) || ctx.setPrefs({ ...state.prefs, known: r.known }))
+    && saveJson(localStorage, INBOX, { seen: r.seen });
+  if (stored && r.acked.length) toBridge({ type: 'ack', ids: r.acked });
+  if (first) sendSnapshot();
+  if (r.added) dam.react('saved');
+  if (first || (r.added && page === 'home')) route(); // Dam's clips hint and the home counts change
+});
+
 addEventListener('hashchange', route);
 route();
+toBridge({ type: 'hello', v: 1 }); // no answer = no extension in this browser

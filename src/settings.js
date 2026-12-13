@@ -146,13 +146,14 @@ export function renderSettings(ctx) {
         guide()),
       h('div', { class: 'panel' }, h('h2', {}, 'ส่วนขยาย Chrome'),
         h('p', {}, 'ใช้ได้เฉพาะ Chrome บนคอมพิวเตอร์ (ไม่ใช่มือถือ และไม่ใช่เบราว์เซอร์อื่น) อ่านเฉพาะข้อความซับที่อยู่บนหน้าจอ ไม่ดาวน์โหลดวิดีโอ และใช้ส่วนตัวเท่านั้น'),
-        h('p', { class: 'muted' }, 'จะติดตั้งภายหลังจากโฟลเดอร์ extension/ (Chrome > ส่วนขยาย > เปิดโหมดนักพัฒนาซอฟต์แวร์ > โหลดแบบยังไม่แพ็ก)')),
+        h('p', {}, h('b', {}, ctx.extension ? 'เชื่อมต่อกับส่วนขยายแล้ว' : 'ยังไม่พบส่วนขยายในเบราว์เซอร์นี้')),
+        h('p', { class: 'muted' }, 'ติดตั้ง: รัน npm run build:ext แล้วใน Chrome > ส่วนขยาย > เปิดโหมดนักพัฒนาซอฟต์แวร์ > โหลดแบบยังไม่แพ็ก > เลือกโฟลเดอร์ extension/dist')),
       h('div', { class: 'panel' }, h('h2', {}, 'เครดิต'),
         h('ul', { class: 'credits' },
           h('li', {}, 'ฟอนต์ Silver โดย Poppy Works, CC BY 4.0 (', h('a', { href: 'https://poppyworks.itch.io/silver', target: '_blank', rel: 'noopener' }, 'poppyworks.itch.io/silver'), ')'),
           h('li', {}, 'ฟอนต์ IBM Plex Sans Thai, SIL OFL 1.1'),
           h('li', {}, 'รายการสะกด US/UK จาก VarCon โดย Kevin Atkinson (ลิขสิทธิ์แบบอนุญาตกว้าง ประกาศอยู่ใน src/data/VARCON-NOTICE.txt)'),
-          h('li', {}, 'ดัมและอาคารทั้งหมดเป็นภาพพิกเซลที่เราวาดเอง')))));
+          h('li', {}, 'แดมและอาคารทั้งหมดเป็นภาพพิกเซลที่เราวาดเอง')))));
   return root;
 }
 
