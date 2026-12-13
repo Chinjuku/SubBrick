@@ -13,7 +13,7 @@ One Thai learner of English (the owner). Watches on desktop Chrome (YouTube and 
 ## Principles
 
 - Build on #8 (commit a82c653): keep the tested logic and its module boundaries; no rewrite unless needed.
-- Old cards are never lost: in-place migration on the same origin (localhost:5188), old keys kept untouched as a backup, and #8 backup files still import.
+- Old cards are never lost: SubBricks runs on the same origin as #8 (localhost:5188, strict port) and keeps #8's keys `flashcards.v1` and `flashcards.prefs.v1` as the live data (cards only gain optional fields); a one-time raw backup copy is saved before the first upgrade; #8 backup files still import.
 - AI keys live only in `.env` on the server; the browser and the extension never see them.
 - From 4You and zTranslate we borrow usage patterns only: no names, logos, images, copy or code.
 - Local-first: localStorage, no login, no sync.
@@ -24,11 +24,11 @@ One Thai learner of English (the owner). Watches on desktop Chrome (YouTube and 
 ### Phase 1 — Name, theme, character, US/UK
 
 1. **Rename** to SubBricks: page title, header, README, package name, PWA manifest, CLAUDE.md.
-2. **Data v2 + migration**: one state shape (cards, prefs, daily log, bricks, recent clips); migrate `flashcards.v1` + `flashcards.prefs.v1` on first open and leave both old keys untouched; backup files: export v2, import both #8 (v1) and v2 files, never overwrite existing cards.
-3. **8-bit brick theme**: NES-like bright colors on cream, thick dark borders, hard offset shadows, brick buttons with round studs on top, limited palette. Pixel font Silver (CC BY 4.0, Poppy Works, subset to Thai + Latin) for headings, buttons, numbers; IBM Plex Sans Thai for meanings and sentences. Text contrast >= 4.5:1, focus visible, `prefers-reduced-motion` turns animation off, works at 375 px and on desktop.
+2. **Data v2 + upgrade pass**: #8's keys stay the live data; new keys for settings, daily log, bricks, recent clips, translation cache and extension inbox (contracts in PLAN.md); a versioned upgrade pass (schema marker + one-time raw backup) runs on first open; backup files: export v2, import both #8 (v1) and v2 files, never overwrite existing cards.
+3. **8-bit brick theme**: NES-like bright colors on cream, thick dark borders, hard offset shadows, brick buttons with round studs on top, limited palette. Pixel font Silver (CC BY 4.0, Poppy Works) for the logo, English target words, US/UK tags and standalone numbers; all Thai text in IBM Plex Sans Thai, because Silver stacks Thai marks on top of each other (DESIGN.md; confirmed at Gate 1). Text contrast >= 4.5:1, focus visible, `prefers-reduced-motion` turns animation off, works at 375 px and on desktop.
 4. **Character Dam** (beaver builder, our own design, not a minifig): pixel sprite with poses idle, happy, sad, sleep, point; speech bubble. Happy on a correct answer or a saved word, sad on a wrong answer, asleep when nothing is due, pointing at the next step (for example "มี 12 คำรอทบทวน"). Present on every page.
 5. **US/UK English**:
-   - Tags for spelling variants (color/colour) from a VarCon-derived list of common words, and usage variants (apartment/flat) from our own curated list; each tag shows the other form.
+   - Tags for spelling variants (color/colour) from VarCon (open dataset, permissive license with a copyright notice; download confirmed at Gate 1, fallback: a hand-made list of common pairs) filtered to the 10k word list, and usage variants (apartment/flat) from our own curated list; each tag shows the other form.
    - Words the lists do not know get a tag from the AI inside the same meaning request (no extra call).
    - Speak buttons US and UK on every card and word popup (default US), using browser voices; a missing voice disables its button with a note.
 
@@ -80,8 +80,9 @@ Login and sync across devices, native mobile app, TikTok, more than one characte
 - Fixed origin `http://localhost:5188` (the user's cards live there).
 - AI: Claude Haiku 5.5 (`claude-haiku-5-5`, $0.10 / $0.50 per MTok) or Gemini 3.5 Flash-Lite ($0.30 / $2.50 per 1M tokens, aggregator figures), whichever key is in `.env`.
 - Extension: Manifest V3, loaded unpacked from `extension/`, no store publishing.
-- Fonts self-hosted (offline PWA): Silver subset (CC BY 4.0, credit Poppy Works), IBM Plex Sans Thai (OFL).
-- Data: VarCon (permissive, attribution) for spelling variants; own list for usage variants.
+- Fonts self-hosted (offline PWA): Silver subset to Latin + digits (CC BY 4.0, credit Poppy Works), IBM Plex Sans Thai 400/600 (OFL) from the @fontsource package.
+- Data: VarCon (permissive, keep its copyright notice) for spelling variants; own list for usage variants.
+- Extension to app: bridge content script on localhost:5188 (PLAN.md section 4).
 
 ## Definition of Done
 

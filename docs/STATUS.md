@@ -4,7 +4,7 @@
 - ID: 16 · Size: L · Folder: ~/Documents/project/project_challenge/16-subbricks
 - Repo: local only, cloned from 8-flashcards at a82c653 (89 tests), branch `feat/subbricks`, no remote
 - #8 docs (SPEC, PLAN, DESIGN, STATUS) moved to `docs/archive-8/` for reference
-- Current step: **4 Plan** (grill, SPEC and DESIGN done; Gate 1 next)
+- Current step: **Gate 1** (grill, SPEC, DESIGN, PLAN done; waiting for approval)
 - Models: Opus high for grill, spec, plan, review; Sonnet medium for build
 
 ## Brief (condensed from the user's paste)
@@ -80,6 +80,12 @@ Round 2 (after the feature table: 4You vs zTranslate vs ours)
 - Baseline: `npm install` + `npm test` in 16-subbricks = 89 passed.
 - Preview tool can't serve from Desktop-cwd (macOS privacy); use a background shell server instead.
 
+## Plan step (done 2026-12-14)
+
+- `docs/PLAN.md`: decisions D1-D7, data contracts (keep #8 keys, new `subbricks.*` keys), server API (health, translations, origin check), extension channel options (A bridge content script recommended), tasks T1-T19 in groups G0-G7, risks, cost notes, DoD map.
+- SPEC.md revised: keep-keys upgrade pass, font rule, VarCon with fallback, channel.
+- VarCon: latest release `varcon-2020.12.07.zip` (216 kB) / `.tar.gz` (22.7 kB) on sourceforge.net/projects/wordlist/files/VarCon/; not downloaded (needs a yes at Gate 1).
+
 ## Next
 
-PLAN (api-and-interface-design): data/migration contracts, extension channel, tasks in phases and parallel groups; then Gate 1.
+Gate 1: show spec, design (mood board screenshots), plan groups and risks; ask font rule, channel, downloads, approve. After approval: add Tasks rows for T1-T19 to the sheet, then build G0.
