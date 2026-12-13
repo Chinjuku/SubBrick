@@ -4,7 +4,7 @@
 - ID: 16 · Size: L · Folder: ~/Documents/project/project_challenge/16-subbricks
 - Repo: local only, cloned from 8-flashcards at a82c653 (89 tests), branch `feat/subbricks`, no remote
 - #8 docs (SPEC, PLAN, DESIGN, STATUS) moved to `docs/archive-8/` for reference
-- Current step: **Gate 1** (grill, SPEC, DESIGN, PLAN done; waiting for approval)
+- Current step: **Gate 1, waiting for approval** (font, channel and downloads chosen; the user said to stop and wait before approving the build)
 - Models: Opus high for grill, spec, plan, review; Sonnet medium for build
 
 ## Brief (condensed from the user's paste)
@@ -86,6 +86,15 @@ Round 2 (after the feature table: 4You vs zTranslate vs ours)
 - SPEC.md revised: keep-keys upgrade pass, font rule, VarCon with fallback, channel.
 - VarCon: latest release `varcon-2020.12.07.zip` (216 kB) / `.tar.gz` (22.7 kB) on sourceforge.net/projects/wordlist/files/VarCon/; not downloaded (needs a yes at Gate 1).
 
+## Gate 1 answers (2026-12-14)
+
+- Shown: mood board PNGs (desktop + phone, phone copy scaled to 402x8000 in chat), spec bullets, plan groups, my calls (box-3 cards earn bricks; extension Thai line one cue at a time, on by default, ~1 baht/episode on Haiku; 19 Tasks rows after approval), risks.
+- Q: Font rule? → A: Silver for English/digits, all Thai in IBM Plex Sans Thai.
+- Q: Extension to app channel? → A: Bridge content script (PLAN section 4, option A).
+- Q: Downloads (varcon-2020.12.07.zip 216 kB from SourceForge wordlist; npm jsdom 31.3, subset-font 2.10, @fontsource/ibm-plex-sans-thai 5.3; ~39 packages, ~15 MB)? → A: allow all. Nothing downloaded yet.
+- Q: Approve spec, design and plan T1-T19 and start building? → A: "หยุดก่อน รอ approve อีกที" = not approved yet. Do not build, download, or add sheet Tasks rows until the user approves.
+
 ## Next
 
-Gate 1: show spec, design (mood board screenshots), plan groups and risks; ask font rule, channel, downloads, approve. After approval: add Tasks rows for T1-T19 to the sheet, then build G0.
+Wait for the user's approval (or changes). On approval: add Tasks rows for T1-T19 (ID 16) to the sheet, then build G0 (T1 rename + port, T2 data v2 + upgrade pass, T3 theme + fonts).
+Mood board: `cd design && python3 -m http.server 5199 --bind 127.0.0.1`, then http://localhost:5199/moodboard.html.

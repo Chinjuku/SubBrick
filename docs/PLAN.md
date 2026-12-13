@@ -2,7 +2,9 @@
 
 Base: #8 at a82c653 (89 tests), branch `feat/subbricks`, no remote. Spec: `docs/SPEC.md`. Design: `design/DESIGN.md`.
 
-## 1. Decisions (confirmed at Gate 1)
+## 1. Decisions
+
+Chosen by the user at Gate 1 (2026-12-14): D1 bridge content script, D4 font rule, D5 downloads allowed (VarCon zip + npm jsdom, subset-font, @fontsource/ibm-plex-sans-thai). The rest is part of the plan approval, which is still pending.
 
 | # | Decision | Proposal | Why |
 |---|---|---|---|

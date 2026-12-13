@@ -58,7 +58,7 @@ In the build this check becomes a test that reads the tokens from the stylesheet
 
 ## Typography
 
-**Finding from the mood board:** Silver (the pixel font picked in grill, CC BY 4.0 by Poppy Works) has Thai glyphs but no mark positioning. A tone mark over an upper vowel lands on top of it (ที่, สิ่ง, ปั้น, ทั้ง, นี้), and at 19 px Thai consonants are only 6 px tall. This is decided at Gate 1. Recommended rule:
+**Finding from the mood board:** Silver (the pixel font picked in grill, CC BY 4.0 by Poppy Works) has Thai glyphs but no mark positioning. A tone mark over an upper vowel lands on top of it (ที่, สิ่ง, ปั้น, ทั้ง, นี้), and at 19 px Thai consonants are only 6 px tall. Rule chosen by the user (2026-12-14):
 
 | Font | Used for | Sizes |
 |---|---|---|
@@ -69,7 +69,7 @@ In the build this check becomes a test that reads the tokens from the stylesheet
 - Never mix Silver and Plex inside one line at the same size (Silver's x-height is much smaller). A line with Thai uses Plex for its digits too.
 - `font-synthesis: none` on Silver so the browser never fakes a bold pixel font.
 - Both fonts are self-hosted for the offline PWA: a Thai + Latin subset of Silver (woff2) and IBM Plex Sans Thai 400/600.
-- If the user prefers Thai in Silver anyway: patch the font at build time with a small fontTools script that raises tone marks by 3 pixels after an upper vowel, and use Thai Silver only at 38 px headings. Extra work and risk, so not the default.
+- Not chosen: patch the font at build time with a small fontTools script that raises tone marks by 3 pixels after an upper vowel, and use Thai Silver only at 38 px headings. Extra work and risk, so not the default.
 
 ## Spacing, shape, depth
 
