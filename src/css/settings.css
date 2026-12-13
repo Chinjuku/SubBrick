@@ -1,0 +1,15 @@
+.settings .form-row { display: grid; gap: 4px; margin: 12px 0; border: 0; padding: 0; min-width: 0; }
+.settings .form-row label, .settings legend { font-weight: 600; padding: 0; }
+.settings input[type=number] { font: inherit; min-height: 44px; width: 8em; padding: 8px 12px; }
+.settings .opt, .settings .sw { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; }
+.settings .opt input, .settings .sw input { width: 24px; height: 24px; margin: 0; flex: none; }
+.settings .sw { grid-auto-flow: column; justify-content: start; }
+.settings .credits { padding-left: 20px; display: grid; gap: 6px; overflow-wrap: anywhere; }
+.settings .credits a { display: inline-block; min-height: 24px; }
+.settings-side > .panel { margin-top: 0; margin-bottom: 16px; }
+.tag.site { background: var(--paper); color: var(--ink); margin-left: 6px; font-size: 16px; }
+.row-text .tag { margin-left: 6px; align-self: center; }
+@media (min-width: 1100px) {
+  section.settings > .panel:nth-of-type(n) { grid-column: 1; grid-row: auto; }
+  .settings-side { grid-column: 2; grid-row: 2 / span 3; }
+}

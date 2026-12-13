@@ -1,6 +1,10 @@
 import { fill, h } from './dom.js';
 import { filterCards, findByWord, newCard, isDue } from './scheduler.js';
 import { today } from './clock.js';
+import { variantOf } from './variants.js';
+import { sourceOf } from './sources.js';
+
+const SITES = { youtube: 'YouTube', netflix: 'Netflix', disney: 'Disney+', hbo: 'HBO Max' };
 
 export function renderManage(ctx) {
   const root = h('section', { class: 'manage' });
@@ -103,6 +107,11 @@ export function renderManage(ctx) {
     undoBar.classList.toggle('on', !!undo);
   }
 
+  function tags(card) {
+    const v = variantOf(card.word), site = SITES[sourceOf(card)?.site];
+    return [v && h('span', { class: `tag ${v.region}`, title: `อีกแบบ: ${v.other}` }, v.region.toUpperCase()), site && h('span', { class: 'tag site' }, site)];
+  }
+
   function drawList() {
     const day = today();
     const dueN = ctx.cards.filter(c => isDue(c, day)).length;
@@ -114,7 +123,7 @@ export function renderManage(ctx) {
       !shown.length && h('li', { class: 'muted empty-list' }, ctx.cards.length ? 'ไม่พบการ์ดที่ตรงกับที่ค้นหา' : 'ยังไม่มีการ์ด กด "เพิ่มการ์ด" เพื่อเริ่ม'),
       ...shown.map(card => h('li', { class: 'row' },
         h('div', { class: 'row-text' },
-          h('strong', {}, card.word, card.pos && h('span', { class: 'pos' }, card.pos)),
+          h('strong', {}, card.word, card.pos && h('span', { class: 'pos' }, card.pos), ...tags(card)),
           h('span', { class: 'muted' }, card.meaning),
         ),
         h('button', { class: 'btn small ghost', onclick: () => edit(card), 'aria-label': `แก้ไข ${card.word}` }, 'แก้ไข'),
