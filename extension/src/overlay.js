@@ -120,7 +120,7 @@ export function startOverlay(site) {
     const tag = variant && tagOf(variant.region, variant.other, variant.th);
     pop.replaceChildren(
       el('button', { type: 'button', className: 'x', textContent: 'ปิด', onclick: close }),
-      el('h2', { lang: 'en', textContent: word }), tag, meaningEl, input,
+      el('h2', { lang: 'en', textContent: word }), tag ?? '', meaningEl, input, // replaceChildren would print null
       el('p', { className: 'muted', lang: 'en', textContent: sentence }),
       el('div', { className: 'row' },
         el('button', { type: 'button', textContent: 'ฟัง US', onclick: () => speak(word, 'us') }),
@@ -142,7 +142,7 @@ export function startOverlay(site) {
     });
   }
 
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { e.stopPropagation(); close(); } }, true);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { e.preventDefault(); e.stopImmediatePropagation(); close(); } }, true);
 
   // shortcut: polls every 250 ms instead of observing, because sites replace the caption node; fine for one tab
   setInterval(() => {
