@@ -1,10 +1,12 @@
 // API endpoints, mounted on both the dev server (`npm run dev`) and the preview server (`npm start`). AI keys stay here, never in the browser bundle.
 import { fetchTranscript } from 'youtube-transcript';
 import { parseVideoId, normalizeLines } from '../src/youtube.js';
-import { fillMeanings, ProviderError, POS } from './providers.js';
+import { fillMeanings, translateLines, ProviderError, POS } from './providers.js';
 
 const MAX_WORDS = 50;
 const MAX_BODY = 20_000;
+const MAX_LINES = 40;
+const MAX_LINE = 300;
 
 const send = (res, status, body) => {
   res.statusCode = status;
@@ -67,20 +69,62 @@ export async function meanings(req, res) {
       return send(res, 502, { error: 'bad_reply', message: `AI ตอบไม่ครบ${truncated ? ' (ยาวเกินกำหนด)' : ''} ลองติ๊กน้อยลงแล้วลองใหม่` });
     }
     // pos 'other' (or anything unexpected) is dropped so the card just shows no tag
-    send(res, 200, { meanings: Object.fromEntries(items.map(i => [String(i.word).toLowerCase(), { meaning: i.meaning, pos: POS.includes(i.pos) && i.pos !== 'other' ? i.pos : '' }])) });
+    send(res, 200, { meanings: Object.fromEntries(items.map(i => [String(i.word).toLowerCase(), {
+      meaning: i.meaning,
+      pos: POS.includes(i.pos) && i.pos !== 'other' ? i.pos : '',
+      ...(['us', 'uk'].includes(i.region) && typeof i.other === 'string' && i.other ? { region: i.region, other: i.other } : {}),
+    }])) });
   } catch (e) {
     if (e instanceof ProviderError) return send(res, e.http, { error: e.code, message: e.message });
     send(res, 502, { error: 'ai_error', message: 'เรียก AI ไม่สำเร็จ พิมพ์ความหมายเองได้' });
   }
 }
 
+export async function translations(req, res, translate = translateLines) {
+  if (!String(req.headers['content-type']).startsWith('application/json')) return send(res, 415, { error: 'json_only' });
+  let lines;
+  try {
+    lines = (await readJson(req)).lines;
+  } catch {
+    return send(res, 400, { error: 'bad_body' });
+  }
+  if (!Array.isArray(lines) || !lines.length || lines.length > MAX_LINES || !lines.every(l => typeof l === 'string' && l.length <= MAX_LINE)) {
+    return send(res, 400, { error: 'bad_lines', message: `ส่งได้ 1-${MAX_LINES} บรรทัด บรรทัดละไม่เกิน ${MAX_LINE} ตัวอักษร` });
+  }
+  try {
+    const { text } = await translate(lines);
+    let th;
+    try { th = JSON.parse(text).th; } catch {}
+    if (!Array.isArray(th) || th.length !== lines.length || !th.every(t => typeof t === 'string')) {
+      return send(res, 502, { error: 'bad_reply', message: 'AI แปลไม่ครบ ลองใหม่อีกครั้ง' });
+    }
+    send(res, 200, { th });
+  } catch (e) {
+    if (e instanceof ProviderError) return send(res, e.http, { error: e.code, message: e.message });
+    send(res, 502, { error: 'ai_error', message: 'เรียก AI ไม่สำเร็จ ลองใหม่อีกครั้ง' });
+  }
+}
+
+const ALLOWED_ORIGIN = 'http://localhost:5188';
+
+// one entry for every /api/* route; `translate` is a test seam for the AI call
+export function handle(req, res, translate) {
+  const origin = req.headers.origin;
+  if (origin && origin !== ALLOWED_ORIGIN && !origin.startsWith('chrome-extension://')) {
+    return send(res, 403, { error: 'origin', message: 'ไม่อนุญาตให้เรียก API จากเว็บนี้' });
+  }
+  const { pathname } = new URL(req.url, 'http://x');
+  if (pathname === '/api/transcript') return transcript(req, res);
+  const method = (handler, m) => (req.method === m ? handler() : send(res, 405, { error: 'method' }));
+  if (pathname === '/api/health') return method(() => send(res, 200, { ok: true }), 'GET');
+  if (pathname === '/api/meanings') return method(() => meanings(req, res), 'POST');
+  if (pathname === '/api/translations') return method(() => translations(req, res, translate), 'POST');
+  send(res, 404, { error: 'not_found' });
+}
+
 export function apiPlugin() {
   const mount = server => {
-    server.middlewares.use('/api/transcript', (req, res) => transcript(req, res));
-    server.middlewares.use('/api/meanings', (req, res) => {
-      if (req.method !== 'POST') return send(res, 405, { error: 'method' });
-      meanings(req, res);
-    });
+    server.middlewares.use((req, res, next) => (req.url.startsWith('/api/') ? handle(req, res) : next()));
   };
   return { name: 'subbricks-api', configureServer: mount, configurePreviewServer: mount };
 }

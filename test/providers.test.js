@@ -74,3 +74,43 @@ describe('gemini provider', () => {
     expect(await fillMeanings('x', env)).toMatchObject({ truncated: true });
   });
 });
+
+import { translateLines } from '../server/providers.js';
+
+describe('claude request payloads', () => {
+  const fake = text => ({ messages: { create: vi.fn().mockResolvedValue({ stop_reason: 'end_turn', content: [{ type: 'text', text }] }) } });
+  const sent = c => c.messages.create.mock.calls[0][0];
+
+  it('meanings: haiku 5.5, effort low, thinking disabled, schema has optional region/other', async () => {
+    const c = fake('{"items":[]}');
+    await fillMeanings('word | sentence', {}, 0, c);
+    const body = sent(c);
+    expect(body.model).toBe('claude-haiku-5-5');
+    expect(body.thinking).toEqual({ type: 'disabled' });
+    expect(body.output_config.effort).toBe('low');
+    const item = body.output_config.format.schema.properties.items.items;
+    expect(item.properties.region.enum).toEqual(['us', 'uk']);
+    expect(item.properties.other.type).toBe('string');
+    expect(item.required).toEqual(['word', 'meaning', 'pos']);
+  });
+
+  it('translations: same model/effort/thinking, schema {th: string[]}, lines in the prompt', async () => {
+    const c = fake('{"th":["a"]}');
+    expect(await translateLines(['Hello there'], {}, 0, c)).toEqual({ text: '{"th":["a"]}', truncated: false });
+    const body = sent(c);
+    expect(body.model).toBe('claude-haiku-5-5');
+    expect(body.thinking).toEqual({ type: 'disabled' });
+    expect(body.output_config.effort).toBe('low');
+    expect(body.output_config.format.schema.properties.th).toEqual({ type: 'array', items: { type: 'string' } });
+    expect(body.output_config.format.schema.required).toEqual(['th']);
+    expect(body.messages[0].content).toContain('Hello there');
+  });
+
+  it('translations on gemini sends the th schema', async () => {
+    const f = vi.fn().mockResolvedValue(new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"th":[]}' }] } }] }), { status: 200 }));
+    vi.stubGlobal('fetch', f);
+    await translateLines(['x'], { AI_PROVIDER: 'gemini', GEMINI_API_KEY: 'k' });
+    vi.unstubAllGlobals();
+    expect(JSON.parse(f.mock.calls[0][1].body).generationConfig.responseFormat.text.schema.properties.th.type).toBe('array');
+  });
+});
