@@ -23,6 +23,10 @@ describe('netflix parser', () => {
     expect(netflix.title(page('two-lines'))).toBe('สเตรนเจอร์ ธิงส์ · ตอน 1 · บทที่หนึ่ง: การหายตัวไปของวิล ไบเออร์ส');
     expect(netflix.title(page('one-line-no-controls'))).toBe('');
   });
+  it('finds the control bar only while it shows', () => {
+    expect(netflix.controls(page('two-lines'))?.className).toBe('watch-video--bottom-controls-container');
+    expect(netflix.controls(page('one-line-no-controls'))).toBeNull();
+  });
   it('finds the video and links back to the episode and second', () => {
     expect(netflix.video(page('two-lines'))?.tagName).toBe('VIDEO');
     expect(netflix.link('https://www.netflix.com/watch/80077368?trackId=254743534', 116.5)).toEqual({ url: 'https://www.netflix.com/watch/80077368?t=116' });

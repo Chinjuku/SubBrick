@@ -294,3 +294,8 @@ The Thai line has an off switch in the app and in the extension popup. Thinking 
 | 3. Screenshots of every page at 375 px and desktop + Dam's poses | T19 |
 | 4. One real Netflix word in the review queue | T16, live in your session |
 | 5. Contrast ≥ 4.5:1, reduced motion, keyboard review and popup | `test/contrast.test.js`, T19 checks |
+
+## Phase 4 (added 2026-12-14 by the user; sheet rows 123-125)
+- T20 Extension download: build a zip of extension/dist that the app serves for download, plus install steps for Chrome (load unpacked). Safari needs `xcrun safari-web-extension-converter` + Xcode and an Apple developer signature to run outside dev; treat as optional.
+- T21 Install guide page in the web app: step by step with screenshots (download zip, unzip, chrome://extensions, developer mode, load unpacked, check site access, reload after updates).
+- T22 Deploy to a stage environment. Only after Gate 2 and an explicit yes. Open question: the server holds the AI key and the extension calls localhost:5188, so a hosted stage needs the server URL made configurable.

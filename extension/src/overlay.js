@@ -62,7 +62,9 @@ export function startOverlay(site) {
   function place() {
     const r = site.video(document)?.getBoundingClientRect();
     if (!r?.width) return;
-    Object.assign(box.style, { left: `${r.left + r.width / 2}px`, bottom: `${innerHeight - r.bottom + r.height * 0.08}px`,
+    const bar = site.controls?.(document)?.getBoundingClientRect(); // lift above the player controls while they show
+    const bottom = Math.max(innerHeight - r.bottom + r.height * 0.08, bar?.height ? innerHeight - bar.top + 8 : 0);
+    Object.assign(box.style, { left: `${r.left + r.width / 2}px`, bottom: `${bottom}px`,
       maxWidth: `${r.width * 0.9}px`, fontSize: `${Math.max(16, Math.min(34, r.width / 36))}px` });
   }
 
