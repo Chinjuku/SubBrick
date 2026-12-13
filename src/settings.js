@@ -1,15 +1,20 @@
+import './css/settings.css';
 import { fill, h } from './dom.js';
 import { today } from './clock.js';
-import { exportData, mergeBackup, parseBackup } from './store.js';
+import { exportData, loadJson, mergeBackup, parseBackup } from './store.js';
+import { toAnkiTsv } from './anki.js';
 import { buildTest, scoreTest } from './level.js';
 import { LIST } from './words.js';
 import { LEVELS } from './youtube.js';
 
+// '' / 0 / 2.5 / 101 are errors, never silently rounded
+export const parseGoal = t => (/^\d{1,3}$/.test(t.trim()) && +t >= 1 && +t <= 100 ? +t : null);
+
 const levelName = id => LEVELS.find(([k]) => k === id)[1];
 
 export const EXAMPLE = `{
-  "app": "flashcards",
-  "version": 1,
+  "app": "subbricks",
+  "version": 2,
   "cards": [
     {
       "id": "any-unique-text",
@@ -29,10 +34,10 @@ export const EXAMPLE = `{
 function guide() {
   return h('details', { class: 'guide' },
     h('summary', {}, 'รูปแบบไฟล์ที่นำเข้าได้'),
-    h('p', { class: 'muted' }, 'ไฟล์ .json แบบนี้ (ไฟล์สำรองที่ดาวน์โหลดก็เป็นรูปแบบนี้ แก้ด้วยมือได้)'),
+    h('p', { class: 'muted' }, 'ไฟล์ .json แบบนี้ (เวอร์ชัน 2; ไฟล์เวอร์ชัน 1 เก่าก็นำเข้าได้ ไฟล์สำรองที่ดาวน์โหลดแก้ด้วยมือได้ และอาจมี settings, log, bricks, clips เพิ่มด้วย)'),
     h('pre', {}, EXAMPLE),
     h('ul', { class: 'guide-rules' },
-      h('li', {}, h('code', {}, 'app'), ' ต้องเป็น "flashcards" ส่วน ', h('code', {}, 'cards'), ' ต้องเป็นรายการ'),
+      h('li', {}, h('code', {}, 'app'), ' เป็น "subbricks" (หรือ "flashcards" แบบเก่า) ส่วน ', h('code', {}, 'cards'), ' ต้องเป็นรายการ'),
       h('li', {}, 'การ์ดต้องมี ', h('code', {}, 'id'), ' (ข้อความไม่ซ้ำกัน), ', h('code', {}, 'word'), ', ', h('code', {}, 'meaning'), ', ', h('code', {}, 'box'), ' (เลข 1 ถึง 3) และ ', h('code', {}, 'due'), ' (วันที่ แบบ ปปปป-ดด-วว)'),
       h('li', {}, 'ใส่หรือไม่ใส่ก็ได้: ', h('code', {}, 'example'), ', ', h('code', {}, 'pos'), ', ', h('code', {}, 'source'), ', ', h('code', {}, 'known'), ', ', h('code', {}, 'level')),
       h('li', {}, 'ถ้ามีการ์ดผิดแม้ใบเดียว จะไม่นำเข้าอะไรเลยและบอกว่าไฟล์ไม่ถูกต้อง'),
@@ -65,14 +70,24 @@ export function renderSettings(ctx) {
         h('button', { type: 'button', class: 'btn small ghost', 'aria-label': `เอา ${w} ออกจากคำที่รู้แล้ว`, onclick: () => { ctx.setPrefs({ ...ctx.prefs, known: ctx.prefs.known.filter(k => k !== w) }); drawKnown(); } }, 'เอาออก')))));
   }
 
-  function download() {
-    const url = URL.createObjectURL(new Blob([exportData(ctx.cards, ctx.prefs, today())], { type: 'application/json' }));
-    const a = h('a', { href: url, download: `flashcards-backup-${today()}.json` });
-    document.body.append(a); // Firefox ignores clicks on detached links
-    a.click();
-    a.remove();
+  function save(a, b) {
+    const url = URL.createObjectURL(new Blob([a], { type: b[0] }));
+    const link = h('a', { href: url, download: b[1] });
+    document.body.append(link); // Firefox ignores clicks on detached links
+    link.click();
+    link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000); // revoking at once can cancel the download in Safari/Firefox
+  }
+
+  function download() {
+    const extra = { settings: ctx.settings, log: loadJson(localStorage, 'subbricks.log.v1', {}), bricks: ctx.bricks, clips: ctx.clips };
+    save(exportData(ctx.cards, ctx.prefs, today(), extra), ['application/json', `subbricks-backup-${today()}.json`]);
     msg.textContent = `สำรอง ${ctx.cards.length} การ์ดแล้ว`; err.textContent = '';
+  }
+
+  function anki() {
+    save(toAnkiTsv(ctx.cards), ['text/tab-separated-values', `subbricks-anki-${today()}.txt`]);
+    msg.textContent = `ส่งออก ${ctx.cards.length} การ์ดสำหรับ Anki แล้ว`; err.textContent = '';
   }
 
   async function restore(e) {
@@ -85,6 +100,7 @@ export function renderSettings(ctx) {
       const r = mergeBackup(ctx.cards, ctx.prefs.known, b);
       ctx.setCards(r.cards);
       ctx.setPrefs({ ...ctx.prefs, known: r.known, level: ctx.prefs.level ?? b.level });
+      if (b.extra.settings) { ctx.setSettings(b.extra.settings); drawPrefs(); } // setSettings cleans bad values
       msg.textContent = `เพิ่ม ${r.addedCards} การ์ดใหม่ ข้าม ${r.skipped} ใบที่มีอยู่แล้ว (ไม่ทับของเดิม) · คำที่รู้แล้วเพิ่ม ${r.addedKnown} คำ`;
       drawKnown(); drawLevel();
     } catch (ex) {
@@ -92,17 +108,51 @@ export function renderSettings(ctx) {
     }
   }
 
+  const goalErr = h('p', { class: 'error', id: 'goal-err', role: 'alert' });
+  const goalIn = h('input', { id: 's-goal', type: 'number', inputmode: 'numeric', min: 1, max: 100, 'aria-describedby': 'goal-err', onchange: () => {
+    const g = parseGoal(goalIn.value);
+    goalErr.textContent = g ? '' : 'ใส่เลขจำนวนเต็ม 1 ถึง 100';
+    if (g) ctx.setSettings({ ...ctx.settings, goal: g });
+  } });
+  const voiceBtns = ['us', 'uk'].map(v => h('label', { class: 'opt' },
+    h('input', { type: 'radio', name: 'voice', value: v, onchange: () => ctx.setSettings({ ...ctx.settings, voice: v }) }), v === 'us' ? 'US (อเมริกัน)' : 'UK (บริติช)'));
+  const thaiIn = h('input', { id: 's-thai', type: 'checkbox', role: 'switch', onchange: () => ctx.setSettings({ ...ctx.settings, thaiLine: thaiIn.checked }) });
+  function drawPrefs() {
+    goalIn.value = ctx.settings.goal; goalErr.textContent = '';
+    voiceBtns.forEach(l => { l.firstChild.checked = l.firstChild.value === ctx.settings.voice; });
+    thaiIn.checked = ctx.settings.thaiLine;
+  }
+  drawPrefs();
+
   drawLevel(); drawKnown();
   root.append(
-    h('h1', {}, 'ทดสอบระดับ'), msg, err,
+    h('h1', {}, 'ตั้งค่า'), msg, err,
+    h('div', { class: 'panel' }, h('h2', {}, 'การเรียน'),
+      h('div', { class: 'form-row' }, h('label', { for: 's-goal' }, 'เป้าต่อวัน (การ์ด)'), goalIn, goalErr),
+      h('fieldset', { class: 'form-row' }, h('legend', {}, 'เสียงเริ่มต้น'), ...voiceBtns),
+      h('div', { class: 'form-row sw' }, thaiIn, h('label', { for: 's-thai' }, 'แสดงบรรทัดแปลไทยใต้ซับ'))),
     h('div', { class: 'panel' }, h('h2', {}, 'ระดับของฉัน'), levelBox),
     h('div', { class: 'panel' }, h('h2', {}, 'คำที่รู้แล้ว'), knownBox),
-    h('div', { class: 'panel' }, h('h2', {}, 'สำรองข้อมูล'),
-      h('p', { class: 'muted' }, 'ข้อมูลอยู่ในเบราว์เซอร์นี้เท่านั้น ล้างข้อมูลเบราว์เซอร์แล้วจะหาย ควรสำรองไว้เป็นระยะ การนำเข้าจะเพิ่มเฉพาะคำที่ยังไม่มี ไม่ทับการ์ดเดิม'),
-      h('div', { class: 'actions' },
-        h('button', { type: 'button', class: 'btn primary', onclick: download }, 'ดาวน์โหลดไฟล์สำรอง'),
-        h('label', { class: 'btn file' }, 'นำเข้าจากไฟล์', h('input', { type: 'file', accept: 'application/json,.json', onchange: restore }))),
-      guide()));
+    h('div', { class: 'settings-side' },
+      h('div', { class: 'panel' }, h('h2', {}, 'ส่งออกไป Anki'),
+        h('p', { class: 'muted' }, 'ใน Anki เลือกนำเข้าไฟล์ แบบคั่นด้วยแท็บ (tab-separated) มี 5 ช่อง: คำ, ความหมาย, ประโยค, ที่มา, แท็ก'),
+        h('button', { type: 'button', class: 'btn', onclick: anki }, 'ดาวน์โหลดไฟล์ Anki (.txt)')),
+      h('div', { class: 'panel' }, h('h2', {}, 'สำรองข้อมูล'),
+        h('p', { class: 'muted' }, 'ข้อมูลอยู่ในเบราว์เซอร์นี้เท่านั้น ล้างข้อมูลเบราว์เซอร์แล้วจะหาย ควรสำรองไว้เป็นระยะ การนำเข้าจะเพิ่มเฉพาะคำที่ยังไม่มี ไม่ทับการ์ดเดิม'),
+        h('p', { class: 'muted' }, 'นำเข้าจะใช้การ์ด คำที่รู้แล้ว และการตั้งค่า ส่วนบันทึกรายวัน อิฐ และคลิป ไม่ถูกเขียนทับ (อิฐสร้างใหม่จากการ์ดกล่อง 3 ให้เอง)'),
+        h('div', { class: 'actions' },
+          h('button', { type: 'button', class: 'btn primary', onclick: download }, 'ดาวน์โหลดไฟล์สำรอง'),
+          h('label', { class: 'btn file' }, 'นำเข้าจากไฟล์', h('input', { type: 'file', accept: 'application/json,.json', onchange: restore }))),
+        guide()),
+      h('div', { class: 'panel' }, h('h2', {}, 'ส่วนขยาย Chrome'),
+        h('p', {}, 'ใช้ได้เฉพาะ Chrome บนคอมพิวเตอร์ (ไม่ใช่มือถือ และไม่ใช่เบราว์เซอร์อื่น) อ่านเฉพาะข้อความซับที่อยู่บนหน้าจอ ไม่ดาวน์โหลดวิดีโอ และใช้ส่วนตัวเท่านั้น'),
+        h('p', { class: 'muted' }, 'จะติดตั้งภายหลังจากโฟลเดอร์ extension/ (Chrome > ส่วนขยาย > เปิดโหมดนักพัฒนาซอฟต์แวร์ > โหลดแบบยังไม่แพ็ก)')),
+      h('div', { class: 'panel' }, h('h2', {}, 'เครดิต'),
+        h('ul', { class: 'credits' },
+          h('li', {}, 'ฟอนต์ Silver โดย Poppy Works, CC BY 4.0 (', h('a', { href: 'https://poppyworks.itch.io/silver', target: '_blank', rel: 'noopener' }, 'poppyworks.itch.io/silver'), ')'),
+          h('li', {}, 'ฟอนต์ IBM Plex Sans Thai, SIL OFL 1.1'),
+          h('li', {}, 'รายการสะกด US/UK จาก VarCon โดย Kevin Atkinson (ลิขสิทธิ์แบบอนุญาตกว้าง ประกาศอยู่ใน src/data/VARCON-NOTICE.txt)'),
+          h('li', {}, 'ดัมและอาคารทั้งหมดเป็นภาพพิกเซลที่เราวาดเอง')))));
   return root;
 }
 
