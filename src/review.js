@@ -31,6 +31,7 @@ export function renderReview(ctx) {
     if (!shown) return;
     const day = today();
     ctx.setCards(ctx.cards.map(c => (c.id === shown.id ? answer(c, correct, day) : c)));
+    ctx.logReview?.(correct);
     flipped = false;
     done++;
     draw(true);

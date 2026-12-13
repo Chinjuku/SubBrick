@@ -1,0 +1,54 @@
+import { BLUEPRINTS, toSvg } from './blueprints.js';
+import { layout, pickPlan } from './bricks.js';
+
+const bp = id => BLUEPRINTS.find(b => b.id === id);
+
+// The current blueprint with its placed bricks, the picker when none is chosen, and finished buildings.
+export function renderBuilding(ctx) {
+  const el = document.createElement('section');
+  el.className = 'panel building';
+  const { current, built, spare } = layout(ctx.bricks, BLUEPRINTS);
+  const h2 = document.createElement('h2');
+  el.append(h2);
+  if (current) {
+    const b = bp(current.id);
+    h2.textContent = `กำลังสร้าง: ${b.name}`;
+    const art = document.createElement('div');
+    art.className = 'art';
+    art.innerHTML = toSvg(b, current.placed, 3); // our own SVG; blueprint names are ours
+    const p = document.createElement('p');
+    p.innerHTML = `<span class="px px38"></span> ก้อน`;
+    p.firstChild.textContent = `${current.placed}/${current.size}`;
+    el.append(art, p);
+    if (current.words.length) {
+      const last = document.createElement('p');
+      last.className = 'muted';
+      last.textContent = `ก้อนล่าสุดจากคำว่า ${current.words.at(-1)}`;
+      el.append(last);
+    }
+  } else {
+    h2.textContent = 'เลือกแบบแปลนหลังต่อไป';
+    const note = document.createElement('p');
+    note.className = 'muted';
+    note.textContent = spare ? `มีก้อนรออยู่ ${spare} ก้อน จะเติมลงแบบที่เลือกทันที` : 'การ์ดที่ขึ้นกล่อง 3 ได้ 1 ก้อน';
+    const list = document.createElement('div');
+    list.className = 'plans';
+    for (const b of BLUEPRINTS) {
+      const btn = document.createElement('button');
+      btn.className = 'plan-pick';
+      btn.innerHTML = toSvg(b, 0, 1) + '<span></span>';
+      btn.lastChild.textContent = `${b.name} · ${b.size} ก้อน`;
+      btn.onclick = () => { ctx.setBricks(pickPlan(ctx.bricks, b.id)); ctx.refresh(); };
+      list.append(btn);
+    }
+    el.append(note, list);
+  }
+  if (built.length) {
+    const done = document.createElement('div');
+    done.className = 'built';
+    done.innerHTML = '<h3>สร้างเสร็จแล้ว</h3>';
+    for (const { id } of built) done.insertAdjacentHTML('beforeend', toSvg(bp(id), bp(id).size, 1));
+    el.append(done);
+  }
+  return el;
+}

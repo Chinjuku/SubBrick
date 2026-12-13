@@ -267,3 +267,26 @@ a { color: var(--blue-dk); }
 .meter ol { display: flex; flex-wrap: wrap; gap: 3px; list-style: none; margin: 0; padding: 0; }
 .meter li { width: 14px; height: 10px; border: 2px solid var(--ink); background: var(--paper); }
 .meter li.on { background: var(--red); }
+
+/* ===== App shell: Dam above every page; phone bottom bar (< 1100 px), desktop left nav ===== */
+.tabs .logo { display: none; }
+.dam-slot { margin-bottom: 16px; }
+.dam-slot .bubble { flex: 1; min-width: 0; }
+.dam-slot .bubble a { margin-left: 8px; font-weight: 600; }
+body.stage-mode .dam-slot { display: none; }
+body.stage-mode .content { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+@media (max-width: 1099px) {
+  body:not(.stage-mode) { padding-bottom: 96px; }
+  body:not(.stage-mode) .tabs {
+    position: fixed; inset: auto 0 0 0; z-index: 10; margin: 0; gap: 0; justify-content: space-around;
+    background: var(--paper); border-top: 3px solid var(--ink); border-bottom: 0; padding-bottom: env(safe-area-inset-bottom);
+  }
+  body:not(.stage-mode) .tabs a { flex: 1; justify-content: center; min-height: 56px; padding: 0 4px; margin: 0; border-bottom: 4px solid transparent; font-size: 15px; color: var(--ink); }
+  body:not(.stage-mode) .tabs a[aria-current="page"] { background: var(--yellow); border-bottom-color: var(--ink); }
+  body:not(.stage-mode) .tabs .count:not(:empty) { margin-left: 4px; }
+}
+@media (min-width: 1100px) {
+  .tabs .logo { display: block; font-size: 38px; line-height: 1; padding: 8px 0 16px; color: var(--red); }
+  body:not(.stage-mode) .tabs a#tab-home { flex-direction: column; align-items: flex-start; height: auto; }
+  body:not(.stage-mode) .tabs a[aria-current="page"] { background: var(--yellow); box-shadow: 4px 4px 0 var(--ink); border: 3px solid var(--ink); }
+}

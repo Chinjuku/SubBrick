@@ -1,47 +1,102 @@
 import '@fontsource/ibm-plex-sans-thai/400.css';
 import '@fontsource/ibm-plex-sans-thai/600.css';
-import { load, save, loadPrefs, savePrefs } from './store.js';
+import { load, save, loadPrefs, savePrefs, loadSettings, loadJson, saveJson } from './store.js';
 import { migrate } from './migrate.js';
 import { dueCards } from './scheduler.js';
 import { today } from './clock.js';
+import { syncBricks, completePlan } from './bricks.js';
+import { BLUEPRINTS } from './blueprints.js';
+import { openDay, addReviewed, goalMet, streak } from './log.js';
+import { nextStep } from './dam.js';
+import { mountDam } from './dam-view.js';
+import { renderHome } from './home.js';
 import { renderReview } from './review.js';
 import { renderManage } from './manage.js';
 import { renderImport } from './importer.js';
 import { renderSettings, renderLevel } from './settings.js';
 
+const LOG = 'subbricks.log.v1', BRICKS = 'subbricks.bricks.v1', CLIPS = 'subbricks.clips.v1';
 const app = document.getElementById('app');
 migrate(localStorage, today()); // before load(): back up #8 data untouched
-const state = { cards: load(localStorage, today()), prefs: loadPrefs(localStorage) };
+const state = {
+  cards: load(localStorage, today()),
+  prefs: loadPrefs(localStorage),
+  settings: loadSettings(),
+  log: loadJson(localStorage, LOG, {}),
+  bricks: loadJson(localStorage, BRICKS, { earned: [], plan: null, built: [] }),
+};
+const dam = mountDam(document.getElementById('dam'));
+const dueNow = () => dueCards(state.cards, today()).length;
+let page = 'home';
+// Dam's hint for the current page; call before dam.react so the reaction ends on the fresh resting pose
+function hint() {
+  const t = ctx.today();
+  dam.say(nextStep({ page, due: t.due, goalLeft: t.goalLeft, plan: state.bricks.plan, extension: false }));
+}
+
+function setLog(log) { if (log !== state.log) { state.log = log; saveJson(localStorage, LOG, log); } }
+// box-3 cards earn bricks (retroactive on first open); a full blueprint moves to "built"
+function syncAll() {
+  const before = state.bricks.earned.length;
+  const b = completePlan(syncBricks(state.cards, state.bricks, today()), BLUEPRINTS, today());
+  if (b !== state.bricks) { state.bricks = b; saveJson(localStorage, BRICKS, b); }
+  return state.bricks.earned.length > before;
+}
+syncAll();
+setLog(openDay(state.log, today(), dueNow()));
 
 const ctx = {
+  dam,
   get cards() { return state.cards; },
   setCards(cards) {
     state.cards = cards;
     save(cards, localStorage);
+    if (syncAll()) dam.react('brick');
     updateCount();
   },
   get prefs() { return state.prefs; },
-  setPrefs(prefs) {
-    state.prefs = prefs;
-    savePrefs(prefs, localStorage);
+  setPrefs(prefs) { state.prefs = prefs; savePrefs(prefs, localStorage); },
+  get settings() { return state.settings; },
+  get bricks() { return state.bricks; },
+  setBricks(b) { state.bricks = b; saveJson(localStorage, BRICKS, b); syncAll(); },
+  get clips() { return loadJson(localStorage, CLIPS, []); },
+  logReview(correct) {
+    setLog(addReviewed(openDay(state.log, today(), dueNow()), today()));
+    hint();
+    dam.react(correct ? 'correct' : 'wrong');
   },
+  // today's numbers for the home page and Dam
+  today() {
+    const day = today(), e = state.log[day] ?? { reviewed: 0, due: dueNow() };
+    const target = Math.min(state.settings.goal, e.due);
+    return { due: dueNow(), reviewed: e.reviewed, target, goalLeft: Math.max(0, target - e.reviewed),
+      met: goalMet(e, state.settings.goal), streak: streak(state.log, day, state.settings.goal) };
+  },
+  refresh: () => route(),
 };
 
 function updateCount() {
-  const n = dueCards(state.cards, today()).length;
+  const n = dueNow();
   document.getElementById('due-count').textContent = n ? String(n) : '';
 }
 
-const ROUTES = { '#/cards': ['tab-cards', renderManage], '#/import': ['tab-import', renderImport], '#/settings': ['tab-settings', renderSettings], '#/level': ['tab-settings', renderLevel] };
+// '#/clips/<videoId>' and the like share their page with '#/clips'; '#/import' is #8's old name for clips
+const ROUTES = {
+  '#/': ['home', renderHome], '#/review': ['review', renderReview], '#/clips': ['clips', renderImport], '#/import': ['clips', renderImport],
+  '#/cards': ['cards', renderManage], '#/settings': ['settings', renderSettings], '#/level': ['settings', renderLevel],
+};
 
 function route() {
-  const [tabId, render] = ROUTES[location.hash] ?? ['tab-review', renderReview];
+  const base = '#/' + (location.hash.split('/')[1] ?? '');
+  let render;
+  [page, render] = ROUTES[base] ?? ROUTES['#/'];
   for (const tab of document.querySelectorAll('.tabs a')) {
-    tab.id === tabId ? tab.setAttribute('aria-current', 'page') : tab.removeAttribute('aria-current');
+    tab.id === 'tab-' + page ? tab.setAttribute('aria-current', 'page') : tab.removeAttribute('aria-current');
   }
-  document.body.classList.remove('stage-mode'); // the import page turns it on while a clip is open
+  document.body.classList.remove('stage-mode'); // the clips page turns it on while a clip is open
   app.replaceChildren(render(ctx));
   app.querySelector('.card')?.focus({ preventScroll: true }); // Space flips without tabbing first
+  hint();
   updateCount();
 }
 

@@ -111,8 +111,9 @@ Round 2 (after the feature table: 4You vs zTranslate vs ours)
   - T6: bricks.js, blueprints.js (sizes 46/72/80/148), log.js (goal, streak).
   - T7: /api/health, /api/translations, origin guard (403), meanings region/other; Claude thinking disabled + effort low. Live preview check: health ok, evil origin 403, extension origin 200, transcript ok, translations 503 no_key.
   - T8: cloze, stage, shadow, anki, inbox (boundary checks, idempotent ids).
+- T9 done: index.html bottom bar (< 1100 px) / left nav with Silver logo (>= 1100), Dam above every page (nextStep hint, updated after each grade), src/home.js (due, goal meter, streak, recent clips, building), src/building.js (blueprint picker, current build, finished), src/css/home.css; main.js syncs bricks + completePlan on every card change and logs reviews (review.js calls ctx.logReview). Browser check: retro brick for a box-3 card, picked lodge -> 1/46, graded a box-2 card -> 2/46 and log reviewed 1; 375 and 1280 screenshots OK, no overflow. Nav icons not drawn yet (T19).
 
 ## Next
 
-Sheet Tasks rows 104-122 = T1-T19 (T1-T3 ticked). G1 done (T4-T8 merged, 253 tests). Next: T9 menu + home + building (wire migrate/log/bricks/dam into main.js), then G3 parallel T10-T12.
+Sheet Tasks rows 104-122 = T1-T19 (T1-T3 ticked). T9 done. Next: G3 parallel T10 review, T11 clips/stage, T12 cards+settings (worktree subagents). Routes now: #/ home, #/review, #/clips (#/clips/<videoId> reserved for reopening a clip; #/import alias), #/cards, #/settings, #/level. ctx has settings, bricks, setBricks, clips, logReview(correct), today(), refresh(), dam.
 Mood board: `cd design && python3 -m http.server 5199 --bind 127.0.0.1`, then http://localhost:5199/moodboard.html.

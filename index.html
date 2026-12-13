@@ -7,13 +7,17 @@
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
-  <nav class="tabs" aria-label="หน้า">
-    <a href="#/" id="tab-review">ทบทวน <span id="due-count" class="count"></span></a>
-    <a href="#/cards" id="tab-cards">การ์ด</a>
-    <a href="#/import" id="tab-import">นำเข้า</a>
-    <a href="#/settings" id="tab-settings">ทดสอบระดับ</a>
+  <nav class="tabs" aria-label="เมนู">
+    <a href="#/" id="tab-home"><span class="logo px">SubBricks</span><span class="label">หน้าแรก</span></a>
+    <a href="#/review" id="tab-review"><span class="label">ทบทวน</span> <span id="due-count" class="count"></span></a>
+    <a href="#/clips" id="tab-clips"><span class="label">คลิป</span></a>
+    <a href="#/cards" id="tab-cards"><span class="label">การ์ด</span></a>
+    <a href="#/settings" id="tab-settings"><span class="label">ตั้งค่า</span></a>
   </nav>
-  <main id="app"></main>
+  <div class="content">
+    <div id="dam" class="dam-slot"></div>
+    <main id="app"></main>
+  </div>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
