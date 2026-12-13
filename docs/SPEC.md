@@ -35,7 +35,7 @@ One Thai learner of English (the owner). Watches on desktop Chrome (YouTube and 
 ### Phase 2 — Connected features
 
 6. **Home** (new default route): today (due count, daily goal progress, streak, Dam pointing at the next step), recent clips (YouTube clips reopen in the stage; streaming titles listed), the building (current blueprint progress and finished buildings).
-7. **Bricks**: a card that reaches box 3 for the first time earns 1 brick in an append-only ledger (bricks stay even if the card falls back or is deleted). The user picks a blueprint; earned bricks fill it automatically, bottom-up, with a short placement animation; when it is done the user picks the next one. Each brick remembers its word.
+7. **Bricks**: a card that reaches box 3 for the first time earns 1 brick in an append-only ledger (bricks stay even if the card falls back or is deleted). The user picks a blueprint; earned bricks fill it automatically, bottom-up, with a short placement animation; when it is done the user picks the next one. Each brick remembers its word. Proposal (confirm at approval): cards already in box 3 when SubBricks first opens also earn bricks.
 8. **Daily goal + streak**: the goal is met when 10 cards are reviewed, or all due cards if fewer than 10 are due; the number is adjustable. Streak = consecutive days with the goal met.
 9. **Review**:
    - Box 1 cards: flip word → meaning (as now).
@@ -60,9 +60,9 @@ One Thai learner of English (the owner). Watches on desktop Chrome (YouTube and 
 14. **Subtitle overlay** on the video page:
     - Our own copy of the current subtitle line; every word clickable.
     - Words at the user's levels highlighted; known and deck words dimmed.
-    - Thai line under it (switchable).
+    - Thai line under it (switchable). Proposal (confirm at approval): translated one line at a time, because streaming sites show only the current line (no translating ahead); on by default, switch in the popup.
     - Word popup: Thai meaning, part of speech, US/UK tag, speak US/UK, "เก็บ" (save) and "รู้แล้ว" (known). The video pauses while the popup is open.
-15. **Channel to the app**: proposed in PLAN.md and decided at Gate 1. Saved words carry word, sentence, title, time and site.
+15. **Channel to the app**: bridge content script on localhost:5188 (chosen by the user 2026-12-14; PLAN.md section 4). Saved words carry word, sentence, title, time and site, and wait in Chrome until SubBricks is opened.
 16. **Sites in order**:
     - YouTube (prototype).
     - Netflix (verified with a real session).
