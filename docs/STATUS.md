@@ -105,8 +105,14 @@ Round 2 (after the feature table: 4You vs zTranslate vs ours)
 - T1 done: rename + port 5188 strict (dev+preview) + npm start; 89 tests pass, preview serves /api (400/405/415, no CORS). Commit 2bdd56d.
 - T2 done: src/migrate.js (backup once + meta, #8 keys untouched, retried on full storage), store.js loadJson/saveJson/loadSettings + backup v2 (imports v1 and v2, `extra`), src/sources.js sourceOf; migrate() runs before load() in main.js. 109 tests pass, build ok. Browser check: #8-shaped deck kept after reload, backup == raw bytes, live key untouched.
 - T3 done: palette A tokens + #8 aliases in style.css, brick buttons with studs, chips, tags, bubble, meter, 3px dashed focus, steps() motion; Silver subset 2.5 kB (scripts/subset-silver.mjs, Latin only) + @fontsource Plex 400/600 (Google Fonts link removed); test/contrast.test.js reads tokens (17 pairs). 127 tests pass; checked at 375px, no overflow. Installed jsdom 31.3.0 (dev, for T15), subset-font 2.10.0 (dev).
+- G1 done (sonnet subagents in worktrees, each read and re-tested by me before merge):
+  - T4 Dam: src/dam.js (poses, react, nextStep Thai hints), src/dam-view.js (bubble aria-live, 1.2 s reactions, bob off under reduced motion). Visual check waits for T9.
+  - T5 US/UK: VarCon 2020.12.07 zip downloaded to /tmp/claude-501/s/varcon-dl (230 kB, read only), 92 spelling pairs after a skip list for ambiguous words (check, tire, story, prize, meter...), 55 own usage entries (flat/lift tagged as hints, may mislabel other senses), src/speech.js pickVoice/speak.
+  - T6: bricks.js, blueprints.js (sizes 46/72/80/148), log.js (goal, streak).
+  - T7: /api/health, /api/translations, origin guard (403), meanings region/other; Claude thinking disabled + effort low. Live preview check: health ok, evil origin 403, extension origin 200, transcript ok, translations 503 no_key.
+  - T8: cloze, stage, shadow, anki, inbox (boundary checks, idempotent ids).
 
 ## Next
 
-Sheet Tasks rows 104-122 = T1-T19 (T1-T3 ticked). G1 RUNNING (started 2026-12-14): T4-T8 by sonnet subagents in worktrees ../16-subbricks-wt/T4..T8 (branches wt/T4..wt/T8, node_modules symlinked), each commits once on its branch. T5 downloads VarCon itself. Next: read each result, merge wt/* into feat/subbricks, full npm test, tick sheet rows 107-111, remove worktrees, then T9.
+Sheet Tasks rows 104-122 = T1-T19 (T1-T3 ticked). G1 done (T4-T8 merged, 253 tests). Next: T9 menu + home + building (wire migrate/log/bricks/dam into main.js), then G3 parallel T10-T12.
 Mood board: `cd design && python3 -m http.server 5199 --bind 127.0.0.1`, then http://localhost:5199/moodboard.html.
