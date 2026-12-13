@@ -1,0 +1,9 @@
+.rv-sentence { display: block; font-size: 20px; line-height: 1.5; overflow-wrap: anywhere; }
+.rv-blank { font-weight: 700; color: var(--red-dk); }
+.review .card-tools { flex-wrap: wrap; }
+.rv-say { display: flex; flex-wrap: wrap; gap: 8px; }
+.rv-say .btn { min-width: 44px; }
+.rv-note, .rv-variant { margin: 8px 0 0; font-size: 14px; overflow-wrap: anywhere; }
+.rv-source { display: grid; gap: 8px; justify-items: start; margin-top: 8px; max-width: 100%; }
+.rv-source p { margin: 0; overflow-wrap: anywhere; }
+.rv-clip { width: 100%; aspect-ratio: 16 / 9; border: 3px solid var(--ink); background: var(--ink); }
