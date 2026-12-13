@@ -2,6 +2,7 @@ import { BLUEPRINTS, toSvg } from './blueprints.js';
 import { layout, pickPlan } from './bricks.js';
 
 const bp = id => BLUEPRINTS.find(b => b.id === id);
+const SEEN = 'subbricks.seen.v1'; // bricks already shown on the home building
 
 // The current blueprint with its placed bricks, the picker when none is chosen, and finished buildings.
 export function renderBuilding(ctx) {
@@ -15,7 +16,10 @@ export function renderBuilding(ctx) {
     h2.textContent = `กำลังสร้าง: ${b.name}`;
     const art = document.createElement('div');
     art.className = 'art';
-    art.innerHTML = toSvg(b, current.placed, 3); // our own SVG; blueprint names are ours
+    // the newest brick drops in once, the first time home shows it
+    const total = ctx.bricks.earned.length, seen = Number(localStorage.getItem(SEEN) ?? total);
+    localStorage.setItem(SEEN, total);
+    art.innerHTML = toSvg(b, current.placed, 3, total > seen ? current.placed - 1 : -1); // our own SVG; blueprint names are ours
     const p = document.createElement('p');
     p.innerHTML = `<span class="px px38"></span> ก้อน`;
     p.firstChild.textContent = `${current.placed}/${current.size}`;

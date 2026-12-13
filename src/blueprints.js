@@ -71,15 +71,16 @@ export function slots(bp) {
 }
 
 // Side view of bricks with a stud on top. Placed bricks are filled; the rest are dashed ghosts.
-export function toSvg(bp, placed, scale = 2) {
+// drop: index of a brick to mark with class="drop" (the newest one) for the drop animation
+export function toSvg(bp, placed, scale = 2, drop = -1) {
   const W = 16, H = 10, rows = bp.map.length, cols = bp.map[0].length;
   const all = slots(bp);
   let ghosts = '', solid = '';
   all.forEach((s, i) => {
     const x = s.x * W, y = s.y * H + 4;
     if (i < placed) {
-      solid += `<rect x="${x + 4}" y="${y - 3}" width="8" height="4" fill="${BRICK[s.ch]}" stroke="#1D1A2B" stroke-width="1.5"/>`
-        + `<rect x="${x + 1}" y="${y}" width="${W - 2}" height="${H - 1}" fill="${BRICK[s.ch]}" stroke="#1D1A2B" stroke-width="2"/>`;
+      solid += (i === drop ? '<g class="drop">' : '') + `<rect x="${x + 4}" y="${y - 3}" width="8" height="4" fill="${BRICK[s.ch]}" stroke="#1D1A2B" stroke-width="1.5"/>`
+        + `<rect x="${x + 1}" y="${y}" width="${W - 2}" height="${H - 1}" fill="${BRICK[s.ch]}" stroke="#1D1A2B" stroke-width="2"/>` + (i === drop ? '</g>' : '');
     } else {
       ghosts += `<rect x="${x + 1.5}" y="${y + 0.5}" width="${W - 3}" height="${H - 2}" fill="#1D1A2B" fill-opacity=".06" stroke="#1D1A2B" stroke-opacity=".4" stroke-width="1" stroke-dasharray="2 2"/>`;
     }

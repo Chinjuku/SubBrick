@@ -78,3 +78,11 @@ describe('completePlan / pickPlan', () => {
     expect(pickPlan(empty, 'castle').plan).toBe('castle');
   });
 });
+
+describe('toSvg drop', () => {
+  it('marks only the given brick for the drop animation', () => {
+    const svg = toSvg(BLUEPRINTS[0], 3, 2, 2);
+    expect(svg.match(/class="drop"/g)).toHaveLength(1);
+    expect(toSvg(BLUEPRINTS[0], 3)).not.toContain('drop');
+  });
+});

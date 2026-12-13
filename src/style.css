@@ -290,3 +290,9 @@ body.stage-mode .content { flex: 1; min-height: 0; display: flex; flex-direction
   body:not(.stage-mode) .tabs a#tab-home { flex-direction: column; align-items: flex-start; height: auto; }
   body:not(.stage-mode) .tabs a[aria-current="page"] { background: var(--yellow); box-shadow: 4px 4px 0 var(--ink); border: 3px solid var(--ink); }
 }
+
+/* nav icons: above the label in the phone bar, beside it in the desktop nav */
+.tabs a svg { flex: none; }
+@media (max-width: 1099px) { body:not(.stage-mode) .tabs a { flex-direction: column; gap: 2px; font-size: 13px; position: relative; }
+  body:not(.stage-mode) .tabs .count:not(:empty) { position: absolute; top: 4px; left: calc(50% + 6px); margin: 0; } }
+@media (min-width: 1100px) { .tabs a svg { margin-right: 4px; } body:not(.stage-mode) .tabs a#tab-home svg { display: none; } }

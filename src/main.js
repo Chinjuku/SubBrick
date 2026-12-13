@@ -9,6 +9,7 @@ import { BLUEPRINTS } from './blueprints.js';
 import { openDay, addReviewed, goalMet, streak } from './log.js';
 import { nextStep } from './dam.js';
 import { mountDam } from './dam-view.js';
+import { iconSvg } from './icons.js';
 import { renderHome } from './home.js';
 import { renderReview } from './review.js';
 import { renderManage } from './manage.js';
@@ -26,6 +27,7 @@ const state = {
   bricks: loadJson(localStorage, BRICKS, { earned: [], plan: null, built: [] }),
 };
 const dam = mountDam(document.getElementById('dam'));
+for (const a of document.querySelectorAll('.tabs a')) a.querySelector('.label').insertAdjacentHTML('beforebegin', iconSvg(a.id.slice(4)));
 const dueNow = () => dueCards(state.cards, today()).length;
 let page = 'home';
 // Dam's hint for the current page; call before dam.react so the reaction ends on the fresh resting pose

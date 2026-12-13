@@ -9,6 +9,9 @@
 .clip-list li { overflow-wrap: anywhere; }
 .building .art svg, .plan-pick svg, .built svg { max-width: 100%; height: auto; display: block; }
 .building .art { display: flex; justify-content: center; padding: 8px 0; }
+.building .drop { animation: drop .3s steps(3) both; }
+@keyframes drop { from { transform: translateY(-36px); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .building .drop { animation: none; } }
 .plans { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
 .plan-pick {
   display: grid; gap: 8px; justify-items: center; padding: 12px; min-height: 44px; font: inherit; font-weight: 600; color: var(--ink);
