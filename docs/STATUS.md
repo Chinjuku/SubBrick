@@ -4,7 +4,7 @@
 - ID: 16 · Size: L · Folder: ~/Documents/project/project_challenge/16-subbricks
 - Repo: local only, cloned from 8-flashcards at a82c653 (89 tests), branch `feat/subbricks`, no remote
 - #8 docs (SPEC, PLAN, DESIGN, STATUS) moved to `docs/archive-8/` for reference
-- Current step: **1 Grill, round 1**
+- Current step: **4 Plan** (grill, SPEC and DESIGN done; Gate 1 next)
 - Models: Opus high for grill, spec, plan, review; Sonnet medium for build
 
 ## Brief (condensed from the user's paste)
@@ -43,8 +43,43 @@ Done criteria: all old tests pass + new tests for migration, US/UK, bricks, each
 
 ## Grill answers
 
-(none yet)
+Round 1
+- Q: Is "Z Translate" the App Store app "zTranslate – Translate Youtube" (id1601267434)? → A: Yes, that app.
+- Q: New sheet row ID 16 "SubBricks — เรียนอังกฤษจากซับ + ตัวต่อ 8-bit (ต่อจาก #8)", size L, skills "Chrome extension (MV3), refactor + migration, pixel art/ธีม, Web Speech", done criteria as given, #8 row and G–I untouched: which status? → A: Create now, status doing (Tasks rows after Gate 1 from the plan).
+- Q: Where do the real #8 cards live? → A: Chrome at localhost:5188 (so SubBricks runs on localhost:5188 and migrates `flashcards.v1` in place, keeping the old key as a backup).
+- (done) Sheet row written: Challenges!A17:F17 = 16, SubBricks…, L, doing, skills, done criteria. G17:I17 are empty because the counter formulas do not reach row 17 (not touched).
+- Q: Extras "practice from clips"? → A: all three: tap any subtitle word, shadowing (Web Speech recognition), cloze review.
+- Q: Other extras? → A: all three: streak + daily goal, Anki export, PWA (needs a follow-up: phone install needs https hosting = deploy).
+- Q: US/UK data source? → A: in-app lists (spelling variants from an open dataset after a license check + own curated usage-difference list) with AI tagging only for words the lists do not know.
+- Q: TTS buttons? → A: US + UK buttons on every card, default US.
+- Q: Character? → A: beaver builder (pixel sprite; poses idle, happy, sad, sleep, point).
+- Q: Palette? → A: NES-like bright colors on cream (mood board also shows 1 alternative).
+- Q: Font? → A: Silver (pixel font with Thai, CC BY 4.0, credit Poppy Works) for headings/buttons/numbers; body text (meanings, sentences) stays IBM Plex Sans Thai. The user allowed downloading Silver.ttf (3.5 MB, poppyworks.itch.io) and subsetting it to Thai + Latin.
+- Q: Brick when a card falls back from box 3? → A: earned bricks stay (count cards that ever reached box 3).
+
+Round 2 (after the feature table: 4You vs zTranslate vs ours)
+- Q: Extra clip features? → A: sentence-by-sentence transcript (tap to jump), sentence loop + speed, bilingual EN+TH subtitles (AI translation, more tokens). Not dictation.
+- Q: Features not recommended for round 1 (in-app video search, AI chat about the clip)? → A: none.
+- Q: How bricks build the structure? → A: the user picks a blueprint, then bricks fill it automatically.
+- Q: Character name? → A: แดม (Dam).
+- Q: PWA scope? → A: installable from desktop Chrome at localhost now (manifest, service worker, icons, offline review); phone install waits for a deploy decision at Gate 2.
+- Q: Daily goal + streak? → A: goal met when 10 cards are reviewed, or every due card if fewer than 10 are due (number adjustable); streak = consecutive days with the goal met.
+- Q: Cloze with the 1/3/7 boxes? → A: by box: box 1 = flip word → meaning as now; box 2–3 cards that have a clip sentence show the sentence with the word blanked (Thai meaning as a hint), flip to check, self-grade, counts toward boxes. Cards without a sentence stay flip-only.
+- Q: Thai subtitle line under English (tokens)? → A: on by default with an off switch; translate only the stretch about to play (~30 lines ahead) and cache translations so rewatching costs nothing.
+- Q: Which streaming accounts does the user have for real-session samples? → A: wants all 3 sites to work, but has only Netflix right now. So Netflix is built and verified live; Disney+ and HBO Max parsers are built against fixtures written from public info, clearly marked "not verified live", until a real sample is captured.
+- Q: How to capture subtitle sample HTML? → A: a "save sample" button in the extension that saves only the subtitle part (no account data) as a file the user puts in the project folder.
+- Correction given to the user (2026-12-14): bilingual subtitles for a whole 20-min clip (~8k input, ~12k output tokens) ≈ 0.2–0.5 baht on Claude Haiku 5.5 ($0.10/$0.50 per MTok, claude-api skill models.md) but ≈ 1–2 baht on Gemini 3.5 Flash-Lite ($0.30/$2.50 per 1M, aggregator figures, official page not checked). The earlier "under 1 baht" holds only for Haiku. Translate-ahead mode pays only for what is watched.
+
+## Design step (done 2026-12-14)
+
+- `design/DESIGN.md`, mood board `design/moodboard.html` (serve `design/` with `python3 -m http.server 5199`), screenshots `design/moodboard-desktop.png`, `design/moodboard-phone.png`.
+- Dam: 32x32 pixel grids in `design/dam.js` (idle, happy, sad, sleep, point; each pose = idle + edits). Blueprints in `design/bricks.js`: lodge 46, cottage 72, lighthouse 80, castle 148 bricks.
+- Contrast: `node design/contrast.mjs`, every text/background pair >= 4.5:1.
+- Silver downloaded (itch.io, 3,744,020 bytes) to `design/assets/Silver.ttf` (gitignored; credits in `design/assets/README.md`). Grid 100 units/pixel, 1900/em: crisp at 19/38/57 px.
+- Finding for Gate 1: Silver has no Thai mark positioning (tone mark lands on the upper vowel in ที่ สิ่ง ปั้น ทั้ง นี้) and Thai is 6 px tall at 19 px. Recommended: Silver only for Latin, digits, logo, target words, US/UK tags; all Thai in IBM Plex Sans Thai 400/600. Alternative: patch the font (raise tone marks) and use Thai Silver only at 38 px.
+- Baseline: `npm install` + `npm test` in 16-subbricks = 89 passed.
+- Preview tool can't serve from Desktop-cwd (macOS privacy); use a background shell server instead.
 
 ## Next
 
-Grill round 1, then the feature table and round 2, then SPEC, DESIGN (mood board + character), PLAN, Gate 1.
+PLAN (api-and-interface-design): data/migration contracts, extension channel, tasks in phases and parallel groups; then Gate 1.

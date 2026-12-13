@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SubBricks — mood board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+@font-face { font-family: 'Silver'; src: url(assets/Silver.ttf) format('truetype'); font-display: block; }
+/* recommended: Silver only for Latin, digits and symbols; Thai falls through to Plex Sans Thai */
+@font-face { font-family: 'SilverLatin'; src: url(assets/Silver.ttf) format('truetype'); font-display: block; unicode-range: U+0000-00FF, U+2010-2027, U+2190-21FF, U+00B7; }
+:root {
+  --cream: #FFF3D6; --paper: #FFFBF0; --ink: #1D1A2B; --ink-2: #4E4760;
+  --red: #C8352A; --red-dk: #8F2016; --blue: #2F5FD0; --blue-dk: #1D3F96;
+  --yellow: #F8C630; --green: #3AA14A; --green-dk: #1F6E2D; --orange: #F28A2E; --brown: #9C5B2F;
+  --px: 'SilverLatin', 'IBM Plex Sans Thai', sans-serif; --body: 'IBM Plex Sans Thai', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--cream); color: var(--ink); font: 400 16px/1.6 var(--body); }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 24px 16px 64px; }
+/* Silver: logo, English target words, US/UK tags, standalone numbers. Everything Thai: Plex SemiBold. Never both in one line. */
+h1, .px19, .px38, .tag { font-family: var(--px); font-weight: 400; font-synthesis: none; }
+h2, h3, .ui, .brick, .chip, .bubble, .phone nav a { font-family: var(--body); font-weight: 600; }
+.ui { font-size: 17px; line-height: 24px; }
+h1 { font-size: 57px; line-height: 63px; margin: 0; }
+h2 { font-size: 30px; line-height: 40px; margin: 48px 0 8px; }
+h3 { font-size: 17px; line-height: 24px; margin: 0 0 4px; }
+.lead { color: var(--ink-2); margin: 0 0 20px; max-width: 64ch; }
+.px19 { font-size: 19px; line-height: 24px; }
+.px38 { font-size: 38px; line-height: 44px; }
+.silver { font: 400 38px/44px 'Silver'; } .silver.s19 { font-size: 19px; line-height: 24px; }
+.bad { border: 3px solid var(--red-dk); background: #FBE3DE; padding: 8px 12px; margin: 8px 0; }
+.muted { color: var(--ink-2); }
+
+/* surfaces */
+.card { background: var(--paper); border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 16px; }
+.grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+.row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+
+/* header */
+.top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; border-bottom: 3px solid var(--ink); padding-bottom: 16px; }
+.logo { display: flex; align-items: center; gap: 12px; }
+.logo-mark { display: grid; grid-template-columns: repeat(2, 22px); gap: 3px; }
+.logo-mark i { height: 14px; border: 3px solid var(--ink); }
+
+/* brick button */
+.brick { --c: var(--red); --fg: #fff; position: relative; display: inline-flex; align-items: center; gap: 8px;
+  font-size: 17px; line-height: 24px; color: var(--fg); background: var(--c); border: 3px solid var(--ink); border-radius: 3px;
+  padding: 8px 18px 7px; box-shadow: 0 4px 0 var(--ink); cursor: pointer; margin-top: 9px; }
+.brick::before, .brick::after { content: ''; position: absolute; top: -10px; width: 14px; height: 10px;
+  background: var(--c); border: 3px solid var(--ink); border-bottom: 0; border-radius: 2px 2px 0 0; }
+.brick::before { left: 16%; } .brick::after { right: 16%; }
+.brick:active, .brick.pressed { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.brick:focus-visible, .brick.focus { outline: 3px dashed var(--blue); outline-offset: 5px; }
+.brick.blue { --c: var(--blue); } .brick.yellow { --c: var(--yellow); --fg: var(--ink); }
+.brick.green { --c: var(--green); --fg: var(--ink); } .brick.ghost { --c: var(--paper); --fg: var(--ink); }
+.brick:disabled { --c: #E6DFCF; --fg: var(--ink-2); box-shadow: none; cursor: default; }
+.brick.small { padding: 5px 12px 4px; font-size: 15px; }
+
+/* chips, tags */
+.chip { font-size: 16px; line-height: 24px; border: 3px solid var(--ink); background: var(--paper); padding: 5px 12px 4px; box-shadow: 0 3px 0 var(--ink); color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--yellow); }
+.tag { font-size: 19px; line-height: 21px; padding: 2px 6px 1px; border: 2px solid var(--ink); color: #fff; display: inline-block; }
+.tag.us { background: var(--blue); } .tag.uk { background: var(--red); } .tag.lvl { background: var(--orange); color: var(--ink); }
+
+/* speech bubble */
+.dam-say { display: flex; align-items: center; gap: 14px; }
+.bubble { position: relative; background: var(--paper); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 8px 14px 7px; font-size: 17px; line-height: 24px; }
+.bubble::before { content: ''; position: absolute; left: -15px; top: 12px; border: 9px solid transparent; border-right: 12px solid var(--ink); border-left: 0; }
+.bubble::after { content: ''; position: absolute; left: -9px; top: 15px; border: 6px solid transparent; border-right: 9px solid var(--paper); border-left: 0; }
+
+/* palette */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; }
+.sw { border: 3px solid var(--ink); background: var(--paper); }
+.sw b { display: block; height: 56px; border-bottom: 3px solid var(--ink); }
+.sw span { display: block; padding: 6px 8px; font-size: 13px; line-height: 1.4; }
+.night { background: #1B2140; color: #FFF3D6; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 16px; }
+.night .card { background: #262E57; color: #FFF3D6; box-shadow: 6px 6px 0 #0E1226; }
+.night .muted { color: #C9C3D9; }
+
+/* type */
+.specimen { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.specimen .card p { margin: 0 0 8px; }
+
+/* dam poses */
+.pose { text-align: center; }
+.pose .art { display: grid; place-items: center; height: 140px; background: var(--cream); border: 3px solid var(--ink); margin-bottom: 10px; }
+
+/* building */
+.building { display: grid; gap: 20px; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; }
+.bp-big { display: grid; place-items: center; padding: 24px 8px; background: #DCEBFF; border: 3px solid var(--ink); overflow: hidden; }
+.bp-big svg { max-width: 100%; height: auto; }
+.thumbs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.thumbs .card { padding: 10px; text-align: center; }
+.thumbs svg { max-width: 100%; height: 72px; width: auto; }
+.meter { display: flex; gap: 3px; margin: 6px 0; }
+.meter i { width: 18px; height: 12px; border: 2px solid var(--ink); background: var(--paper); }
+.meter i.on { background: var(--red); }
+
+/* screens */
+.screens { display: grid; gap: 28px; grid-template-columns: 375px minmax(0, 1fr); align-items: start; }
+.phone { width: 375px; max-width: 100%; border: 3px solid var(--ink); background: var(--cream); box-shadow: 6px 6px 0 var(--ink); display: flex; flex-direction: column; }
+.phone header { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px 8px; border-bottom: 3px solid var(--ink); background: var(--paper); }
+.phone main { padding: 14px; display: grid; gap: 16px; }
+.phone nav { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 3px solid var(--ink); background: var(--paper); }
+.phone nav a { font-size: 16px; line-height: 22px; color: var(--ink); text-decoration: none; text-align: center; padding: 10px 0 6px; }
+.phone nav a.on { background: var(--yellow); box-shadow: inset 0 -4px 0 var(--ink); }
+.clip { display: grid; grid-template-columns: 56px 1fr; gap: 10px; align-items: center; }
+.clip .thumb { height: 40px; border: 3px solid var(--ink); background: var(--ink); }
+.clip p { margin: 0; font-size: 14px; line-height: 1.4; }
+.review-pair { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.sentence { font-size: 20px; line-height: 1.5; margin: 8px 0; }
+.blank { display: inline-block; width: 120px; height: 26px; border: 3px dashed var(--ink); vertical-align: -6px; background: var(--paper); }
+.fill { background: var(--yellow); padding: 0 4px; border: 2px solid var(--ink); }
+.src { font-size: 14px; color: var(--ink-2); margin: 0 0 4px; }
+.video { position: relative; background: #111; border: 3px solid var(--ink); height: 300px; overflow: hidden; }
+.video .line { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); background: rgba(0,0,0,.72); color: #fff; padding: 6px 12px; font-size: 22px; white-space: nowrap; }
+.video .line u { text-decoration: none; border-bottom: 3px solid var(--yellow); }
+.video .line .known { opacity: .6; }
+.video .line .th { display: block; font-size: 16px; color: #FFE68A; text-align: center; }
+.popup { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); width: min(320px, 90%); background: var(--paper); border: 3px solid var(--ink); box-shadow: 4px 4px 0 #000; padding: 12px; color: var(--ink); }
+.popup p { margin: 0 0 6px; }
+.credits { margin-top: 48px; font-size: 13px; color: var(--ink-2); border-top: 3px solid var(--ink); padding-top: 12px; }
+.note { background: var(--paper); border-left: 6px solid var(--orange); padding: 8px 12px; font-size: 14px; margin: 8px 0 0; }
+
+@media (max-width: 860px) {
+  .screens, .building { grid-template-columns: minmax(0, 1fr); }
+  h1 { font-size: 38px; line-height: 42px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bob { animation: bob 1.2s steps(2) infinite; }
+  @keyframes bob { 50% { transform: translateY(-4px); } }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">
+      <div class="logo-mark" aria-hidden="true"><i style="background:var(--red)"></i><i style="background:var(--yellow)"></i><i style="background:var(--blue)"></i><i style="background:var(--green)"></i></div>
+      <h1>SubBricks</h1>
+    </div>
+    <p class="lead" style="margin:0">Mood board v1 สำหรับอนุมัติก่อนสร้างจริง: ธีม 8-bit ตัวต่อ ตัวละครแดม และหน้าจอตัวอย่าง</p>
+  </div>
+
+  <h2>แดม บีเวอร์ช่างก่อ</h2>
+  <p class="lead">ตัวละครที่ออกแบบเอง: บีเวอร์ใส่หมวกช่าง ฟันหน้าใหญ่ หางแบน ภาพพิกเซล 32×32 สีน้ำตาลอุ่น ไม่ใช้หัวทรงกระบอก มือรูปตัว C หรือหน้าเหลืองแบบมินิฟิก</p>
+  <div class="grid" id="poses"></div>
+  <div class="row" style="margin-top:24px">
+    <div class="dam-say"><span data-dam="point" data-scale="3"></span><div class="bubble">มี 12 คำรอทบทวน</div></div>
+    <div class="dam-say"><span data-dam="happy" data-scale="3"></span><div class="bubble">+1 ก้อน! คำว่า stubborn ถึงกล่อง 3 แล้ว</div></div>
+  </div>
+
+  <h2>สี</h2>
+  <p class="lead">A: NES สีสดบนพื้นครีม (ที่เลือกไว้) สีสดใช้เป็นพื้นปุ่มและตัวต่อ ส่วนตัวหนังสือใช้หมึกเข้มหรือขาวตามตารางคอนทราสต์ ทุกคู่ผ่าน 4.5:1</p>
+  <div class="swatches" id="swA"></div>
+  <h3 style="margin-top:24px">B: ทางเลือก "กลางคืน" (ไว้เทียบ หรือใช้เป็นโหมดมืดภายหลัง)</h3>
+  <div class="night">
+    <div class="row">
+      <div class="card" style="flex:1 1 240px"><p class="ui" style="margin:0 0 6px">มี 12 คำรอทบทวน</p><p class="muted" style="margin:0">สีเดียวกับ A แต่พื้นน้ำเงินเข้ม ตัวหนังสือครีม</p></div>
+      <button class="brick">ทบทวนเลย</button><button class="brick yellow">เก็บคำ</button>
+    </div>
+  </div>
+
+  <h2>ตัวอักษร</h2>
+  <p class="lead">เจอปัญหาตอนลองจริง: Silver ไม่มีการจัดตำแหน่งเครื่องหมายซ้อน วรรณยุกต์จึงทับสระบน (ที่ สิ่ง ปั้น ทั้ง) และไทยที่ 19 px สูงแค่ 6 พิกเซล เล็กเกินไปสำหรับปุ่ม</p>
+  <div class="specimen">
+    <div class="card">
+      <h3 class="muted">แบบที่เลือกใน grill: Silver ทั้งหมด</h3>
+      <div class="bad"><p class="silver">ที่ สิ่ง ปั้น ทั้ง นี้</p><p class="silver s19">ทบทวนเลย เก็บคำ จำได้ ยังไม่ได้ ที่ สิ่ง</p></div>
+      <p class="muted" style="font-size:14px;margin:0">วรรณยุกต์ทับสระบน และไทยตัวเล็กอ่านยาก</p>
+    </div>
+    <div class="card">
+      <h3 class="muted">แบบที่แนะนำ: Silver กับอังกฤษและตัวเลข ไทยทั้งหมดเป็น Plex Sans Thai SemiBold</h3>
+      <p class="px38">stubborn · 37/46</p>
+      <p class="ui" style="font-size:24px;line-height:32px">ที่ สิ่ง ปั้น ทั้ง นี้ · มี 12 คำรอทบทวน</p>
+      <p><span class="tag us">US</span> <span class="tag uk">UK</span> <span class="px19">Box 3 · 4/10</span></p>
+      <div class="row"><button class="brick">ทบทวนเลย</button><button class="brick yellow">เก็บคำ</button><span class="tag us">US</span><span class="tag uk">UK</span></div>
+      <p class="muted" style="font-size:14px;margin:12px 0 0">Silver ใช้กับโลโก้ คำอังกฤษที่กำลังเรียน แท็ก US/UK และตัวเลขเดี่ยว ไม่ผสมสองฟอนต์ในบรรทัดเดียว ความเป็นพิกเซลยังมาจากขอบหนา เงาแข็ง ก้อนตัวต่อ และแดม</p>
+    </div>
+    <div class="card">
+      <h3 class="muted">เนื้อหา: IBM Plex Sans Thai 18 / 16 px</h3>
+      <p style="font-size:18px;margin:0 0 8px">stubborn (adj.) ดื้อรั้น ไม่ยอมเปลี่ยนใจ</p>
+      <p style="margin:0 0 8px">She's too stubborn to admit she was wrong.<br />เธอดื้อเกินกว่าจะยอมรับว่าตัวเองผิด</p>
+      <p class="muted" style="font-size:14px;margin:0">ข้อความรอง 14 px · ที่มา: Kitchen Talk S1:E2 · 12:41</p>
+    </div>
+  </div>
+
+  <h2>ชิ้นส่วน</h2>
+  <p class="lead">ปุ่มเป็นก้อนตัวต่อ: ขอบหนา เงาแข็ง ปุ่มกลมสองปุ่มด้านบน กดแล้วยุบลง กรอบโฟกัสเป็นเส้นประน้ำเงิน</p>
+  <div class="card">
+    <div class="row">
+      <button class="brick">ทบทวนเลย</button>
+      <button class="brick blue">ดูเฉลย</button>
+      <button class="brick yellow">เก็บคำ</button>
+      <button class="brick green">จำได้</button>
+      <button class="brick ghost">ข้าม</button>
+      <button class="brick pressed">กดอยู่</button>
+      <button class="brick ghost focus">โฟกัส</button>
+      <button class="brick" disabled>ปิดอยู่</button>
+    </div>
+    <div class="row" style="margin-top:22px">
+      <button class="chip" aria-pressed="true">กลาง</button>
+      <button class="chip" aria-pressed="true">ยาก</button>
+      <button class="chip" aria-pressed="false">หายาก</button>
+      <span class="tag us">US</span><span class="tag uk">UK</span><span class="tag lvl">ยาก</span>
+      <button class="brick ghost small">ฟัง US</button><button class="brick ghost small">ฟัง UK</button>
+    </div>
+  </div>
+
+  <h2>ตัวต่อที่สร้าง</h2>
+  <p class="lead">คำที่ถึงกล่อง 3 ครั้งแรก = 1 ก้อน เลือกแบบแปลนเองแล้วก้อนจะต่อให้อัตโนมัติจากล่างขึ้นบน ก้อนที่ยังไม่ได้เป็นเส้นประ</p>
+  <div class="building">
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h3>บ้านแดม</h3><span class="ui">37/46 ก้อน</span></div>
+      <div class="bp-big" id="bpBig"></div>
+      <p class="muted" style="margin:10px 0 0">อีก 9 ก้อนเสร็จ แล้วเลือกแบบแปลนถัดไป</p>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+  </div>
+
+  <h2>หน้าจอตัวอย่าง</h2>
+  <p class="lead">ซ้าย: หน้าแรกบนมือถือ (งานวันนี้ คลิปล่าสุด ตัวต่อ) ขวา: การ์ดเติมคำของกล่อง 2–3 และป๊อปอัปคำจาก extension บนหน้าดูซีรีส์</p>
+  <div class="screens">
+    <div class="phone">
+      <header><span class="px38" style="font-size:38px">SubBricks</span><span class="ui">ต่อเนื่อง 5 วัน</span></header>
+      <main>
+        <div class="dam-say"><span class="bob" data-dam="point" data-scale="2"></span>
+          <div><div class="bubble" style="display:inline-block">มี 12 คำรอทบทวน</div><br /><button class="brick">ทบทวนเลย</button></div>
+        </div>
+        <div class="card" style="padding:12px">
+          <div class="row" style="justify-content:space-between"><span class="ui">เป้าวันนี้</span><span class="px38">4/10</span></div>
+          <div class="meter" id="goal"></div>
+        </div>
+        <div class="card" style="padding:12px">
+          <div class="row" style="justify-content:space-between"><span class="ui">บ้านแดม</span><span class="px38">37/46</span></div>
+          <div id="bpSmall" style="text-align:center;margin-top:6px"></div>
+        </div>
+        <div class="card" style="padding:12px;display:grid;gap:10px">
+          <span class="ui">คลิปล่าสุด</span>
+          <div class="clip"><div class="thumb"></div><p><b>How to order coffee like a local</b><br /><span class="muted">YouTube · เก็บ 6 คำ</span></p></div>
+          <div class="clip"><div class="thumb" style="background:#7A1E1E"></div><p><b>Kitchen Talk S1:E2</b><br /><span class="muted">Netflix · เก็บ 3 คำ</span></p></div>
+        </div>
+      </main>
+      <nav><a class="on" href="#">หน้าแรก</a><a href="#">ทบทวน</a><a href="#">คลิป</a><a href="#">การ์ด</a><a href="#">ตั้งค่า</a></nav>
+    </div>
+    <div style="display:grid;gap:28px">
+      <div class="review-pair">
+        <div class="card">
+          <div class="row" style="justify-content:space-between"><span class="ui">กล่อง 2 · เติมคำ</span><span class="ui muted">เหลือ 8 ใบ</span></div>
+          <p class="sentence">We're moving into a new <span class="blank"></span> next week.</p>
+          <p style="margin:0 0 4px">คำใบ้: อพาร์ตเมนต์ (n.)</p>
+          <p class="src">Kitchen Talk S1:E2 · Netflix · 12:41</p>
+          <button class="brick blue">ดูเฉลย</button>
+        </div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between"><span class="ui">กล่อง 2 · เฉลย</span><span data-dam="happy" data-scale="1"></span></div>
+          <p class="px38" style="margin:6px 0 0">apartment</p>
+          <p class="sentence">We're moving into a new <b class="fill">apartment</b> next week.</p>
+          <p style="margin:0 0 4px"><span class="tag us">US</span> อพาร์ตเมนต์ (n.) · อังกฤษใช้ <b>flat</b></p>
+          <div class="row"><button class="brick ghost small">ฟัง US</button><button class="brick ghost small">ฟัง UK</button></div>
+          <div class="row" style="margin-top:8px"><button class="brick green">จำได้</button><button class="brick">ยังไม่ได้</button></div>
+        </div>
+      </div>
+      <div class="video" aria-label="ตัวอย่าง extension บนหน้าดูซีรีส์">
+        <div class="popup">
+          <div class="row" style="justify-content:space-between"><span class="px38">stand</span><span class="tag lvl">กลาง</span></div>
+          <p>(v.) ทน ทนได้ <span class="muted">· ใช้เหมือนกันทั้ง US/UK</span></p>
+          <div class="row"><button class="brick ghost small">ฟัง US</button><button class="brick ghost small">ฟัง UK</button></div>
+          <div class="row"><button class="brick yellow small">เก็บ</button><button class="brick ghost small">รู้แล้ว</button></div>
+        </div>
+        <div class="line">I <span class="known">can't</span> <u>stand</u> this weather anymore.<span class="th">ฉันทนอากาศแบบนี้ไม่ไหวแล้ว</span></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="credits">Font: Silver by Poppy Works (CC BY 4.0) · IBM Plex Sans Thai (OFL) · แดมและแบบแปลนตัวต่อวาดเองเป็นกริดพิกเซลในโค้ด</p>
+</div>
+
+<script type="module">
+import { POSES, toSvg } from './dam.js';
+import { BLUEPRINTS, toSvg as bpSvg, brickCount } from './bricks.js';
+
+const LABELS = { idle: ['ปกติ', 'ยืนรอบนทุกหน้า'], happy: ['ดีใจ', 'ตอบถูก หรือเก็บคำใหม่'], sad: ['เสียใจ', 'ตอบผิด'], sleep: ['หลับ', 'ไม่มีคำรอทบทวน'], point: ['ชี้ทาง', 'บอกขั้นต่อไป'] };
+document.getElementById('poses').innerHTML = Object.entries(LABELS).map(([k, [name, when]]) =>
+  `<div class="card pose"><div class="art">${toSvg(POSES[k], 4, 'แดม ' + name)}</div><h3>${name}</h3><p class="muted" style="margin:0;font-size:14px">${when}</p></div>`).join('');
+document.querySelectorAll('[data-dam]').forEach(el => { el.innerHTML = toSvg(POSES[el.dataset.dam], +el.dataset.scale, 'แดม'); });
+
+const A = [['--cream', 'FFF3D6', 'พื้นหลัง'], ['--paper', 'FFFBF0', 'การ์ด'], ['--ink', '1D1A2B', 'ตัวหนังสือ ขอบ เงา'], ['--ink-2', '4E4760', 'ข้อความรอง'],
+  ['--red', 'C8352A', 'ปุ่มหลัก ตัวขาว'], ['--blue', '2F5FD0', 'ปุ่มรอง โฟกัส'], ['--yellow', 'F8C630', 'เน้น ตัวเข้ม'], ['--green', '3AA14A', 'ถูก ตัวเข้ม'], ['--orange', 'F28A2E', 'ระดับคำ'], ['--brown', '9C5B2F', 'แดม ไม้']];
+document.getElementById('swA').innerHTML = A.map(([v, hex, use]) => `<div class="sw"><b style="background:#${hex}"></b><span><b style="all:unset;font-weight:600">#${hex}</b><br />${use}</span></div>`).join('');
+
+const [lodge] = BLUEPRINTS;
+document.getElementById('bpBig').innerHTML = bpSvg(lodge, 37, 3);
+document.getElementById('bpSmall').innerHTML = bpSvg(lodge, 37, 1.5);
+document.getElementById('thumbs').innerHTML = BLUEPRINTS.map((b, i) =>
+  `<div class="card">${bpSvg(b, i === 0 ? 37 : 0, 1)}<p class="px19" style="margin:6px 0 0">${b.name}</p><p class="muted" style="margin:0;font-size:13px">${brickCount(b)} ก้อน</p></div>`).join('');
+document.getElementById('goal').innerHTML = Array.from({ length: 10 }, (_, i) => `<i class="${i < 4 ? 'on' : ''}"></i>`).join('');
+</script>
+</body>
+</html>
