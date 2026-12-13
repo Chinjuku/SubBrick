@@ -103,9 +103,10 @@ Round 2 (after the feature table: 4You vs zTranslate vs ours)
 
 (one line per task: id, result, evidence, commit)
 - T1 done: rename + port 5188 strict (dev+preview) + npm start; 89 tests pass, preview serves /api (400/405/415, no CORS). Commit 2bdd56d.
-- T2 done: src/migrate.js (backup once + meta, #8 keys untouched, retried on full storage), store.js loadJson/saveJson/loadSettings + backup v2 (imports v1 and v2, `extra`), src/sources.js sourceOf; migrate() runs before load() in main.js. 109 tests pass, build ok.
+- T2 done: src/migrate.js (backup once + meta, #8 keys untouched, retried on full storage), store.js loadJson/saveJson/loadSettings + backup v2 (imports v1 and v2, `extra`), src/sources.js sourceOf; migrate() runs before load() in main.js. 109 tests pass, build ok. Browser check: #8-shaped deck kept after reload, backup == raw bytes, live key untouched.
+- T3 done: palette A tokens + #8 aliases in style.css, brick buttons with studs, chips, tags, bubble, meter, 3px dashed focus, steps() motion; Silver subset 2.5 kB (scripts/subset-silver.mjs, Latin only) + @fontsource Plex 400/600 (Google Fonts link removed); test/contrast.test.js reads tokens (17 pairs). 127 tests pass; checked at 375px, no overflow. Installed jsdom 31.3.0 (dev, for T15), subset-font 2.10.0 (dev).
 
 ## Next
 
-Sheet Tasks rows 104-122 = T1-T19 (T1, T2 ticked). Next: T3 theme + fonts (npm i jsdom subset-font @fontsource/ibm-plex-sans-thai, allowed), then G1 parallel T4-T8.
+Sheet Tasks rows 104-122 = T1-T19 (T1-T3 ticked). Next: G1 parallel T4-T8 (sonnet worktree subagents). VarCon zip download (allowed) still to do, for T5.
 Mood board: `cd design && python3 -m http.server 5199 --bind 127.0.0.1`, then http://localhost:5199/moodboard.html.

@@ -1,3 +1,5 @@
+import '@fontsource/ibm-plex-sans-thai/400.css';
+import '@fontsource/ibm-plex-sans-thai/600.css';
 import { load, save, loadPrefs, savePrefs } from './store.js';
 import { migrate } from './migrate.js';
 import { dueCards } from './scheduler.js';

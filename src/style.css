@@ -1,7 +1,14 @@
 :root {
-  --bg: #F6F3EC; --card: #FFFFFF; --ink: #23302E; --muted: #5F6B68;
-  --primary: #1F6F66; --on-primary: #FFFFFF; --danger: #B4472F; --border: #DDD7CA;
-  --r-card: 14px; --r-btn: 10px; --shadow: 0 1px 3px rgba(0,0,0,.08);
+  /* Palette A (design/DESIGN.md); text pairs are checked by test/contrast.test.js */
+  --cream: #FFF3D6; --paper: #FFFBF0; --ink: #1D1A2B; --ink-2: #4E4760;
+  --red: #C8352A; --red-dk: #8F2016; --blue: #2F5FD0; --blue-dk: #1D3F96;
+  --yellow: #F8C630; --yellow-lt: #FFE68A; --green: #3AA14A; --green-dk: #1F6E2D;
+  --orange: #F28A2E; --brown: #9C5B2F; --off: #E6DFCF; --line: #D9C9A3;
+  /* #8 names, kept so its pages keep working until they are restyled */
+  --bg: var(--cream); --card: var(--paper); --muted: var(--ink-2);
+  --primary: var(--red); --on-primary: #FFFFFF; --danger: var(--red-dk); --border: var(--line);
+  --r-card: 3px; --r-btn: 3px; --shadow: 6px 6px 0 var(--ink);
+  --pixel: 'Silver', 'IBM Plex Sans Thai', system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; } /* .btn's inline-flex would otherwise show hidden buttons */
@@ -196,3 +203,67 @@ body.stage-mode .tabs { margin-bottom: 8px; }
   .steps ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
   .manage, .level { max-width: 900px; }
 }
+
+/* ===== SubBricks theme: thick ink borders, hard shadows, brick buttons (design/DESIGN.md) ===== */
+@font-face {
+  font-family: 'Silver'; src: url('/fonts/silver-latin.woff2') format('woff2'); font-display: swap;
+  unicode-range: U+0020-007E, U+00B7, U+00D7, U+2013-2014, U+2018-201D, U+2026, U+2190-2193, U+2605, U+266A; /* Latin only: Thai is always Plex */
+}
+.px, .word, .tag { font-family: var(--pixel); font-weight: 400; font-synthesis: none; }
+.px19 { font-size: 19px; } .px38 { font-size: 38px; line-height: 1.2; } .px57 { font-size: 57px; line-height: 1.1; }
+.word { font-size: 38px; line-height: 1.2; } .word.small { font-size: 19px; }
+@media (min-width: 900px) { .word { font-size: 57px; } .word.small { font-size: 38px; } }
+h1 { font-size: 24px; font-weight: 600; }
+a { color: var(--blue-dk); }
+:focus-visible { outline: 3px dashed var(--blue); outline-offset: 4px; }
+.btn.file:focus-within { outline: 3px dashed var(--blue); outline-offset: 4px; }
+
+.card, .form, .panel { border: 3px solid var(--ink); box-shadow: var(--shadow); }
+.entry { border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+.entry.latest { background: var(--yellow-lt); border-color: var(--ink); }
+.entry-note.ok { color: var(--green-dk); }
+.player { border: 3px solid var(--ink); }
+.form input, .form textarea, .meaning-input, .search { border: 3px solid var(--ink); background: var(--paper); }
+.card, .entry.pop { animation-timing-function: steps(3); }
+.bar { background: var(--off); border: 2px solid var(--ink); border-radius: 0; height: 12px; }
+.bar span { transition-timing-function: steps(4); }
+.count:not(:empty) { border-radius: var(--r-btn); }
+.tabs a[aria-current="page"] { border-color: var(--ink); }
+
+/* Brick button: two studs on the top edge, pressed = sinks 3px */
+.btn {
+  position: relative; min-height: 44px; margin-top: 8px; border: 3px solid var(--ink); border-radius: var(--r-btn);
+  background: var(--paper); color: var(--ink); box-shadow: 0 4px 0 var(--ink); margin-bottom: 4px;
+}
+.btn::before, .btn::after {
+  content: ''; position: absolute; top: -10px; width: 14px; height: 10px; box-sizing: border-box;
+  background: inherit; border: 3px solid var(--ink); border-bottom: 0; border-radius: 3px 3px 0 0; pointer-events: none;
+}
+.btn::before { left: 16%; } .btn::after { right: 16%; }
+.btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.btn.primary, .btn.red { background: var(--red); border-color: var(--ink); color: #FFFFFF; }
+.btn.blue { background: var(--blue); color: #FFFFFF; }
+.btn.yellow { background: var(--yellow); color: var(--ink); }
+.btn.green { background: var(--green); color: var(--ink); }
+.btn.ghost-danger { color: var(--red-dk); border-color: var(--ink); }
+.btn:disabled, .sticky .btn:disabled { background: var(--off); color: var(--ink-2); box-shadow: none; opacity: 1; cursor: not-allowed; }
+.btn.small { min-height: 36px; }
+.undo .btn { box-shadow: none; }
+
+.chip { border: 3px solid var(--ink); border-radius: var(--r-btn); box-shadow: 0 3px 0 var(--ink); background: var(--paper); color: var(--ink); min-height: 44px; }
+.chip[aria-pressed="true"] { background: var(--yellow); border-color: var(--ink); color: var(--ink); }
+
+/* Tags: US blue, UK red, word level orange; always text, never color alone */
+.tag { display: inline-block; font-size: 19px; line-height: 1; padding: 3px 6px 2px; border: 2px solid var(--ink); border-radius: 2px; }
+.tag.us { background: var(--blue); color: #FFFFFF; } .tag.uk { background: var(--red); color: #FFFFFF; }
+.tag.lv { background: var(--orange); color: var(--ink); }
+
+/* Dam's speech bubble: tail points left at Dam; the text sits in aria-live="polite" */
+.bubble { position: relative; background: var(--paper); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 12px 16px; font-weight: 600; }
+.bubble::before { content: ''; position: absolute; left: -12px; top: 16px; border: 6px solid transparent; border-right-color: var(--ink); border-width: 6px 9px 6px 3px; }
+
+/* Daily goal meter: one small brick per card in the goal */
+.meter { display: flex; align-items: center; gap: 8px; }
+.meter ol { display: flex; flex-wrap: wrap; gap: 3px; list-style: none; margin: 0; padding: 0; }
+.meter li { width: 14px; height: 10px; border: 2px solid var(--ink); background: var(--paper); }
+.meter li.on { background: var(--red); }

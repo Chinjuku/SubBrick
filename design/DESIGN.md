@@ -68,7 +68,7 @@ In the build this check becomes a test that reads the tokens from the stylesheet
 
 - Never mix Silver and Plex inside one line at the same size (Silver's x-height is much smaller). A line with Thai uses Plex for its digits too.
 - `font-synthesis: none` on Silver so the browser never fakes a bold pixel font.
-- Both fonts are self-hosted for the offline PWA: a Thai + Latin subset of Silver (woff2) and IBM Plex Sans Thai 400/600.
+- Both fonts are self-hosted for the offline PWA: a Latin-only subset of Silver (`public/fonts/silver-latin.woff2`, made by `scripts/subset-silver.mjs`) and IBM Plex Sans Thai 400/600 from @fontsource.
 - Not chosen: patch the font at build time with a small fontTools script that raises tone marks by 3 pixels after an upper vowel, and use Thai Silver only at 38 px headings. Extra work and risk, so not the default.
 
 ## Spacing, shape, depth
