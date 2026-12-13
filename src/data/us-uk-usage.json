@@ -1,0 +1,277 @@
+{
+ "apartment": {
+  "region": "us",
+  "other": "flat",
+  "th": "อพาร์ตเมนต์"
+ },
+ "flat": {
+  "region": "uk",
+  "other": "apartment",
+  "th": "แฟลต / อพาร์ตเมนต์"
+ },
+ "elevator": {
+  "region": "us",
+  "other": "lift",
+  "th": "ลิฟต์"
+ },
+ "lift": {
+  "region": "uk",
+  "other": "elevator",
+  "th": "ลิฟต์"
+ },
+ "truck": {
+  "region": "us",
+  "other": "lorry",
+  "th": "รถบรรทุก"
+ },
+ "lorry": {
+  "region": "uk",
+  "other": "truck",
+  "th": "รถบรรทุก"
+ },
+ "cookie": {
+  "region": "us",
+  "other": "biscuit",
+  "th": "คุกกี้"
+ },
+ "sidewalk": {
+  "region": "us",
+  "other": "pavement",
+  "th": "ทางเท้า"
+ },
+ "pavement": {
+  "region": "uk",
+  "other": "sidewalk",
+  "th": "ทางเท้า"
+ },
+ "gasoline": {
+  "region": "us",
+  "other": "petrol",
+  "th": "น้ำมันเบนซิน"
+ },
+ "petrol": {
+  "region": "uk",
+  "other": "gasoline",
+  "th": "น้ำมันเบนซิน"
+ },
+ "vacation": {
+  "region": "us",
+  "other": "holiday",
+  "th": "การพักร้อน / วันหยุดพักผ่อน"
+ },
+ "subway": {
+  "region": "us",
+  "other": "underground",
+  "th": "รถไฟใต้ดิน"
+ },
+ "underground": {
+  "region": "uk",
+  "other": "subway",
+  "th": "รถไฟใต้ดิน"
+ },
+ "diaper": {
+  "region": "us",
+  "other": "nappy",
+  "th": "ผ้าอ้อม"
+ },
+ "nappy": {
+  "region": "uk",
+  "other": "diaper",
+  "th": "ผ้าอ้อม"
+ },
+ "sneakers": {
+  "region": "us",
+  "other": "trainers",
+  "th": "รองเท้าผ้าใบ"
+ },
+ "trainers": {
+  "region": "uk",
+  "other": "sneakers",
+  "th": "รองเท้าผ้าใบ"
+ },
+ "candy": {
+  "region": "us",
+  "other": "sweets",
+  "th": "ลูกอม / ขนมหวาน"
+ },
+ "sweets": {
+  "region": "uk",
+  "other": "candy",
+  "th": "ลูกอม / ขนมหวาน"
+ },
+ "soccer": {
+  "region": "us",
+  "other": "football",
+  "th": "ฟุตบอล"
+ },
+ "garbage": {
+  "region": "us",
+  "other": "rubbish",
+  "th": "ขยะ"
+ },
+ "rubbish": {
+  "region": "uk",
+  "other": "garbage",
+  "th": "ขยะ"
+ },
+ "trash": {
+  "region": "us",
+  "other": "rubbish",
+  "th": "ขยะ"
+ },
+ "mailman": {
+  "region": "us",
+  "other": "postman",
+  "th": "บุรุษไปรษณีย์"
+ },
+ "postman": {
+  "region": "uk",
+  "other": "mailman",
+  "th": "บุรุษไปรษณีย์"
+ },
+ "movie": {
+  "region": "us",
+  "other": "film",
+  "th": "ภาพยนตร์"
+ },
+ "eraser": {
+  "region": "us",
+  "other": "rubber",
+  "th": "ยางลบ"
+ },
+ "closet": {
+  "region": "us",
+  "other": "wardrobe",
+  "th": "ตู้เสื้อผ้า"
+ },
+ "wardrobe": {
+  "region": "uk",
+  "other": "closet",
+  "th": "ตู้เสื้อผ้า"
+ },
+ "faucet": {
+  "region": "us",
+  "other": "tap",
+  "th": "ก๊อกน้ำ"
+ },
+ "stroller": {
+  "region": "us",
+  "other": "pram",
+  "th": "รถเข็นเด็ก"
+ },
+ "pram": {
+  "region": "uk",
+  "other": "stroller",
+  "th": "รถเข็นเด็ก"
+ },
+ "zipper": {
+  "region": "us",
+  "other": "zip",
+  "th": "ซิป"
+ },
+ "flashlight": {
+  "region": "us",
+  "other": "torch",
+  "th": "ไฟฉาย"
+ },
+ "drugstore": {
+  "region": "us",
+  "other": "chemist",
+  "th": "ร้านขายยา"
+ },
+ "chemist": {
+  "region": "uk",
+  "other": "drugstore",
+  "th": "ร้านขายยา"
+ },
+ "realtor": {
+  "region": "us",
+  "other": "estate agent",
+  "th": "นายหน้าอสังหาริมทรัพย์"
+ },
+ "freeway": {
+  "region": "us",
+  "other": "motorway",
+  "th": "ทางด่วน / ทางหลวงพิเศษ"
+ },
+ "motorway": {
+  "region": "uk",
+  "other": "freeway",
+  "th": "ทางหลวงพิเศษ"
+ },
+ "restroom": {
+  "region": "us",
+  "other": "toilet",
+  "th": "ห้องน้ำสาธารณะ"
+ },
+ "toilet": {
+  "region": "uk",
+  "other": "restroom",
+  "th": "ห้องน้ำ"
+ },
+ "pacifier": {
+  "region": "us",
+  "other": "dummy",
+  "th": "จุกนมหลอก"
+ },
+ "windshield": {
+  "region": "us",
+  "other": "windscreen",
+  "th": "กระจกบังลมหน้ารถ"
+ },
+ "windscreen": {
+  "region": "uk",
+  "other": "windshield",
+  "th": "กระจกบังลมหน้ารถ"
+ },
+ "cilantro": {
+  "region": "us",
+  "other": "coriander",
+  "th": "ผักชี"
+ },
+ "coriander": {
+  "region": "uk",
+  "other": "cilantro",
+  "th": "ผักชี"
+ },
+ "eggplant": {
+  "region": "us",
+  "other": "aubergine",
+  "th": "มะเขือม่วง"
+ },
+ "aubergine": {
+  "region": "uk",
+  "other": "eggplant",
+  "th": "มะเขือม่วง"
+ },
+ "zucchini": {
+  "region": "us",
+  "other": "courgette",
+  "th": "บวบซูกินี"
+ },
+ "courgette": {
+  "region": "uk",
+  "other": "zucchini",
+  "th": "บวบซูกินี"
+ },
+ "scallion": {
+  "region": "us",
+  "other": "spring onion",
+  "th": "ต้นหอม"
+ },
+ "rutabaga": {
+  "region": "us",
+  "other": "swede",
+  "th": "หัวผักกาดสวีด"
+ },
+ "swede": {
+  "region": "uk",
+  "other": "rutabaga",
+  "th": "หัวผักกาดสวีด"
+ },
+ "cellphone": {
+  "region": "us",
+  "other": "mobile phone",
+  "th": "โทรศัพท์มือถือ"
+ }
+}

@@ -1,0 +1,986 @@
+{
+ "adapter": {
+  "region": "us",
+  "other": "adaptor"
+ },
+ "adapters": {
+  "region": "us",
+  "other": "adaptors"
+ },
+ "adaptor": {
+  "region": "uk",
+  "other": "adapter"
+ },
+ "adaptors": {
+  "region": "uk",
+  "other": "adapters"
+ },
+ "aec": {
+  "region": "uk",
+  "other": "ec"
+ },
+ "aeq": {
+  "region": "uk",
+  "other": "eq"
+ },
+ "aeric": {
+  "region": "uk",
+  "other": "eric"
+ },
+ "aeroplane": {
+  "region": "uk",
+  "other": "airplane"
+ },
+ "aet": {
+  "region": "uk",
+  "other": "et"
+ },
+ "ageing": {
+  "region": "uk",
+  "other": "aging"
+ },
+ "aging": {
+  "region": "us",
+  "other": "ageing"
+ },
+ "airplane": {
+  "region": "us",
+  "other": "aeroplane"
+ },
+ "aluminium": {
+  "region": "uk",
+  "other": "aluminum"
+ },
+ "aluminum": {
+  "region": "us",
+  "other": "aluminium"
+ },
+ "among": {
+  "region": "us",
+  "other": "amongst"
+ },
+ "amongst": {
+  "region": "uk",
+  "other": "among"
+ },
+ "analyse": {
+  "region": "uk",
+  "other": "analyze"
+ },
+ "analysed": {
+  "region": "uk",
+  "other": "analyzed"
+ },
+ "analyses": {
+  "region": "uk",
+  "other": "analyzes"
+ },
+ "analyze": {
+  "region": "us",
+  "other": "analyse"
+ },
+ "analyzed": {
+  "region": "us",
+  "other": "analysed"
+ },
+ "analyzes": {
+  "region": "us",
+  "other": "analyses"
+ },
+ "arbor": {
+  "region": "us",
+  "other": "arbour"
+ },
+ "arbour": {
+  "region": "uk",
+  "other": "arbor"
+ },
+ "armor": {
+  "region": "us",
+  "other": "armour"
+ },
+ "armour": {
+  "region": "uk",
+  "other": "armor"
+ },
+ "authorisation": {
+  "region": "uk",
+  "other": "authorization"
+ },
+ "authorised": {
+  "region": "uk",
+  "other": "authorized"
+ },
+ "authorization": {
+  "region": "us",
+  "other": "authorisation"
+ },
+ "authorized": {
+  "region": "us",
+  "other": "authorised"
+ },
+ "behavior": {
+  "region": "us",
+  "other": "behaviour"
+ },
+ "behavioral": {
+  "region": "us",
+  "other": "behavioural"
+ },
+ "behaviour": {
+  "region": "uk",
+  "other": "behavior"
+ },
+ "behavioural": {
+  "region": "uk",
+  "other": "behavioral"
+ },
+ "blond": {
+  "region": "us",
+  "other": "blonde"
+ },
+ "blonde": {
+  "region": "uk",
+  "other": "blond"
+ },
+ "canceled": {
+  "region": "us",
+  "other": "cancelled"
+ },
+ "cancelled": {
+  "region": "uk",
+  "other": "canceled"
+ },
+ "catalog": {
+  "region": "us",
+  "other": "catalogue"
+ },
+ "catalogs": {
+  "region": "us",
+  "other": "catalogues"
+ },
+ "catalogue": {
+  "region": "uk",
+  "other": "catalog"
+ },
+ "catalogues": {
+  "region": "uk",
+  "other": "catalogs"
+ },
+ "ce": {
+  "region": "us",
+  "other": "coe"
+ },
+ "center": {
+  "region": "us",
+  "other": "centre"
+ },
+ "centered": {
+  "region": "us",
+  "other": "centred"
+ },
+ "centers": {
+  "region": "us",
+  "other": "centres"
+ },
+ "centre": {
+  "region": "uk",
+  "other": "center"
+ },
+ "centred": {
+  "region": "uk",
+  "other": "centered"
+ },
+ "centres": {
+  "region": "uk",
+  "other": "centers"
+ },
+ "characterisation": {
+  "region": "uk",
+  "other": "characterization"
+ },
+ "characterised": {
+  "region": "uk",
+  "other": "characterized"
+ },
+ "characterization": {
+  "region": "us",
+  "other": "characterisation"
+ },
+ "characterized": {
+  "region": "us",
+  "other": "characterised"
+ },
+ "check": {
+  "region": "us",
+  "other": "cheque"
+ },
+ "checked": {
+  "region": "us",
+  "other": "chequed"
+ },
+ "checking": {
+  "region": "us",
+  "other": "chequing"
+ },
+ "checks": {
+  "region": "us",
+  "other": "cheques"
+ },
+ "cheque": {
+  "region": "uk",
+  "other": "check"
+ },
+ "chequed": {
+  "region": "uk",
+  "other": "checked"
+ },
+ "cheques": {
+  "region": "uk",
+  "other": "checks"
+ },
+ "chequing": {
+  "region": "uk",
+  "other": "checking"
+ },
+ "civilisation": {
+  "region": "uk",
+  "other": "civilization"
+ },
+ "civilization": {
+  "region": "us",
+  "other": "civilisation"
+ },
+ "coe": {
+  "region": "uk",
+  "other": "ce"
+ },
+ "collectable": {
+  "region": "uk",
+  "other": "collectible"
+ },
+ "collectables": {
+  "region": "uk",
+  "other": "collectibles"
+ },
+ "collectible": {
+  "region": "us",
+  "other": "collectable"
+ },
+ "collectibles": {
+  "region": "us",
+  "other": "collectables"
+ },
+ "color": {
+  "region": "us",
+  "other": "colour"
+ },
+ "colored": {
+  "region": "us",
+  "other": "coloured"
+ },
+ "colors": {
+  "region": "us",
+  "other": "colours"
+ },
+ "colour": {
+  "region": "uk",
+  "other": "color"
+ },
+ "coloured": {
+  "region": "uk",
+  "other": "colored"
+ },
+ "colours": {
+  "region": "uk",
+  "other": "colors"
+ },
+ "counseling": {
+  "region": "us",
+  "other": "counselling"
+ },
+ "counselling": {
+  "region": "uk",
+  "other": "counseling"
+ },
+ "customise": {
+  "region": "uk",
+  "other": "customize"
+ },
+ "customised": {
+  "region": "uk",
+  "other": "customized"
+ },
+ "customize": {
+  "region": "us",
+  "other": "customise"
+ },
+ "customized": {
+  "region": "us",
+  "other": "customised"
+ },
+ "defence": {
+  "region": "uk",
+  "other": "defense"
+ },
+ "defense": {
+  "region": "us",
+  "other": "defence"
+ },
+ "dependant": {
+  "region": "uk",
+  "other": "dependent"
+ },
+ "dependent": {
+  "region": "us",
+  "other": "dependant"
+ },
+ "ec": {
+  "region": "us",
+  "other": "aec"
+ },
+ "enquire": {
+  "region": "uk",
+  "other": "inquire"
+ },
+ "enquiries": {
+  "region": "uk",
+  "other": "inquiries"
+ },
+ "enquiry": {
+  "region": "uk",
+  "other": "inquiry"
+ },
+ "enrollment": {
+  "region": "us",
+  "other": "enrolment"
+ },
+ "enrolment": {
+  "region": "uk",
+  "other": "enrollment"
+ },
+ "eq": {
+  "region": "us",
+  "other": "aeq"
+ },
+ "eric": {
+  "region": "us",
+  "other": "aeric"
+ },
+ "et": {
+  "region": "us",
+  "other": "aet"
+ },
+ "fae": {
+  "region": "uk",
+  "other": "fe"
+ },
+ "favor": {
+  "region": "us",
+  "other": "favour"
+ },
+ "favorite": {
+  "region": "us",
+  "other": "favourite"
+ },
+ "favorites": {
+  "region": "us",
+  "other": "favourites"
+ },
+ "favors": {
+  "region": "us",
+  "other": "favours"
+ },
+ "favour": {
+  "region": "uk",
+  "other": "favor"
+ },
+ "favourite": {
+  "region": "uk",
+  "other": "favorite"
+ },
+ "favourites": {
+  "region": "uk",
+  "other": "favorites"
+ },
+ "favours": {
+  "region": "uk",
+  "other": "favors"
+ },
+ "fe": {
+  "region": "us",
+  "other": "fae"
+ },
+ "ferd": {
+  "region": "us",
+  "other": "fred"
+ },
+ "fiber": {
+  "region": "us",
+  "other": "fibre"
+ },
+ "fibre": {
+  "region": "uk",
+  "other": "fiber"
+ },
+ "flavor": {
+  "region": "us",
+  "other": "flavour"
+ },
+ "flavour": {
+  "region": "uk",
+  "other": "flavor"
+ },
+ "flier": {
+  "region": "us",
+  "other": "flyer"
+ },
+ "flyer": {
+  "region": "uk",
+  "other": "flier"
+ },
+ "fred": {
+  "region": "uk",
+  "other": "ferd"
+ },
+ "gray": {
+  "region": "us",
+  "other": "grey"
+ },
+ "grey": {
+  "region": "uk",
+  "other": "gray"
+ },
+ "harbor": {
+  "region": "us",
+  "other": "harbour"
+ },
+ "harbour": {
+  "region": "uk",
+  "other": "harbor"
+ },
+ "honor": {
+  "region": "us",
+  "other": "honour"
+ },
+ "honors": {
+  "region": "us",
+  "other": "honours"
+ },
+ "honour": {
+  "region": "uk",
+  "other": "honor"
+ },
+ "honours": {
+  "region": "uk",
+  "other": "honors"
+ },
+ "humor": {
+  "region": "us",
+  "other": "humour"
+ },
+ "humour": {
+  "region": "uk",
+  "other": "humor"
+ },
+ "inquire": {
+  "region": "us",
+  "other": "enquire"
+ },
+ "inquiries": {
+  "region": "us",
+  "other": "enquiries"
+ },
+ "inquiry": {
+  "region": "us",
+  "other": "enquiry"
+ },
+ "jewellery": {
+  "region": "uk",
+  "other": "jewelry"
+ },
+ "jewelry": {
+  "region": "us",
+  "other": "jewellery"
+ },
+ "judgement": {
+  "region": "uk",
+  "other": "judgment"
+ },
+ "judgment": {
+  "region": "us",
+  "other": "judgement"
+ },
+ "kilometers": {
+  "region": "us",
+  "other": "kilometres"
+ },
+ "kilometres": {
+  "region": "uk",
+  "other": "kilometers"
+ },
+ "labeled": {
+  "region": "us",
+  "other": "labelled"
+ },
+ "labelled": {
+  "region": "uk",
+  "other": "labeled"
+ },
+ "labor": {
+  "region": "us",
+  "other": "labour"
+ },
+ "labour": {
+  "region": "uk",
+  "other": "labor"
+ },
+ "learned": {
+  "region": "us",
+  "other": "learnt"
+ },
+ "learnt": {
+  "region": "uk",
+  "other": "learned"
+ },
+ "math": {
+  "region": "us",
+  "other": "maths"
+ },
+ "maths": {
+  "region": "uk",
+  "other": "math"
+ },
+ "mats": {
+  "region": "us",
+  "other": "matts"
+ },
+ "matts": {
+  "region": "uk",
+  "other": "mats"
+ },
+ "maximise": {
+  "region": "uk",
+  "other": "maximize"
+ },
+ "maximize": {
+  "region": "us",
+  "other": "maximise"
+ },
+ "meter": {
+  "region": "us",
+  "other": "metre"
+ },
+ "meters": {
+  "region": "us",
+  "other": "metres"
+ },
+ "metre": {
+  "region": "uk",
+  "other": "meter"
+ },
+ "metres": {
+  "region": "uk",
+  "other": "meters"
+ },
+ "minimise": {
+  "region": "uk",
+  "other": "minimize"
+ },
+ "minimize": {
+  "region": "us",
+  "other": "minimise"
+ },
+ "modeling": {
+  "region": "us",
+  "other": "modelling"
+ },
+ "modelling": {
+  "region": "uk",
+  "other": "modeling"
+ },
+ "mold": {
+  "region": "us",
+  "other": "mould"
+ },
+ "mom": {
+  "region": "us",
+  "other": "mum"
+ },
+ "moms": {
+  "region": "us",
+  "other": "mums"
+ },
+ "mould": {
+  "region": "uk",
+  "other": "mold"
+ },
+ "mum": {
+  "region": "uk",
+  "other": "mom"
+ },
+ "mums": {
+  "region": "uk",
+  "other": "moms"
+ },
+ "neighbor": {
+  "region": "us",
+  "other": "neighbour"
+ },
+ "neighborhood": {
+  "region": "us",
+  "other": "neighbourhood"
+ },
+ "neighbors": {
+  "region": "us",
+  "other": "neighbours"
+ },
+ "neighbour": {
+  "region": "uk",
+  "other": "neighbor"
+ },
+ "neighbourhood": {
+  "region": "uk",
+  "other": "neighborhood"
+ },
+ "neighbours": {
+  "region": "uk",
+  "other": "neighbors"
+ },
+ "niger": {
+  "region": "us",
+  "other": "nigre"
+ },
+ "nigre": {
+  "region": "uk",
+  "other": "niger"
+ },
+ "noter": {
+  "region": "us",
+  "other": "notre"
+ },
+ "notre": {
+  "region": "uk",
+  "other": "noter"
+ },
+ "offence": {
+  "region": "uk",
+  "other": "offense"
+ },
+ "offense": {
+  "region": "us",
+  "other": "offence"
+ },
+ "optimisation": {
+  "region": "uk",
+  "other": "optimization"
+ },
+ "optimise": {
+  "region": "uk",
+  "other": "optimize"
+ },
+ "optimization": {
+  "region": "us",
+  "other": "optimisation"
+ },
+ "optimize": {
+  "region": "us",
+  "other": "optimise"
+ },
+ "organisation": {
+  "region": "uk",
+  "other": "organization"
+ },
+ "organisational": {
+  "region": "uk",
+  "other": "organizational"
+ },
+ "organisations": {
+  "region": "uk",
+  "other": "organizations"
+ },
+ "organise": {
+  "region": "uk",
+  "other": "organize"
+ },
+ "organised": {
+  "region": "uk",
+  "other": "organized"
+ },
+ "organiser": {
+  "region": "uk",
+  "other": "organizer"
+ },
+ "organising": {
+  "region": "uk",
+  "other": "organizing"
+ },
+ "organization": {
+  "region": "us",
+  "other": "organisation"
+ },
+ "organizational": {
+  "region": "us",
+  "other": "organisational"
+ },
+ "organizations": {
+  "region": "us",
+  "other": "organisations"
+ },
+ "organize": {
+  "region": "us",
+  "other": "organise"
+ },
+ "organized": {
+  "region": "us",
+  "other": "organised"
+ },
+ "organizer": {
+  "region": "us",
+  "other": "organiser"
+ },
+ "organizing": {
+  "region": "us",
+  "other": "organising"
+ },
+ "paediatric": {
+  "region": "uk",
+  "other": "pediatric"
+ },
+ "pe": {
+  "region": "us",
+  "other": "poe"
+ },
+ "pediatric": {
+  "region": "us",
+  "other": "paediatric"
+ },
+ "personalised": {
+  "region": "uk",
+  "other": "personalized"
+ },
+ "personalized": {
+  "region": "us",
+  "other": "personalised"
+ },
+ "perv": {
+  "region": "us",
+  "other": "prev"
+ },
+ "poe": {
+  "region": "uk",
+  "other": "pe"
+ },
+ "prev": {
+  "region": "uk",
+  "other": "perv"
+ },
+ "prise": {
+  "region": "uk",
+  "other": "prize"
+ },
+ "prises": {
+  "region": "uk",
+  "other": "prizes"
+ },
+ "prize": {
+  "region": "us",
+  "other": "prise"
+ },
+ "prizes": {
+  "region": "us",
+  "other": "prises"
+ },
+ "quae": {
+  "region": "uk",
+  "other": "que"
+ },
+ "que": {
+  "region": "us",
+  "other": "quae"
+ },
+ "realise": {
+  "region": "uk",
+  "other": "realize"
+ },
+ "realised": {
+  "region": "uk",
+  "other": "realized"
+ },
+ "realize": {
+  "region": "us",
+  "other": "realise"
+ },
+ "realized": {
+  "region": "us",
+  "other": "realised"
+ },
+ "recognise": {
+  "region": "uk",
+  "other": "recognize"
+ },
+ "recognised": {
+  "region": "uk",
+  "other": "recognized"
+ },
+ "recognize": {
+  "region": "us",
+  "other": "recognise"
+ },
+ "recognized": {
+  "region": "us",
+  "other": "recognised"
+ },
+ "sake": {
+  "region": "us",
+  "other": "saki"
+ },
+ "saki": {
+  "region": "uk",
+  "other": "sake"
+ },
+ "specialised": {
+  "region": "uk",
+  "other": "specialized"
+ },
+ "specialising": {
+  "region": "uk",
+  "other": "specializing"
+ },
+ "specialities": {
+  "region": "uk",
+  "other": "specialties"
+ },
+ "speciality": {
+  "region": "uk",
+  "other": "specialty"
+ },
+ "specialized": {
+  "region": "us",
+  "other": "specialised"
+ },
+ "specializing": {
+  "region": "us",
+  "other": "specialising"
+ },
+ "specialties": {
+  "region": "us",
+  "other": "specialities"
+ },
+ "specialty": {
+  "region": "us",
+  "other": "speciality"
+ },
+ "storey": {
+  "region": "uk",
+  "other": "story"
+ },
+ "storeys": {
+  "region": "uk",
+  "other": "stories"
+ },
+ "stories": {
+  "region": "us",
+  "other": "storeys"
+ },
+ "story": {
+  "region": "us",
+  "other": "storey"
+ },
+ "tae": {
+  "region": "uk",
+  "other": "te"
+ },
+ "te": {
+  "region": "us",
+  "other": "tae"
+ },
+ "theater": {
+  "region": "us",
+  "other": "theatre"
+ },
+ "theaters": {
+  "region": "us",
+  "other": "theatres"
+ },
+ "theatre": {
+  "region": "uk",
+  "other": "theater"
+ },
+ "theatres": {
+  "region": "uk",
+  "other": "theaters"
+ },
+ "tire": {
+  "region": "us",
+  "other": "tyre"
+ },
+ "tires": {
+  "region": "us",
+  "other": "tyres"
+ },
+ "traveler": {
+  "region": "us",
+  "other": "traveller"
+ },
+ "travelers": {
+  "region": "us",
+  "other": "travellers"
+ },
+ "traveling": {
+  "region": "us",
+  "other": "travelling"
+ },
+ "traveller": {
+  "region": "uk",
+  "other": "traveler"
+ },
+ "travellers": {
+  "region": "uk",
+  "other": "travelers"
+ },
+ "travelling": {
+  "region": "uk",
+  "other": "traveling"
+ },
+ "tumor": {
+  "region": "us",
+  "other": "tumour"
+ },
+ "tumour": {
+  "region": "uk",
+  "other": "tumor"
+ },
+ "tyre": {
+  "region": "uk",
+  "other": "tire"
+ },
+ "tyres": {
+  "region": "uk",
+  "other": "tires"
+ },
+ "unauthorised": {
+  "region": "uk",
+  "other": "unauthorized"
+ },
+ "unauthorized": {
+  "region": "us",
+  "other": "unauthorised"
+ },
+ "utilisation": {
+  "region": "uk",
+  "other": "utilization"
+ },
+ "utilise": {
+  "region": "uk",
+  "other": "utilize"
+ },
+ "utilization": {
+  "region": "us",
+  "other": "utilisation"
+ },
+ "utilize": {
+  "region": "us",
+  "other": "utilise"
+ }
+}
