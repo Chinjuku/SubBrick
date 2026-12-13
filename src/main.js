@@ -1,4 +1,5 @@
 import { load, save, loadPrefs, savePrefs } from './store.js';
+import { migrate } from './migrate.js';
 import { dueCards } from './scheduler.js';
 import { today } from './clock.js';
 import { renderReview } from './review.js';
@@ -7,6 +8,7 @@ import { renderImport } from './importer.js';
 import { renderSettings, renderLevel } from './settings.js';
 
 const app = document.getElementById('app');
+migrate(localStorage, today()); // before load(): back up #8 data untouched
 const state = { cards: load(localStorage, today()), prefs: loadPrefs(localStorage) };
 
 const ctx = {

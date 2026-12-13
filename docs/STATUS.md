@@ -102,6 +102,8 @@ Round 2 (after the feature table: 4You vs zTranslate vs ours)
 ## Build log
 
 (one line per task: id, result, evidence, commit)
+- T1 done: rename + port 5188 strict (dev+preview) + npm start; 89 tests pass, preview serves /api (400/405/415, no CORS). Commit 2bdd56d.
+- T2 done: src/migrate.js (backup once + meta, #8 keys untouched, retried on full storage), store.js loadJson/saveJson/loadSettings + backup v2 (imports v1 and v2, `extra`), src/sources.js sourceOf; migrate() runs before load() in main.js. 109 tests pass, build ok.
 
 ## Next
 

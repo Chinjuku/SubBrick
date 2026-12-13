@@ -37,7 +37,7 @@ export function cleanLevel(l) {
 }
 
 // --- prefs: words the user already knows (never offered on import) and the placement-test result ---
-const PREFS_KEY = 'flashcards.prefs.v1';
+export const PREFS_KEY = 'flashcards.prefs.v1';
 const emptyPrefs = () => ({ known: [], level: null, asked: false }); // asked: the first-visit level test was offered
 
 export function loadPrefs(storage) {
@@ -57,8 +57,41 @@ export function savePrefs(prefs, storage) {
   }
 }
 
-// --- backup file ---
-export const exportData = (cards, prefs, day) => JSON.stringify({ app: 'flashcards', version: 1, exportedAt: day, cards, known: prefs.known, level: prefs.level }, null, 2);
+// --- SubBricks keys (subbricks.*): a value of the wrong kind counts as missing ---
+const kind = x => Array.isArray(x) ? 'array' : x === null ? 'null' : typeof x;
+export function loadJson(storage, key, fallback) {
+  try {
+    const v = JSON.parse(storage.getItem(key));
+    return kind(v) === kind(fallback) ? v : fallback;
+  } catch {
+    return fallback;
+  }
+}
+export function saveJson(storage, key, value) {
+  try {
+    storage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (e) {
+    console.warn('save failed', key, e); // quota or private mode: app keeps working in memory
+    return false;
+  }
+}
+
+const SETTINGS_KEY = 'subbricks.settings.v1';
+export function loadSettings(storage = localStorage) {
+  const s = loadJson(storage, SETTINGS_KEY, {});
+  return {
+    goal: Number.isInteger(s.goal) && s.goal >= 1 && s.goal <= 100 ? s.goal : 10,
+    voice: s.voice === 'uk' ? 'uk' : 'us',
+    thaiLine: typeof s.thaiLine === 'boolean' ? s.thaiLine : true,
+  };
+}
+export const saveSettings = (settings, storage = localStorage) => saveJson(storage, SETTINGS_KEY, settings);
+
+// --- backup file: v2 (SubBricks) adds settings/log/bricks/clips; v1 files from #8 still import ---
+export const exportData = (cards, prefs, day, extra = {}) =>
+  JSON.stringify({ app: 'subbricks', version: 2, exportedAt: day, cards, known: prefs.known, level: prefs.level, ...extra }, null, 2);
+const EXTRA = { settings: 'object', log: 'object', bricks: 'object', clips: 'array' };
 
 const validCard = c => c && typeof c.id === 'string' && typeof c.word === 'string' && c.word.trim() && typeof c.meaning === 'string'
   && Number.isInteger(c.box) && c.box >= 1 && c.box <= 3 && /^\d{4}-\d{2}-\d{2}$/.test(c.due);
@@ -67,9 +100,11 @@ const validCard = c => c && typeof c.id === 'string' && typeof c.word === 'strin
 export function parseBackup(text) {
   let b;
   try { b = JSON.parse(text); } catch { throw new Error('ไฟล์นี้อ่านไม่ได้ (ไม่ใช่ JSON)'); }
-  if (b?.app !== 'flashcards' || !Array.isArray(b.cards)) throw new Error('ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอปนี้');
+  if (!['flashcards', 'subbricks'].includes(b?.app) || !Array.isArray(b.cards)) throw new Error('ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอปนี้');
   if (!b.cards.every(validCard)) throw new Error('ข้อมูลการ์ดในไฟล์ไม่ถูกต้อง ไม่ได้นำเข้าอะไรเลย');
-  return { cards: b.cards, known: Array.isArray(b.known) ? b.known.filter(w => typeof w === 'string') : [], level: cleanLevel(b.level) };
+  const extra = {};
+  for (const [k, t] of Object.entries(EXTRA)) if (kind(b[k]) === t) extra[k] = b[k]; // shallow check; callers clean values when applying
+  return { cards: b.cards, known: Array.isArray(b.known) ? b.known.filter(w => typeof w === 'string') : [], level: cleanLevel(b.level), extra };
 }
 
 // Adds only words not in the deck yet (never overwrites a card or its progress) and unions the known words.
