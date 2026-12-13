@@ -115,5 +115,5 @@ Round 2 (after the feature table: 4You vs zTranslate vs ours)
 
 ## Next
 
-Sheet Tasks rows 104-122 = T1-T19 (T1-T3 ticked). T9 done. Next: G3 parallel T10 review, T11 clips/stage, T12 cards+settings (worktree subagents). Routes now: #/ home, #/review, #/clips (#/clips/<videoId> reserved for reopening a clip; #/import alias), #/cards, #/settings, #/level. ctx has settings, bricks, setBricks, clips, logReview(correct), today(), refresh(), dam.
+Sheet Tasks rows 104-122 = T1-T19 (T1-T3 ticked). T9 done + pixel nav icons (src/icons.js) + brick drop animation (subbricks.seen.v1). G3 RUNNING: T10 review, T11 clips/stage (also reopens #/clips/<id>), T12 cards+settings by sonnet subagents in ../16-subbricks-wt/T10..T12 (branches wt/T10..T12). ctx gained setSettings, addClip. Next: read each, merge, browser-check, tick sheet rows 113-115, remove worktrees, then T13 PWA. Routes now: #/ home, #/review, #/clips (#/clips/<videoId> reserved for reopening a clip; #/import alias), #/cards, #/settings, #/level. ctx has settings, bricks, setBricks, clips, logReview(correct), today(), refresh(), dam.
 Mood board: `cd design && python3 -m http.server 5199 --bind 127.0.0.1`, then http://localhost:5199/moodboard.html.
