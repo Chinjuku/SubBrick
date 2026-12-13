@@ -1,10 +1,13 @@
 import { h } from './dom.js';
 import { findByWord, newCard } from './scheduler.js';
 import { today } from './clock.js';
-import { extractHardWords, timeLink } from './youtube.js';
-import { renderWatch } from './watch.js';
+import { extractHardWords, parseVideoId, timeLink } from './youtube.js';
+import { pruneTr, renderWatch } from './watch.js';
+import { translateWindow } from './stage.js';
+import './css/stage.css';
 import { COMMON, RANKS } from './words.js';
 
+const TR = 'subbricks.tr.v1';
 const BATCH = 50; // server accepts at most 50 words per meanings call
 
 // fetch + JSON with a timeout, so a stuck request frees the UI instead of spinning forever
@@ -31,6 +34,9 @@ export function renderImport(ctx) {
   let video = null; // { id, title, words: [{ word, sentence, t, at, meaning, pos, saved }] }
   let watch = null;
   let filling = false;
+  let clip = null; // the recent-clips record for the open video
+  let tr = null; // { th, busy, stop } translation state of the open video
+  const meaningCache = new Map(); // word -> meaning object, per clip
   const tried = new Set(); // words shown in the log that already got one retry for a missing meaning
 
   const status = h('p', { class: 'muted status', role: 'status' });
@@ -43,6 +49,7 @@ export function renderImport(ctx) {
     urlInput,
     h('div', { class: 'actions' }, fetchBtn),
   );
+  const extNote = h('p', { class: 'muted' }, 'ส่วนขยาย Chrome สำหรับ Netflix / Disney+ / HBO Max ใช้ได้เฉพาะ Chrome บนคอมพิวเตอร์เท่านั้น (ส่วนขยายจะมาทีหลัง)');
   const stageBox = h('div', { class: 'stage-box' });
   const intro = h('div', { class: 'import-intro' }, form,
     h('div', { class: 'panel steps' },
@@ -53,6 +60,7 @@ export function renderImport(ctx) {
         h('li', {}, 'กด "เก็บคำนี้" เป็นการ์ด หรือ "รู้แล้ว" เพื่อไม่ให้เจออีก'),
         h('li', {}, 'คำที่มีในเด็คแล้วจะไม่ถูกบันทึกทับ')),
       h('p', { class: 'muted' }, 'เลือกระดับความยากได้ที่ชิปเหนือรายการคำ ทำแบบทดสอบระดับเพื่อให้ระบบเลือกให้')));
+  intro.append(extNote);
   root.append(intro, status, error, stageBox);
 
   // messages go to the stage panel while a clip is open, otherwise under the form
@@ -61,16 +69,20 @@ export function renderImport(ctx) {
     else { status.textContent = msg; error.textContent = err; }
   };
 
-  async function onFetch(e) {
-    e.preventDefault();
+  function onFetch(e) { e.preventDefault(); load(urlInput.value); }
+
+  async function load(url) {
     say('กำลังดึงซับ…');
     fetchBtn.disabled = true;
     try {
-      const data = await fetchJson(`/api/transcript?url=${encodeURIComponent(urlInput.value)}`);
+      const data = await fetchJson(`/api/transcript?url=${encodeURIComponent(url)}`);
+      if (!root.isConnected) return; // left the page while waiting
       const words = extractHardWords(data.lines, COMMON, [...ctx.cards.map(c => c.word), ...ctx.prefs.known], RANKS);
-      if (!words.length) return say('ไม่พบคำยากที่ยังไม่มีในเด็ค');
       // levels start from the placement test result if there is one
-      video = { id: data.id, title: data.title, levels: new Set(ctx.prefs.level?.levels ?? ['mid', 'hard', 'rare']), words: words.map(w => ({ ...w, meaning: '', pos: '', saved: false })) };
+      video = { id: data.id, title: data.title, lines: data.lines, levels: new Set(ctx.prefs.level?.levels ?? ['mid', 'hard', 'rare']), words: words.map(w => ({ ...w, meaning: '', pos: '', saved: false })) };
+      clip = { site: 'youtube', key: data.id, title: data.title, url: timeLink(data.id, 0), d: today(), saved: ctx.cards.filter(c => c.source?.videoId === data.id).length };
+      ctx.addClip(clip);
+      history.replaceState(null, '', `#/clips/${data.id}`);
       say('');
       openStage();
     } catch (err) {
@@ -80,10 +92,62 @@ export function renderImport(ctx) {
     }
   }
 
+  // '#/clips/<videoId>' (home page recent clips) opens that clip straight away
+  const hashId = parseVideoId(decodeURIComponent(location.hash.split('/')[2] ?? ''));
+  if (hashId) { urlInput.value = `https://youtu.be/${hashId}`; load(urlInput.value); }
+
+  // translate ~30 lines ahead, one request at a time; any failure stops asking for this clip
+  function wantTr(index) {
+    if (!tr || tr.busy || tr.stop) return;
+    const idx = translateWindow(video.lines, index, tr.th);
+    if (!idx.length) return;
+    const owner = video;
+    tr.busy = true;
+    fetchJson('/api/translations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lines: idx.map(i => video.lines[i].text.slice(0, 300)) }),
+    }, 60000).then(({ th }) => {
+      if (owner !== video) return;
+      idx.forEach((i, k) => { if (typeof th[k] === 'string') tr.th[i] = th[k]; });
+      try {
+        const all = JSON.parse(localStorage.getItem(TR) || '{}');
+        all[owner.id] = { d: today(), th: tr.th };
+        localStorage.setItem(TR, JSON.stringify(pruneTr(all)));
+      } catch { /* storage full or corrupt: keep going without the cache */ }
+      watch?.refreshTh();
+    }).catch(err => {
+      if (owner !== video) return;
+      tr.stop = true;
+      watch?.note(`แปลบรรทัดไทยไม่ได้: ${err.message} `);
+    }).finally(() => { if (owner === video) tr.busy = false; });
+  }
+
+  // meaning of one tapped word in its sentence; cached per clip, rejects with a Thai message
+  async function meaningOf(word, sentence) {
+    const known = video.words.find(w => w.word === word && w.meaning);
+    if (known) return known;
+    if (meaningCache.has(word)) return meaningCache.get(word);
+    const { meanings } = await fetchJson('/api/meanings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ words: [{ word, sentence }] }),
+    }, 60000);
+    const m = meanings[word] ?? Object.values(meanings)[0];
+    if (!m?.meaning) throw new Error('AI ไม่ได้ตอบความหมาย');
+    meaningCache.set(word, m);
+    return m;
+  }
+
   function openStage() {
     filling = false;
     tried.clear();
+    meaningCache.clear();
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(TR) || '{}')[video.id]?.th ?? {}; } catch { /* bad cache: start empty */ }
+    tr = { th: saved, busy: false, stop: false };
     watch = renderWatch(video, {
+      lines: video.lines, th: tr.th, thaiLine: ctx.settings.thaiLine !== false, wantTr, meaningOf,
       lookup: word => findByWord(ctx.cards, word),
       onSave: saveWord,
       onKnown: (w, on) => ctx.setPrefs({ ...ctx.prefs, known: on ? [...new Set([...ctx.prefs.known, w.word])] : ctx.prefs.known.filter(k => k !== w.word) }),
@@ -100,7 +164,8 @@ export function renderImport(ctx) {
   function closeStage() {
     watch?.destroy();
     watch = null;
-    video = null;
+    video = clip = tr = null;
+    history.replaceState(null, '', '#/clips');
     stageBox.replaceChildren();
     document.body.classList.remove('stage-mode');
     intro.hidden = false;
@@ -112,13 +177,16 @@ export function renderImport(ctx) {
   // Saves one word as a card. Never overwrites: a word already in the deck (same spelling) is refused.
   function saveWord(w) {
     if (findByWord(ctx.cards, w.word)) return false;
-    ctx.setCards([newCard({
+    const line = video.lines.find(l => l.t === w.t);
+    ctx.setCards([{ ...newCard({
       word: w.word,
       meaning: w.meaning.trim(),
       pos: w.pos,
       example: w.sentence,
-      source: { title: video.title, url: timeLink(video.id, w.t), t: w.t },
-    }, today()), ...ctx.cards]);
+      source: { title: video.title, url: timeLink(video.id, w.t), t: w.t, end: w.t + (line?.d ?? 0), site: 'youtube', videoId: video.id },
+    }, today()), added: today() }, ...ctx.cards]);
+    ctx.addClip({ ...clip, saved: ++clip.saved });
+    ctx.dam?.react?.('saved');
     return true;
   }
 
@@ -150,6 +218,7 @@ export function renderImport(ctx) {
         for (const w of chunk) {
           const m = meanings[w.word];
           if (m?.pos) w.pos = m.pos;
+          if (m?.region) { w.region = m.region; w.other = m.other; }
           // keep anything the user typed while waiting
           if (m?.meaning && !w.meaning.trim()) w.meaning = m.meaning;
         }

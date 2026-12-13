@@ -1,6 +1,16 @@
 // Watch stage: big YouTube player on the left, live word log on the right (newest on top, newest highlighted).
 import { fill, h } from './dom.js';
 import { formatTime, LEVELS, logWords, timeLink } from './youtube.js';
+import { lineAt, tokens } from './stage.js';
+import { scoreShadow } from './shadow.js';
+import { speak } from './speech.js';
+import { variantOf } from './variants.js';
+
+// translation cache {videoId: {d, th}}: keep the newest `keep` videos by day
+export const pruneTr = (all, keep = 10) =>
+  Object.fromEntries(Object.entries(all).sort((a, b) => b[1].d.localeCompare(a[1].d)).slice(0, keep));
+
+const SR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
 
 let apiReady;
 function loadApi() {
@@ -16,14 +26,31 @@ function loadApi() {
 
 // video.words is read fresh on every tick.
 // lookup(word) -> existing card or undefined; onSave(word) -> true if saved, false if it turned out to be a duplicate.
-export function renderWatch(video, { lookup, onSave, onKnown, onFirstPlay, onVisible, onReset }) {
+// lines: [{text,t,d}]; th: {[lineIndex]: string} (filled by the host); wantTr(index) asks the host to translate ahead;
+// meaningOf(word, sentence) -> Promise<{meaning,pos,region?,other?}> (rejects with a Thai message)
+export function renderWatch(video, { lookup, onSave, onKnown, onFirstPlay, onVisible, onReset, lines, th, thaiLine, wantTr, meaningOf }) {
   const status = h('p', { class: 'muted', role: 'status' });
   const error = h('p', { class: 'error', role: 'alert' });
   const count = h('span', { class: 'muted' });
   const log = h('ol', { class: 'log', 'aria-label': 'คำศัพท์ที่ขึ้นแล้ว ใหม่สุดอยู่บน' });
   const empty = h('p', { class: 'muted empty-log' }, 'กดเล่นวิดีโอ คำยากจะขึ้นที่นี่ คำใหม่อยู่บนสุด');
   const slot = h('div', { id: 'yt-player' });
-  const chips = h('div', { class: 'chips', role: 'group', 'aria-label': 'ระดับความยากที่แสดง' });
+  const lineBox = h('p', { class: 'line-en', lang: 'en' });
+  const thBox = h('p', { class: 'line-th', lang: 'th' });
+  const trNote = h('span');
+  const shadowNote = h('span');
+  const shadowOut = h('p', { class: 'shadow-out', role: 'status' });
+  const lookupBox = h('div', { class: 'lookup' });
+  const transcript = h('ol', { class: 'transcript', 'aria-label': 'ทรานสคริปต์ กดเพื่อข้ามไปที่ประโยค' },
+    lines.map((l, i) => h('li', {}, h('button', { type: 'button', class: 'tr-line', onclick: () => seekLine(i) },
+      h('span', { class: 'tr-t' }, formatTime(l.t)), ' ', l.text))));
+  const tabWords = h('button', { type: 'button', class: 'chip', 'aria-pressed': 'true', onclick: () => showTab(false) }, 'คำศัพท์');
+  const tabTr = h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', onclick: () => showTab(true) }, 'ทรานสคริปต์');
+  const loopBtn = h('button', { type: 'button', class: 'btn small', 'aria-pressed': 'false', onclick: toggleLoop }, 'วนประโยค');
+  const speedBtn = h('button', { type: 'button', class: 'btn small', 'aria-pressed': 'false', onclick: toggleSpeed }, 'ช้า 0.75x');
+  const thBtn = h('button', { type: 'button', class: 'btn small', 'aria-pressed': String(thaiLine), onclick: toggleTh }, 'ไทย');
+  const shadowBtn = h('button', { type: 'button', class: 'btn small', onclick: startShadow }, 'ฝึกพูด');
+  const chips = h('div', { class: 'chips level-chips', role: 'group', 'aria-label': 'ระดับความยากที่แสดง' });
   const bulk = h('div', { class: 'bulk' });
   let confirming = false;
   const fsBtn = h('button', { type: 'button', class: 'btn small', onclick: toggleFullscreen }, 'เต็มจอ');
@@ -33,14 +60,20 @@ export function renderWatch(video, { lookup, onSave, onKnown, onFirstPlay, onVis
       document.fullscreenEnabled && fsBtn,
       h('button', { type: 'button', class: 'btn small', onclick: () => onReset() }, 'ล้างลิงก์'),
     ),
-    h('div', { class: 'stage-video' }, h('div', { class: 'player' }, slot)),
+    h('div', { class: 'stage-video' }, h('div', { class: 'player' }, slot),
+      h('div', { class: 'stage-line' }, lineBox, thBox, shadowOut),
+      h('div', { class: 'stage-ctl' }, loopBtn, speedBtn, thBtn, shadowBtn),
+      h('p', { class: 'muted stage-note' }, shadowNote, trNote)),
     h('aside', { class: 'stage-panel' },
-      h('div', { class: 'stage-panel-head' }, h('h2', {}, 'คำศัพท์ ', count), chips, bulk, status, error),
-      log, empty,
+      h('div', { class: 'stage-panel-head' },
+        h('div', { class: 'chips', role: 'group', 'aria-label': 'มุมมอง' }, tabWords, tabTr),
+        h('h2', {}, 'คำศัพท์ ', count), chips, bulk, status, error),
+      lookupBox, log, empty, transcript,
     ));
 
   const entries = new Map(); // word object -> { li, slot, state, input }
   let player, started = false, blocked = false, shownKey = null;
+  let tapped = null, shown = -2, loopIdx = null, slow = false, shadow = null, thOn = thaiLine, trTab = false, rec = null;
   const levelOn = w => video.levels.has(w.level);
 
   function drawChips() {
@@ -121,12 +154,18 @@ export function renderWatch(video, { lookup, onSave, onKnown, onFirstPlay, onVis
     e.slot.replaceChildren(e.input ?? h('span', { class: 'entry-meaning' }, w.meaning));
     e.pos.textContent = w.pos || ''; // the part of speech arrives together with the meaning
     e.pos.hidden = !w.pos;
+    const v = variantOf(w.word) ?? (w.region ? { region: w.region, other: w.other } : null);
+    e.tag.className = v ? `tag ${v.region}` : '';
+    e.tag.textContent = v ? `${v.region.toUpperCase()}${v.other ? ` · ${v.other}` : ''}` : '';
   }
 
   function createEntry(w) {
-    const e = { slot: h('div'), state: h('div'), pos: h('span', { class: 'pos' }) };
+    const e = { slot: h('div'), state: h('div'), pos: h('span', { class: 'pos' }), tag: h('span') };
     e.li = h('li', { class: 'entry' },
-      h('div', { class: 'entry-head' }, h('strong', { class: 'entry-word' }, w.word), e.pos),
+      h('div', { class: 'entry-head' }, h('strong', { class: 'entry-word' }, w.word), e.pos, e.tag),
+      h('div', { class: 'actions' },
+        h('button', { type: 'button', class: 'btn small', onclick: () => speak(w.word, 'us') || say('', 'เครื่องนี้ไม่มีเสียงอเมริกัน') }, 'ฟัง US'),
+        h('button', { type: 'button', class: 'btn small', onclick: () => speak(w.word, 'uk') || say('', 'เครื่องนี้ไม่มีเสียงอังกฤษ') }, 'ฟัง UK')),
       e.slot,
       h('span', { class: 'muted sentence' }, w.sentence, ' ',
         h('a', { href: timeLink(video.id, w.t), target: '_blank', rel: 'noopener', 'aria-label': `เปิดคลิปที่ ${formatTime(w.t)}` }, formatTime(w.t))),
@@ -150,7 +189,7 @@ export function renderWatch(video, { lookup, onSave, onKnown, onFirstPlay, onVis
     if (key === shownKey) return;
     shownKey = key;
     const keep = new Set(ordered);
-    for (const w of entries.keys()) if (!keep.has(w)) entries.delete(w); // rewound past it
+    for (const w of entries.keys()) if (!keep.has(w) && w !== tapped) entries.delete(w); // rewound past it
     const fresh = ordered.filter(w => !entries.has(w));
     for (const w of fresh) createEntry(w);
     // a jump forward reveals many words at once: animate only when one or two arrive
@@ -166,6 +205,7 @@ export function renderWatch(video, { lookup, onSave, onKnown, onFirstPlay, onVis
       videoId: video.id, width: '100%', height: '100%',
       playerVars: { playsinline: 1, fs: 0 }, // YouTube's own fullscreen would hide the word panel; ours covers both
       events: {
+        onReady: () => player.setPlaybackRate(slow ? 0.75 : 1),
         onStateChange: e => { if (e.data === YT.PlayerState.PLAYING && !started) { started = true; onFirstPlay(); } },
         onError: () => {
           blocked = true; shownKey = null;
@@ -176,11 +216,125 @@ export function renderWatch(video, { lookup, onSave, onKnown, onFirstPlay, onVis
     });
   }).catch(e => say('', e.message));
 
+  const panel = el.querySelector('.stage-panel');
+  const now = () => player?.getCurrentTime?.() ?? 0;
+  const endOf = i => lines[i].d > 0 ? lines[i].t + lines[i].d : (lines[i + 1]?.t ?? lines[i].t + 3);
+
+  function showTab(tr) {
+    panel.classList.toggle('show-tr', tr);
+    tabWords.setAttribute('aria-pressed', String(!tr));
+    tabTr.setAttribute('aria-pressed', String(tr));
+    if (tr) transcript.children[shown]?.scrollIntoView({ block: 'nearest' });
+  }
+
+  function seekLine(i) {
+    player?.seekTo(lines[i].t, true);
+    player?.playVideo();
+    if (loopIdx != null) loopIdx = i;
+    shown = -2;
+  }
+
+  function toggleLoop() {
+    loopIdx = loopIdx == null ? Math.max(0, lineAt(lines, now())) : null;
+    loopBtn.setAttribute('aria-pressed', String(loopIdx != null));
+  }
+
+  function toggleSpeed() {
+    slow = !slow;
+    speedBtn.setAttribute('aria-pressed', String(slow));
+    player?.setPlaybackRate?.(slow ? 0.75 : 1);
+  }
+
+  function drawTh(i) {
+    thBox.textContent = thOn && i >= 0 ? th[i] ?? '' : '';
+    thBox.hidden = !thBox.textContent;
+  }
+
+  function toggleTh() {
+    thOn = !thOn;
+    thBtn.setAttribute('aria-pressed', String(thOn));
+    drawTh(shown);
+  }
+
+  function drawLine(i) {
+    fill(lineBox, i < 0
+      ? h('span', { class: 'muted' }, 'กดเล่นวิดีโอ แล้วแตะคำในประโยคเพื่อดูความหมาย')
+      : tokens(lines[i].text).map(t => t.word ? h('button', { type: 'button', class: 'tok', onclick: () => tapWord(t.word, i) }, t.text) : t.text));
+    drawTh(i);
+    for (const b of transcript.querySelectorAll('[aria-current]')) b.removeAttribute('aria-current');
+    const cur = transcript.children[i];
+    if (cur) {
+      cur.firstChild.setAttribute('aria-current', 'true');
+      if (panel.classList.contains('show-tr')) cur.scrollIntoView({ block: 'nearest' }); // instant, never smooth
+    }
+  }
+
+  async function tapWord(word, i) {
+    const ln = lines[i];
+    if (tapped) entries.delete(tapped);
+    const w = tapped = { word, sentence: ln.text, t: ln.t, meaning: '', pos: '' };
+    createEntry(w);
+    lookupBox.replaceChildren(entries.get(w).li);
+    showTab(false);
+    panel.scrollTop = 0;
+    say('กำลังถาม AI…');
+    try {
+      const m = await meaningOf(word, ln.text);
+      if (m.pos) w.pos = m.pos;
+      if (m.region) { w.region = m.region; w.other = m.other; }
+      if (m.meaning && !w.meaning.trim()) w.meaning = m.meaning;
+      if (tapped === w) say();
+    } catch (e) {
+      if (tapped === w) say('', `${e.message} (พิมพ์ความหมายเองแล้วเก็บได้)`);
+    }
+    if (tapped === w) paintMeaning(w);
+  }
+
+  // shadowing: play the sentence from the video, pause at its end, then listen
+  function startShadow() {
+    const i = lineAt(lines, now());
+    if (!player || blocked || shadow) return;
+    if (i < 0) { shadowOut.textContent = 'เล่นวิดีโอถึงประโยคที่ต้องการก่อน'; return; }
+    shadow = { i };
+    shadowBtn.disabled = true;
+    shadowOut.textContent = 'กำลังเล่นประโยค…';
+    player.seekTo(lines[i].t, true);
+    player.playVideo();
+  }
+
+  function listen() {
+    const i = shadow.i;
+    shadow.listening = true;
+    shadowOut.textContent = 'พูดตามได้เลย…';
+    rec = new (SR())();
+    rec.lang = 'en-US';
+    rec.onresult = e => {
+      const { words, score } = scoreShadow(lines[i].text, e.results[0][0].transcript);
+      fill(shadowOut, `${score}% `, words.flatMap(x => [h('span', { class: x.ok ? 'sh ok' : 'sh bad' }, `${x.ok ? '✓' : '✗'} ${x.text}`), ' ']));
+    };
+    rec.onerror = e => { shadowOut.textContent = e.error === 'not-allowed' ? 'เบราว์เซอร์ไม่อนุญาตให้ใช้ไมโครโฟน' : e.error === 'no-speech' ? 'ไม่ได้ยินเสียง ลองใหม่อีกครั้ง' : `ฟังไม่สำเร็จ (${e.error})`; };
+    rec.onend = () => { shadow = rec = null; shadowBtn.disabled = false; };
+    try { rec.start(); } catch { rec.onerror({ error: 'start' }); rec.onend(); }
+  }
+
+  function lineTick() {
+    const t = now();
+    if (shadow) { if (!shadow.listening && t >= endOf(shadow.i)) { player.pauseVideo(); listen(); } }
+    else if (loopIdx != null && t >= endOf(loopIdx)) player.seekTo(lines[loopIdx].t, true);
+    const i = lineAt(lines, t);
+    if (i !== shown) { shown = i; drawLine(i); }
+    if (thOn) wantTr(Math.max(0, i));
+  }
+
+  if (!SR()) { shadowBtn.disabled = true; shadowNote.textContent = 'ฝึกพูดตามต้องใช้ Chrome บนคอมพิวเตอร์หรือมือถือที่รองรับ '; }
+  else shadowNote.textContent = 'ฝึกพูดตาม: เสียงของคุณจะถูกส่งไปที่เซิร์ฟเวอร์ของ Google เพื่อแปลงเป็นข้อความ ';
+
   drawChips();
   const timer = setInterval(() => {
     if (!el.isConnected) return api.destroy(); // page changed
     paint();
   }, 500);
+  const lineTimer = setInterval(() => el.isConnected && lineTick(), 200);
   paint();
 
   const api = {
@@ -189,8 +343,12 @@ export function renderWatch(video, { lookup, onSave, onKnown, onFirstPlay, onVis
     refreshMeanings() {
       for (const [w, e] of entries) if (e.input && w.meaning && document.activeElement !== e.input) paintMeaning(w);
     },
+    refreshTh: () => drawTh(shown),
+    note: msg => { trNote.textContent = msg; },
     destroy() {
       clearInterval(timer);
+      clearInterval(lineTimer);
+      rec?.abort();
       document.removeEventListener('fullscreenchange', onFsChange);
       if (document.fullscreenElement === el) document.exitFullscreen();
       player?.destroy?.();
