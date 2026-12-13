@@ -1,38 +1,50 @@
-# #8 Flashcard คำศัพท์แบบทบทวนตามรอบ
+# SubBricks (#16) — STATUS
 
-- ID: 8
-- Size: M
-- Current step: DONE. Gate 2: keep local (no push/deploy). Sheet J9 summary written, D9 = done (2026-12-10).
-- Done criteria: แสดงเฉพาะการ์ดที่ถึงรอบวันนี้ และ test ของตัวคำนวณรอบผ่าน
-- Skill focus: อัลกอริทึมทบทวน, ฝึกอังกฤษ
-- Subtasks: 7/7 ticked in sheet 2026-12-10
+- Project: SubBricks, a refactor of #8 flashcards (new sheet row; the #8 row stays untouched)
+- ID: 16 · Size: L · Folder: ~/Documents/project/project_challenge/16-subbricks
+- Repo: local only, cloned from 8-flashcards at a82c653 (89 tests), branch `feat/subbricks`, no remote
+- #8 docs (SPEC, PLAN, DESIGN, STATUS) moved to `docs/archive-8/` for reference
+- Current step: **1 Grill, round 1**
+- Models: Opus high for grill, spec, plan, review; Sonnet medium for build
+
+## Brief (condensed from the user's paste)
+
+1. Study 4You and Z Translate; feature table vs ours; the user picks in grill. Borrow usage patterns only (no names, logos, images, copy, code).
+2. US and UK English to Thai: tag spelling variants (color/colour) and usage variants (apartment/flat); TTS in en-US and en-GB (browser voices, free).
+3. 8-bit + brick theme: pixel font, thick borders, hard shadows, brick-like buttons with round studs, limited palette. No LEGO name or logo, no minifig look; our own pixel character with poses idle, happy, sad, sleep, point. prefers-reduced-motion, contrast >= 4.5:1, phone + desktop. Mood board + character for approval before building.
+4. Streaming (Netflix, Disney+, HBO Max): Chrome extension MV3 reading on-screen subtitles while the user watches on their own account; click a word for meaning; send word + sentence + title + time to the app. No video download, no DRM. Order: YouTube (prototype), Netflix, Disney+, HBO Max, each with tests on saved sample HTML. Extension holds no API key (calls our server). Propose the extension-to-app channel in the plan. Tell users in-app it works only in desktop Chrome.
+5. Connected features: clip/streaming words go straight into the review queue with sentence + source time; review can replay the YouTube sentence or show the streaming sentence; level test sets word levels; known words never pop up from any source; card reaching box 3 = 1 brick, bricks build a pixel structure on home; the character reacts on every page and points to the next step; home = today's tasks, recent clips, built structure.
+6. Rename to SubBricks: title, README, new folder.
+
+Extras to ask about: tap any subtitle word, shadowing (Web Speech recognition), cloze review, streak + daily goal, PWA, Anki export.
+
+Rules: AI keys only in `.env` (the user fills it; never sent to browser or extension). No push, deploy, extension publish, or remote repo without an explicit yes. Ask when unsure.
+
+Out of scope (round 1): login/sync, native mobile app, TikTok, multiple characters.
+
+Phases: 1 name + theme + character + US/UK · 2 connected features + home + bricks · 3 extension YouTube → Netflix → Disney+ → HBO Max.
+
+Done criteria: all old tests pass + new tests for migration, US/UK, bricks, each site's subtitle parser; phone + desktop screenshots of every page; one real word saved from Netflix and seen in the review queue.
+
+## Research notes
+
+- 4You (App Store id6757380843, 4ENGLISH TECHNOLOGY): video lessons from the app's library or the user's own videos, bilingual subtitles, sentence-by-sentence transcript, one-tap dictionary, shadowing, dictation, cloze, AI conversation about the video, vocabulary notebook + flashcards + spaced repetition, a gamified vocabulary game, AI speaking practice, reading/writing/grammar, community. Subscription.
+- Z Translate: link not given yet. Candidate: zTranslate – Translate Youtube (App Store id1601267434): translates YouTube's existing captions into 110+ languages, original + translated subtitles side by side, tap a word for the dictionary, shadowing mode (listen, shadow with transcript, shadow without), full screen, favorites, search videos that have captions.
+- Thai pixel fonts: Silver by Poppy Works is a pixel font with Thai glyphs (Thai update Apr 2023), license CC BY 4.0 (attribution), Silver.ttf 3.5 MB from poppyworks.itch.io. ThaiThai (GGBotNet) is OFL with Thai but does not look like a pixel font.
+
+## Findings that shape the design
+
+- localStorage belongs to one origin (host + port). SubBricks must run on the same origin as #8 (localhost:5188 in #8's launch.json) to migrate old cards in place; otherwise the user moves them with #8's backup file.
+- Long Thai text in a pixel font is hard to read; keep body text in a readable Thai font.
+- PWA install on a phone needs https hosting, which needs a deploy (not authorized).
+- Streaming players usually block clicks on their subtitle layer; the extension should show its own clickable copy of the current line.
+- Real Netflix/Disney+/HBO Max sessions need the user's own login in their Chrome; sample HTML must come from the user's own viewing.
+- Chrome's speech recognition sends audio to Google's servers.
 
 ## Grill answers
 
-Q: Stack/storage → A: Vite + vanilla JS + localStorage
-Q: Review algorithm → A: Leitner box 1/3/7 days (right = up a box, wrong = back to box 1)
-Q: Starter content → A: ~30 starter words English→Thai, add/edit/delete supported
-Q: Look & feel → A: calm, plain, card-focused, mobile-first (no references given; avoid generic purple AI look)
-Idea (not in scope): import hard words from YouTube/Netflix subtitles with source clip link. Feasibility + cost in ~/.claude/plans/plug-youtube-vast-wave-of-c26ea8ee-6194-4684-9f10-ae42239cab80.md. Only the optional `source` field is in #8. The import would be a new sheet challenge.
+(none yet)
 
-## Done log
-- T1-T6 built, 16 vitest pass (TZ=America/New_York so DST test is real), build ok.
-- Browser QA: seed 30, flip, know/forget update box+due, answered card leaves queue, add/edit/delete persist after reload, empty state shows next due, 375px no overflow, Space/1/2 keys.
-- Code review (standards + spec) fixed: today() moved to clock.js, grade the shown card, card focus on load, no aria-label override, buttons 48px, meaning 20px, [hidden] fix, corrupt data backed up to flashcards.v1.corrupt.
-- Not done: unslop + qa-test skills not run formally (manual browser QA instead); spacing nits; .claude hook points to parent template script (by design of template).
+## Next
 
-## Add-on: YouTube import (started 2026-12-10)
-- Gate 1 for add-on: approved. A1-A5 built (commits d21e670, f2923a6, e170fc8), review fixes d1ddd50. 38 tests pass, build OK, bundle has no key/SDK.
-- Sheet: tasks 8, 9, 10, 12 ticked. Task 11 (Claude meanings) open: no-key path verified, real call untested until the user adds ANTHROPIC_API_KEY to .env (or runs `ant auth login`).
-- Known limits: dev-server only (npm run dev); word filter is heuristic (simple stemming, names = never-lowercase words).
-- Current step: GATE 2 for add-on (waiting)
-Q: New project name → A: Flashcard คำศัพท์ทบทวนตามรอบ + ดึงคำจาก YouTube
-Q: Add-on scope → A: YouTube paste-link only (no extension, no Netflix)
-Q: Thai meaning source → A: Claude API (Haiku) with user's key in .env, server side only
-Q: Sheet status → A: back to doing
-Q: Transcript fetch → A: npm youtube-transcript
-Q: Server → A: local only, endpoint inside Vite dev server (npm run dev)
-Q: "Hard" word → A: not in top 3,000 most common words
-Q: API key → A: user has none yet; I never type or read the key
-Q: Word list → A: google-10000-english (no-swears), first 3,000, downloaded once and committed
-Q: No key / Claude fails → A: still add card, user types meaning
+Grill round 1, then the feature table and round 2, then SPEC, DESIGN (mood board + character), PLAN, Gate 1.
