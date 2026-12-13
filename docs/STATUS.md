@@ -107,5 +107,5 @@ Round 2 (after the feature table: 4You vs zTranslate vs ours)
 
 ## Next
 
-Add Tasks rows T1-T19 (ID 16) to the sheet, then build G0: T1 rename + port, T2 data v2 + upgrade pass (TDD), T3 theme + fonts.
+Sheet Tasks rows 104-122 = T1-T19 (T1, T2 ticked). Next: T3 theme + fonts (npm i jsdom subset-font @fontsource/ibm-plex-sans-thai, allowed), then G1 parallel T4-T8.
 Mood board: `cd design && python3 -m http.server 5199 --bind 127.0.0.1`, then http://localhost:5199/moodboard.html.
