@@ -19,6 +19,11 @@ import { renderSettings, renderLevel } from './settings.js';
 const LOG = 'subbricks.log.v1', BRICKS = 'subbricks.bricks.v1', CLIPS = 'subbricks.clips.v1';
 const app = document.getElementById('app');
 migrate(localStorage, today()); // before load(): back up #8 data untouched
+// the built app works offline; the dev server shares the port, so dev drops any worker to avoid stale files
+if ('serviceWorker' in navigator) {
+  if (import.meta.env.PROD) navigator.serviceWorker.register('/sw.js');
+  else navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister()));
+}
 const state = {
   cards: load(localStorage, today()),
   prefs: loadPrefs(localStorage),
@@ -74,7 +79,7 @@ const ctx = {
   today() {
     const day = today(), e = state.log[day] ?? { reviewed: 0, due: dueNow() };
     const target = Math.min(state.settings.goal, e.due);
-    return { due: dueNow(), reviewed: e.reviewed, target, goalLeft: Math.max(0, target - e.reviewed),
+    return { due: dueNow(), reviewed: e.reviewed, target, goalLeft: Math.max(0, Math.min(target - e.reviewed, dueNow())), // never more than what is left to review
       met: goalMet(e, state.settings.goal), streak: streak(state.log, day, state.settings.goal) };
   },
   refresh: () => route(),
