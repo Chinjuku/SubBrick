@@ -41,7 +41,7 @@ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.crea
 const ask = msg => chrome.runtime.sendMessage(msg).catch(() => ({ error: 'ส่วนขยายเพิ่งถูกโหลดใหม่ รีเฟรชหน้านี้หนึ่งครั้ง' }));
 
 export function startOverlay(site) {
-  let snap, thaiLine = true, trError = false, lines = [], key = '', pausedByUs = false;
+  let snap, thaiLine = true, trError = false, lines = [], key = '', pausedByUs = false, lastTitle = '';
   chrome.storage.local.get(['snapshot', 'thaiLine']).then(d => { snap = d.snapshot; thaiLine = d.thaiLine !== false; draw(); });
   chrome.storage.onChanged.addListener((c, area) => {
     if (area !== 'local') return;
@@ -100,7 +100,7 @@ export function startOverlay(site) {
     const done = (btn, text) => { saveBtn.disabled = knownBtn.disabled = true; btn.textContent = text; };
     saveBtn.onclick = async () => {
       const item = { kind: 'save', word, sentence: sentence.slice(0, 300), meaning: (input.value.trim() || meaning).slice(0, 200), pos: pos || undefined,
-        site: site.id, title: site.title(document).slice(0, 200), t, ...(site.link?.(location.href, t) ?? {}) };
+        site: site.id, title: (lastTitle || document.title || site.id).slice(0, 200), t, ...(site.link?.(location.href, t) ?? {}) };
       const r = await ask({ type: 'enqueue', item });
       if (r.error) { meaningEl.textContent = r.error; return; }
       done(saveBtn, 'เก็บแล้ว ✓');
@@ -152,6 +152,7 @@ export function startOverlay(site) {
     if (host.parentNode !== parent) parent.append(host);
     if (!hide.isConnected) document.head.append(hide);
     place();
+    lastTitle = site.title(document) || lastTitle; // Netflix shows its title only with the controls
     const next = site.readCue(root), k = next.join('\n');
     if (k !== key && pop.hidden) { key = k; lines = next; draw(); }
   }, 250);

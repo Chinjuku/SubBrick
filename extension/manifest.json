@@ -8,7 +8,10 @@
   ],
   "host_permissions": [
     "http://localhost:5188/*",
-    "https://www.youtube.com/*"
+    "https://www.youtube.com/*",
+    "https://www.netflix.com/*",
+    "https://www.disneyplus.com/*",
+    "https://play.hbomax.com/*"
   ],
   "action": {
     "default_popup": "popup.html",
@@ -36,6 +39,15 @@
       ],
       "js": [
         "youtube.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.netflix.com/*"
+      ],
+      "js": [
+        "netflix.js"
       ],
       "run_at": "document_idle"
     }

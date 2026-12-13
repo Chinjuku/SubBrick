@@ -8,7 +8,7 @@ mkdirSync(`${out}/icons`, { recursive: true });
 // content scripts cannot be ES modules, so every entry is bundled to a plain script
 await build({
   entryPoints: { bridge: 'extension/src/bridge-main.js', popup: 'extension/src/popup-main.js', sw: 'extension/src/sw.js',
-    youtube: 'extension/src/content-youtube.js' },
+    youtube: 'extension/src/content-youtube.js', netflix: 'extension/src/content-netflix.js' },
   // the app's word list is imported with Vite's ?raw; esbuild needs to be told it is text
   plugins: [{ name: 'raw', setup(b) {
     b.onResolve({ filter: /\?raw$/ }, a => ({ path: new URL(a.path.replace(/\?raw$/, ''), `file://${a.resolveDir}/`).pathname, namespace: 'raw' }));
