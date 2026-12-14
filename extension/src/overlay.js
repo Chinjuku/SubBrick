@@ -144,8 +144,12 @@ export function startOverlay(site) {
         meaningEl.textContent = [meaning, pos && `(${pos})`].filter(Boolean).join(' ');
         if (!variant && r.value.region && r.value.other) meaningEl.before(tagOf(r.value.region, r.value.other));
       } else {
-        meaningEl.textContent = r.error ? `หาความหมายไม่ได้: ${r.error}` : 'ไม่พบความหมาย';
         input.hidden = false;
+        // no AI answer (no key, offline): the on-device translator gives a plain translation of the single word
+        local.translate(word).then(v => {
+          if (v) { meaning = v; meaningEl.textContent = `${v} (แปลอัตโนมัติจากคำเดี่ยว อาจไม่ตรงบริบท พิมพ์แก้ได้)`; }
+          else meaningEl.textContent = r.error ? `หาความหมายไม่ได้: ${r.error}` : 'ไม่พบความหมาย';
+        });
       }
     });
   }
