@@ -243,9 +243,22 @@ export function renderImport(ctx) {
         if (err.code === 'no_key') break;
       }
     }
+    // AI failed for some words: the word alone through Chrome's on-device translator (kept unless the user typed one)
+    let auto = 0;
+    if (lastErr) {
+      for (const w of todo) {
+        if (w.meaning.trim()) continue;
+        const t = await local.translate(w.word);
+        if (typeof t === 'string' && t.trim() && !w.meaning.trim()) { w.meaning = t.trim(); auto++; }
+      }
+      if (auto && owner === video) watch?.refreshMeanings();
+    }
     filling = false;
     if (owner !== video) return;
-    say('', lastErr ? `${lastErr} (คำที่ไม่มีความหมาย จะลองถามใหม่ให้ทีละคำ หรือพิมพ์เองได้)` : '');
+    const left = todo.some(w => !w.meaning.trim());
+    if (!lastErr) say();
+    else if (!left) say(`ความหมาย ${auto} คำแปลอัตโนมัติจากคำเดี่ยว อาจไม่ตรงบริบท พิมพ์แก้ได้`);
+    else say('', `${lastErr} (คำที่ไม่มีความหมาย จะลองถามใหม่ให้ทีละคำ หรือพิมพ์เองได้)`);
   }
 
   return root;

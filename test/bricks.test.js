@@ -86,3 +86,15 @@ describe('toSvg drop', () => {
     expect(toSvg(BLUEPRINTS[0], 3)).not.toContain('drop');
   });
 });
+
+import { nextBricks } from '../src/bricks.js';
+describe('nextBricks', () => {
+  it('counts box-2 cards not yet earned and finds the soonest due', () => {
+    const cards = [
+      { word: 'a', box: 2, due: '2026-12-17' }, { word: 'B', box: 2, due: '2026-12-15' },
+      { word: 'c', box: 1, due: '2026-12-15' }, { word: 'd', box: 2, due: '2026-12-14' },
+    ];
+    expect(nextBricks(cards, { earned: [{ w: 'd', d: '2026-12-01' }] })).toEqual({ count: 2, soonest: '2026-12-15' });
+    expect(nextBricks([], { earned: [] })).toEqual({ count: 0, soonest: null });
+  });
+});

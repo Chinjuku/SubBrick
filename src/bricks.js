@@ -36,3 +36,10 @@ export function completePlan(bricks, blueprints, day) {
 export function pickPlan(bricks, id) {
   return bricks.plan === null && BLUEPRINTS.some(b => b.id === id) ? { ...bricks, plan: id } : bricks;
 }
+
+// cards one correct review away from a brick: box 2, word not yet earned; soonest = earliest due date among them
+export function nextBricks(cards, bricks) {
+  const seen = new Set(bricks.earned.map(e => e.w));
+  const near = cards.filter(c => c.box === 2 && !seen.has(norm(c.word)));
+  return { count: near.length, soonest: near.map(c => c.due).sort()[0] ?? null };
+}

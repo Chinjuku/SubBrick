@@ -24,3 +24,5 @@
 @media (min-width: 1100px) { .home { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: start; } .home h1 { grid-column: 1 / -1; } .home .building { grid-row: span 2; } }
 
 .home-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.home-head { align-items: center; }
+.building .next-bricks { font-weight: 600; }
