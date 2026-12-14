@@ -1,9 +1,9 @@
 // Level test page (#/level). Default: type the Thai meaning, it gets checked (T28). Quick mode: the old know / don't-know taps.
 // Checking order for a typed answer: fake word -> wrong; on-device translation matches -> right;
-// otherwise the AI judges (if the server has a key); whatever is still open, the learner checks against the reference.
+// otherwise the AI judges (if the server has a key). Whatever is still open is NOT scored (the learner never grades themselves).
 import { fill, h } from './dom.js';
 import { buildTest, scoreTest } from './level.js';
-import { localMatch, toScored, undecided } from './levelcheck.js';
+import { decidedCount, localMatch, MIN_DECIDED, toScored, undecided } from './levelcheck.js';
 import { makeLocal } from './localtr.js';
 import { LIST } from './words.js';
 import { LEVELS } from './youtube.js';
@@ -55,48 +55,37 @@ export function renderLevel(ctx) {
 
   async function finish() {
     phase = 'checking';
-    fill(root, h('h1', {}, 'กำลังตรวจคำตอบ…'), h('p', { class: 'muted' }, 'เทียบกับคำแปลในเครื่อง แล้วให้ AI ช่วยตรวจข้อที่ไม่ตรงตัว'));
+    fill(root, h('h1', {}, 'กำลังตรวจคำตอบ…'), h('p', { class: 'muted' }, 'เทียบกับคำแปลในเครื่อง แล้วให้ AI ตรวจข้อที่ไม่ตรงตัว (ยอมรับทุกความหมายและทุกชนิดคำที่ถูกต้อง)'));
     await Promise.all(checks);
     const open = undecided(answers);
     if (open.length) {
       const ok = await aiJudge(open.map(a => ({ word: a.word, answer: a.answer.slice(0, 100) })));
       for (const a of open) if (typeof ok[a.word] === 'boolean') { a.ok = ok[a.word]; a.byAi = true; }
     }
-    selfCheck();
-  }
-
-  // whatever neither check could decide: the learner compares with the reference translation
-  function selfCheck() {
-    const open = undecided(answers);
-    if (!open.length) return result();
-    phase = 'self';
-    const a = open[0];
-    fill(root,
-      h('h1', {}, 'ช่วยตรวจคำตอบ'),
-      h('p', { class: 'muted' }, `เหลือ ${open.length} ข้อที่เครื่องตัดสินไม่ได้ ดูคำแปลอ้างอิงแล้วกดตามจริง`),
-      h('div', { class: 'card static' },
-        h('span', { class: 'word', lang: 'en' }, a.word),
-        h('p', {}, 'คุณตอบ: ', h('b', {}, a.answer)),
-        h('p', { class: 'muted' }, a.ref ? `คำแปลจากเครื่อง: ${a.ref}` : 'ไม่มีคำแปลอ้างอิง (เบราว์เซอร์นี้ไม่มีตัวแปลในเครื่อง) ตัดสินจากที่คุณรู้')),
-      h('div', { class: 'actions' },
-        h('button', { type: 'button', class: 'btn primary', onclick: () => { a.ok = true; selfCheck(); } }, 'ความหมายตรง'),
-        h('button', { type: 'button', class: 'btn', onclick: () => { a.ok = false; selfCheck(); } }, 'ไม่ตรง')));
+    result();
   }
 
   function result() {
     phase = 'result';
     const r = scoreTest(toScored(answers));
-    if (r.reliable) ctx.setPrefs({ ...ctx.prefs, level: { vocab: r.vocab, levels: r.levels } }); // an unreliable run must not overwrite a good result
+    const open = undecided(answers).length;
+    const enough = !typed || decidedCount(answers) >= MIN_DECIDED;
+    const save = r.reliable && enough; // an unreliable or too thin run must not overwrite a good result
+    const saved = save && ctx.setPrefs({ ...ctx.prefs, level: { vocab: r.vocab, levels: r.levels } }) !== false;
     const shown = answers.filter(a => a.kind === 'typed' && !a.fake);
     fill(root,
       h('h1', {}, 'ผลทดสอบ'),
+      r.reliable && !enough && h('p', { class: 'error', role: 'alert' }, `ตรวจคำตอบได้เพียงบางส่วน (${open} ข้อตรวจไม่ได้) ผลนี้ยังไม่ถูกบันทึก ใส่ AI key ในไฟล์ .env เพื่อให้ AI ตรวจ หรือใช้ "แบบเร็ว"`),
       !r.reliable && h('p', { class: 'error', role: 'alert' }, typed
         ? 'คุณตอบความหมายให้คำปลอมหลายคำ ผลนี้ไม่น่าเชื่อถือ ลองทำใหม่ (หน้านำเข้าจะเปิดทุกระดับ)'
         : 'คุณกด "รู้" กับคำปลอมหลายคำ ผลนี้ไม่น่าเชื่อถือ ลองทำใหม่แล้วกด "ไม่รู้" ถ้าไม่แน่ใจ (หน้านำเข้าจะเปิดทุกระดับ)'),
-      r.reliable && h('p', { class: 'result' }, `ประมาณ ${r.vocab.toLocaleString('th-TH')} คำ`, h('span', { class: 'muted' }, ' จาก 10,000 คำที่ใช้บ่อย')),
-      h('p', {}, `หน้านำเข้าจะเปิดระดับ: ${r.levels.map(levelName).join(', ')} (ปรับเองได้ในหน้านำเข้า)`),
-      typed && shown.length > 0 && h('details', { class: 'answers' }, h('summary', {}, `ดูคำตอบ (ถูก ${shown.filter(a => a.ok).length}/${shown.length})`),
-        h('ul', {}, shown.map(a => h('li', { class: a.ok ? 'ok' : 'bad' }, `${a.ok ? '✓' : '✗'} `, h('b', { lang: 'en' }, a.word), ` ${a.answer}`, a.ref && h('span', { class: 'muted' }, ` (เครื่องแปล: ${a.ref})`))))),
+      r.reliable && enough && h('p', { class: 'result' }, `ประมาณ ${r.vocab.toLocaleString('th-TH')} คำ`, h('span', { class: 'muted' }, ' จาก 10,000 คำที่ใช้บ่อย')),
+      saved && h('p', { class: 'ok', role: 'status' }, 'บันทึกผลแล้ว (ดูได้ที่ตั้งค่า > ระดับของฉัน)'),
+      !saved && h('p', { class: 'muted' }, 'ผลรอบนี้ไม่ได้ถูกบันทึก ระดับเดิมยังใช้อยู่'),
+      open > 0 && enough && h('p', { class: 'muted' }, `${open} ข้อที่ตรวจไม่ได้ไม่ถูกนับคะแนน`),
+      saved && h('p', {}, `หน้านำเข้าจะเปิดระดับ: ${r.levels.map(levelName).join(', ')} (ปรับเองได้ในหน้านำเข้า)`),
+      typed && shown.length > 0 && h('details', { class: 'answers' }, h('summary', {}, `ดูคำตอบ (ถูก ${shown.filter(a => a.ok).length}/${shown.length}${open ? `, ตรวจไม่ได้ ${open}` : ''})`),
+        h('ul', {}, shown.map(a => h('li', { class: a.ok ? 'ok' : 'bad' }, `${a.ok === undefined ? '?' : a.ok ? '✓' : '✗'} `, h('b', { lang: 'en' }, a.word), ` ${a.answer}`, a.ref && h('span', { class: 'muted' }, ` (เครื่องแปล: ${a.ref})`))))),
       h('p', { class: 'muted' }, 'เป็นค่าประมาณ ไม่ใช่คะแนนมาตรฐาน คำที่กดข้ามไม่ถูกนับ'),
       h('div', { class: 'actions' },
         h('button', { type: 'button', class: 'btn', onclick: () => begin(typed) }, 'ทำใหม่'),

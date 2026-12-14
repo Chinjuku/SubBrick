@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { normThai, localMatch, undecided, toScored } from '../src/levelcheck.js';
+import { normThai, localMatch, undecided, toScored, decidedCount, MIN_DECIDED } from '../src/levelcheck.js';
 import { scoreTest } from '../src/level.js';
 
 describe('normThai / localMatch', () => {
@@ -30,6 +30,16 @@ describe('typed answers to a score', () => {
       { band: 0, fake: false, known: false },
       { band: null, fake: true, known: true }, // typed a meaning for a fake word
     ]);
+  });
+  it('unverified typed answers are not scored (the learner never grades themselves)', () => {
+    expect(toScored([A('typed'), A('typed', { ok: true })])).toEqual([{ band: 0, fake: false, known: true }]);
+  });
+  it('counts real words with a verdict', () => {
+    expect(decidedCount([A('typed'), A('typed', { ok: false }), A('unknown'), A('skip'), A('typed', { fake: true })])).toBe(2);
+    expect(MIN_DECIDED).toBeGreaterThan(0);
+  });
+  it('a tiny fragment does not match a long meaning', () => {
+    expect(localMatch('รัฐ', ['รัฐบาลกลางสหรัฐ'])).toBe(false);
   });
   it('lists typed real words not judged yet', () => {
     const list = [A('typed'), A('typed', { ok: true }), A('unknown'), A('typed', { fake: true })];
