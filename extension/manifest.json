@@ -4,7 +4,8 @@
   "version": "0.1.0",
   "description": "เก็บคำศัพท์จากซับ Netflix, Disney+ และ HBO Max เข้าแอป SubBricks บนเครื่อง ใช้ส่วนตัวเท่านั้น",
   "permissions": [
-    "storage"
+    "storage",
+    "scripting"
   ],
   "host_permissions": [
     "http://localhost:5188/*",
@@ -82,5 +83,8 @@
   ],
   "background": {
     "service_worker": "sw.js"
-  }
+  },
+  "optional_host_permissions": [
+    "https://*/*"
+  ]
 }

@@ -8,12 +8,18 @@
 <body>
   <h1>SubBricks</h1>
   <ul>
-    <li>เซิร์ฟเวอร์ localhost:5188: <b id="server">กำลังเช็ก…</b></li>
+    <li>เซิร์ฟเวอร์ <span id="server-url"></span>: <b id="server">กำลังเช็ก…</b></li>
     <li>แอปที่เปิดล่าสุด: <b id="hello">-</b></li>
     <li>คำรอส่งเข้าแอป: <b id="queue">0</b></li>
   </ul>
   <label class="switch"><input id="thai" type="checkbox" checked /> แสดงบรรทัดแปลไทยใต้ซับ</label>
   <label class="switch"><input id="english" type="checkbox" checked /> เลือกเสียงและซับภาษาอังกฤษให้อัตโนมัติ</label>
+  <form id="server-form" class="server-form">
+    <label for="server-input">ที่อยู่เซิร์ฟเวอร์ SubBricks</label>
+    <input id="server-input" type="url" placeholder="http://localhost:5188" required />
+    <div class="row"><button type="submit">บันทึก</button><button type="button" id="server-reset">ใช้ localhost</button></div>
+    <p id="server-note" class="muted" role="status"></p>
+  </form>
   <p class="muted">ใช้ได้เฉพาะ Chrome บนคอมพิวเตอร์ อ่านเฉพาะข้อความซับบนจอ ไม่ดาวน์โหลดวิดีโอ ใช้ส่วนตัวเท่านั้น</p>
   <script src="popup.js"></script>
 </body>

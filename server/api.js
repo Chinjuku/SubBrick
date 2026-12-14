@@ -105,7 +105,8 @@ export async function translations(req, res, translate = translateLines) {
   }
 }
 
-const ALLOWED_ORIGIN = 'http://localhost:5188';
+// the app's own address; a deployed server sets APP_ORIGIN (e.g. https://subbricks.example)
+const ALLOWED_ORIGIN = process.env.APP_ORIGIN || 'http://localhost:5188';
 
 // one entry for every /api/* route; `translate` is a test seam for the AI call
 export function handle(req, res, translate) {

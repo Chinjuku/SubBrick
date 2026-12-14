@@ -1,13 +1,13 @@
 // Extension service worker: the only code that calls our server (the API key stays in the server's .env).
 import { enqueue } from './bridge.js';
+import { getServer } from './server.js';
 
-const SERVER = 'http://localhost:5188';
 const store = chrome.storage.local;
 let chain = Promise.resolve(); // queue writes one at a time, so two tabs saving at once both land
 
 async function api(path, body) {
-  const r = await fetch(SERVER + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-    .catch(() => { throw new Error('ติดต่อเซิร์ฟเวอร์ SubBricks ไม่ได้ (รัน npm start หรือยัง?)'); });
+  const r = await fetch((await getServer(store)) + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    .catch(() => { throw new Error('ติดต่อเซิร์ฟเวอร์ SubBricks ไม่ได้ (รัน npm start หรือยัง? หรือเช็กที่อยู่เซิร์ฟเวอร์ในป๊อปอัป)'); });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.message || `เซิร์ฟเวอร์ตอบ ${r.status}`);
   return d;
