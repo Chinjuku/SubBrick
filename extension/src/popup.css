@@ -7,4 +7,8 @@ button:focus-visible { outline: 3px dashed #2F5FD0; outline-offset: 3px; }
 .muted { color: #4E4760; font-size: 12px; }
 button + button { margin-top: 8px; }
 .switch { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 8px; cursor: pointer; }
-.switch input { width: 20px; height: 20px; accent-color: #C8352A; }
+.switch input { appearance: none; flex: none; position: relative; width: 44px; height: 24px; margin: 0; background: #FFFBF0; border: 3px solid #1D1A2B; border-radius: 3px; cursor: pointer; }
+.switch input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; background: #4E4760; }
+.switch input:checked { background: #C8352A; }
+.switch input:checked::after { left: 22px; background: #FFFBF0; }
+.switch input:focus-visible { outline: 3px dashed #2F5FD0; outline-offset: 3px; }

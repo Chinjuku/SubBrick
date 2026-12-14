@@ -49,7 +49,7 @@ export function renderImport(ctx) {
     urlInput,
     h('div', { class: 'actions' }, fetchBtn),
   );
-  const extNote = h('p', { class: 'muted' }, 'ส่วนขยาย Chrome สำหรับ Netflix / Disney+ / HBO Max ใช้ได้เฉพาะ Chrome บนคอมพิวเตอร์เท่านั้น (ส่วนขยายจะมาทีหลัง)');
+  const extNote = h('p', { class: 'muted' }, 'ส่วนขยาย Chrome สำหรับ Netflix / Disney+ / HBO Max ใช้ได้เฉพาะ Chrome บนคอมพิวเตอร์เท่านั้น');
   const stageBox = h('div', { class: 'stage-box' });
   const intro = h('div', { class: 'import-intro' }, form,
     h('div', { class: 'panel steps' },
