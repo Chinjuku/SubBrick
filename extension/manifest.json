@@ -68,6 +68,16 @@
         "hbo.js"
       ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "yt-main.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
     }
   ],
   "background": {

@@ -1,5 +1,10 @@
-body { width: 300px; margin: 0; padding: 12px 16px; font: 14px/1.5 system-ui, sans-serif; color: #1D1A2B; background: #FFF3D6; }
-h1 { margin: 0 0 8px; font-size: 18px; color: #C8352A; }
+@font-face { font-family: 'Silver'; src: url('fonts/silver-latin.woff2') format('woff2'); unicode-range: U+0020-007E, U+00B7, U+00D7, U+2013-2014, U+2018-201D, U+2026, U+2190-2193, U+2605, U+266A; }
+@font-face { font-family: 'Plex'; font-weight: 400; src: url('fonts/plex-thai-400-normal.woff2') format('woff2'); unicode-range: U+0E01-0E5B, U+200B-200D, U+25CC; }
+@font-face { font-family: 'Plex'; font-weight: 600; src: url('fonts/plex-thai-600-normal.woff2') format('woff2'); unicode-range: U+0E01-0E5B, U+200B-200D, U+25CC; }
+@font-face { font-family: 'Plex'; font-weight: 400; src: url('fonts/plex-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: 'Plex'; font-weight: 600; src: url('fonts/plex-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+20AC, U+2122; }
+body { width: 300px; margin: 0; padding: 12px 16px; font: 14px/1.5 'Plex', system-ui, sans-serif; color: #1D1A2B; background: #FFF3D6; }
+h1 { margin: 0 0 8px; font: 400 26px/1.2 'Silver', 'Plex', sans-serif; font-synthesis: none; color: #C8352A; }
 ul { margin: 0 0 12px; padding-left: 18px; }
 button { min-height: 44px; width: 100%; font: inherit; font-weight: 600; color: #1D1A2B; background: #FFFBF0; border: 3px solid #1D1A2B; border-radius: 3px; box-shadow: 0 4px 0 #1D1A2B; cursor: pointer; }
 button:active { transform: translateY(3px); box-shadow: 0 1px 0 #1D1A2B; }

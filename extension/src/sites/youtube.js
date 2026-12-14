@@ -1,8 +1,10 @@
 // YouTube watch page (fixture: test/fixtures/youtube). Reads the caption text already on screen; never touches the stream.
+import { youtubeEnglish } from './english.js';
 const text = el => el?.textContent.replace(/\s+/g, ' ').trim() ?? '';
 
 export default {
   id: 'youtube',
+  forceEnglish: () => youtubeEnglish(),
   hideCss: '.ytp-caption-window-container { opacity: 0 !important; }', // our overlay shows the same lines
   isWatchPage(url) {
     const u = new URL(url);

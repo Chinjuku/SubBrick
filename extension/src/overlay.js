@@ -6,11 +6,12 @@ import { variantOf } from '../../src/variants.js';
 import { speak } from '../../src/speech.js';
 import { wordMark } from './marks.js';
 import { makeLocal } from './localtr.js';
+import { loadFonts, PIXEL, TEXT } from './fonts.js';
 import { sanitize, sampleFile } from './sample.js';
 
 const CSS = `
 :host { all: initial; }
-* { box-sizing: border-box; font-family: system-ui, "Sukhumvit Set", "Thonburi", sans-serif; }
+* { box-sizing: border-box; font-family: ${TEXT}; }
 .box { position: fixed; transform: translateX(-50%); pointer-events: auto; text-align: center; color: #fff;
   background: rgba(29, 26, 43, .86); border: 3px solid #1D1A2B; border-radius: 3px; padding: 6px 14px; line-height: 1.35; }
 .box:empty, .box.off { display: none; }
@@ -24,8 +25,8 @@ const CSS = `
 .pop { position: fixed; pointer-events: auto; width: min(340px, 90vw); transform: translateX(-50%); color: #1D1A2B; background: #FFFBF0;
   border: 3px solid #1D1A2B; border-radius: 3px; box-shadow: 6px 6px 0 #1D1A2B; padding: 12px 14px; font-size: 15px; line-height: 1.5; text-align: left; }
 .pop[hidden] { display: none; }
-.pop h2 { margin: 0 0 4px; font: 700 26px ui-monospace, Menlo, monospace; }
-.pop .tag { display: inline-block; font: 700 12px ui-monospace, monospace; padding: 1px 6px; border: 2px solid #1D1A2B; border-radius: 2px; margin-right: 6px; color: #fff; }
+.pop h2 { margin: 0 0 4px; font: 400 30px/1.2 ${PIXEL}; font-synthesis: none; }
+.pop .tag { display: inline-block; font: 400 14px ${PIXEL}; font-synthesis: none; padding: 1px 6px; border: 2px solid #1D1A2B; border-radius: 2px; margin-right: 6px; color: #fff; }
 .pop .tag.us { background: #2F5FD0; } .pop .tag.uk { background: #C8352A; }
 .pop .muted { color: #4E4760; font-size: 13px; }
 .pop .meaning { margin: 4px 0 0; font-size: 22px; font-weight: 700; line-height: 1.3; }
@@ -33,7 +34,7 @@ const CSS = `
 .pop .auto:empty { display: none; }
 .pop input { width: 100%; min-height: 40px; font: inherit; border: 3px solid #1D1A2B; border-radius: 3px; padding: 4px 8px; margin: 6px 0; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.pop button { min-height: 44px; padding: 0 12px; font: 600 14px system-ui, sans-serif; color: #1D1A2B; background: #FFFBF0; border: 3px solid #1D1A2B;
+.pop button { min-height: 44px; padding: 0 12px; font: 600 14px ${TEXT}; color: #1D1A2B; background: #FFFBF0; border: 3px solid #1D1A2B;
   border-radius: 3px; box-shadow: 0 4px 0 #1D1A2B; cursor: pointer; }
 .pop button.primary { background: #C8352A; color: #fff; }
 .pop button:active { transform: translateY(3px); box-shadow: 0 1px 0 #1D1A2B; }
@@ -47,11 +48,13 @@ const local = makeLocal();
 const ask = async msg => { try { return await chrome.runtime.sendMessage(msg); } catch { return { error: 'ส่วนขยายเพิ่งถูกโหลดใหม่ รีเฟรชหน้านี้หนึ่งครั้ง' }; } };
 
 export function startOverlay(site) {
-  let snap, thaiLine = true, trError = false, lines = [], key = '', pausedByUs = false, lastTitle = '';
-  chrome.storage.local.get(['snapshot', 'thaiLine']).then(d => { snap = d.snapshot; thaiLine = d.thaiLine !== false; draw(); });
+  loadFonts();
+  let snap, forceEn = true, doneFor = '', attempts = 0, thaiLine = true, trError = false, lines = [], key = '', pausedByUs = false, lastTitle = '';
+  chrome.storage.local.get(['snapshot', 'thaiLine', 'forceEn']).then(d => { snap = d.snapshot; thaiLine = d.thaiLine !== false; forceEn = d.forceEn !== false; draw(); });
   chrome.storage.onChanged.addListener((c, area) => {
     if (area !== 'local') return;
     if (c.snapshot) snap = c.snapshot.newValue;
+    if (c.forceEn) { forceEn = c.forceEn.newValue !== false; doneFor = ''; attempts = 0; }
     if (c.thaiLine) { thaiLine = c.thaiLine.newValue !== false; trError = false; }
     if (c.snapshot || c.thaiLine) draw();
   });
@@ -163,7 +166,13 @@ export function startOverlay(site) {
 
   // shortcut: polls every 250 ms instead of observing, because sites replace the caption node; fine for one tab
   setInterval(() => {
-    const root = site.isWatchPage(location.href) ? site.cueRoot(document) : null;
+    const watching = site.isWatchPage(location.href);
+    // once per video: English subtitles on (the user can change them afterwards; we don't fight that)
+    const page = location.pathname + (new URLSearchParams(location.search).get('v') ?? '');
+    if (watching && forceEn && site.forceEnglish && doneFor !== page) {
+      if (site.forceEnglish(document) || ++attempts > 40) { doneFor = page; attempts = 0; }
+    }
+    const root = watching ? site.cueRoot(document) : null;
     if (!root) { host.remove(); hide.remove(); return; }
     const parent = document.fullscreenElement ?? document.body; // inside the fullscreen element, or it would vanish
     if (host.parentNode !== parent) parent.append(host);

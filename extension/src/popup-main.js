@@ -22,6 +22,8 @@ $('test').onclick = async () => {
 // Thai line on by default; the overlay listens for the change
 store.get('thaiLine').then(d => { $('thai').checked = d.thaiLine !== false; });
 $('thai').onchange = () => store.set({ thaiLine: $('thai').checked });
+store.get('forceEn').then(d => { $('english').checked = d.forceEn !== false; });
+$('english').onchange = () => store.set({ forceEn: $('english').checked });
 
 // save sample: the tab's overlay returns the sanitized subtitle HTML, saved to Downloads
 $('sample').onclick = async () => {
