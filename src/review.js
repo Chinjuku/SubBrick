@@ -125,7 +125,7 @@ export function renderReview(ctx) {
       h('div', { class: 'card-tools' },
         h('span', { class: 'muted' }, `กล่อง ${card.box} · ทบทวนทุก ${INTERVALS[card.box]} วัน`),
         'speechSynthesis' in window && h('span', { class: 'rv-say' },
-          h('button', { type: 'button', class: 'btn small', disabled: !hasVoice(ctx.settings?.voice ?? 'us'), onclick: say(ctx.settings?.voice ?? 'us'), 'aria-label': `ฟังเสียงอ่าน ${card.word}` }, 'ฟังเสียง'),
+          h('button', { type: 'button', class: 'btn small', disabled: !hasVoice(ctx.settings?.voice ?? 'us'), onclick: say(ctx.settings?.voice ?? 'us'), 'aria-label': `ฟังเสียงอ่าน ${card.word} สำเนียง ${REGION[ctx.settings?.voice ?? 'us']}` }, `ฟังเสียง (${REGION[ctx.settings?.voice ?? 'us']})`),
           ['us', 'uk'].map(r => h('button', { type: 'button', class: 'btn small', disabled: missing.includes(r), onclick: say(r), 'aria-label': `ฟังเสียง ${REGION[r]}` }, REGION[r])))),
       missing.length > 0 && h('p', { class: 'muted rv-note' }, missing.map(r => `เครื่องนี้ไม่มีเสียง ${REGION[r]}`).join(' · ')),
       source,
