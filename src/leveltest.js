@@ -1,9 +1,11 @@
 // Level test page (#/level). Default: type the Thai meaning, it gets checked (T28). Quick mode: the old know / don't-know taps.
 // Checking order for a typed answer: fake word -> wrong; on-device translation matches -> right;
 // otherwise the AI judges (if the server has a key). Whatever is still open is NOT scored (the learner never grades themselves).
+import { today } from './clock.js';
 import { fill, h } from './dom.js';
 import { buildTest, scoreTest } from './level.js';
 import { decidedCount, localMatch, MIN_DECIDED, toScored, undecided } from './levelcheck.js';
+import { downloadText, levelExport } from './levelfile.js';
 import { makeLocal } from './localtr.js';
 import { LIST } from './words.js';
 import { LEVELS } from './youtube.js';
@@ -88,6 +90,7 @@ export function renderLevel(ctx) {
         h('ul', {}, shown.map(a => h('li', { class: a.ok ? 'ok' : 'bad' }, `${a.ok === undefined ? '?' : a.ok ? '✓' : '✗'} `, h('b', { lang: 'en' }, a.word), ` ${a.answer}`, a.ref && h('span', { class: 'muted' }, ` (เครื่องแปล: ${a.ref})`))))),
       h('p', { class: 'muted' }, 'เป็นค่าประมาณ ไม่ใช่คะแนนมาตรฐาน คำที่กดข้ามไม่ถูกนับ'),
       h('div', { class: 'actions' },
+        saved && h('button', { type: 'button', class: 'btn', onclick: () => downloadText(levelExport(ctx.prefs.level, answers, today()), `subbricks-level-${today()}.json`) }, 'ส่งออกผลเก็บไว้'),
         h('button', { type: 'button', class: 'btn', onclick: () => begin(typed) }, 'ทำใหม่'),
         h('a', { href: '#/import', class: 'btn primary' }, 'ไปหน้านำเข้า')));
   }

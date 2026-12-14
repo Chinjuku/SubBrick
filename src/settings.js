@@ -3,6 +3,7 @@ import { fill, h } from './dom.js';
 import { today } from './clock.js';
 import { exportData, loadJson, mergeBackup, parseBackup } from './store.js';
 import { toAnkiTsv } from './anki.js';
+import { downloadText, levelExport, parseLevelFile } from './levelfile.js';
 import { LEVELS } from './youtube.js';
 
 // '' / 0 / 2.5 / 101 are errors, never silently rounded
@@ -48,6 +49,19 @@ export function renderSettings(ctx) {
   const err = h('p', { class: 'error', role: 'alert' });
 
   const levelBox = h('div');
+  const levelMsg = h('p', { class: 'ok', role: 'status' }), levelErr = h('p', { class: 'error', role: 'alert' });
+  async function importLevel(e) {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    levelMsg.textContent = ''; levelErr.textContent = '';
+    try {
+      const r = parseLevelFile(await file.text());
+      ctx.setPrefs({ ...ctx.prefs, level: r.level }); // the learner chose this file: it replaces the current result
+      levelMsg.textContent = `นำเข้าผลทดสอบแล้ว${r.exportedAt ? ` (ทดสอบเมื่อ ${r.exportedAt})` : ''}`;
+      drawLevel();
+    } catch (ex) { levelErr.textContent = ex.message; }
+  }
   const knownBox = h('div');
 
   function drawLevel() {
@@ -56,7 +70,11 @@ export function renderSettings(ctx) {
       h('p', {}, l
         ? `คำศัพท์ประมาณ ${l.vocab.toLocaleString('th-TH')} คำ (จาก 10,000 คำที่ใช้บ่อย) · หน้านำเข้าเปิดระดับ: ${l.levels.map(levelName).join(', ')}`
         : 'ยังไม่ได้ทดสอบ หน้านำเข้าจะเปิดทุกระดับ'),
-      h('a', { href: '#/level', class: 'btn' }, l ? 'ทดสอบใหม่' : 'ทดสอบระดับ'));
+      h('div', { class: 'actions' },
+        h('a', { href: '#/level', class: 'btn' }, l ? 'ทดสอบใหม่' : 'ทดสอบระดับ'),
+        l && h('button', { type: 'button', class: 'btn', onclick: () => downloadText(levelExport(l, [], today()), `subbricks-level-${today()}.json`) }, 'ส่งออกผลทดสอบ'),
+        h('label', { class: 'btn file' }, 'นำเข้าผลทดสอบ', h('input', { type: 'file', accept: 'application/json,.json', onchange: importLevel }))),
+      levelMsg, levelErr);
   }
 
   function drawKnown() {
