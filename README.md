@@ -79,3 +79,7 @@ cp .env.example .env
 Vite 6 + JavaScript ล้วน (ไม่มีเฟรมเวิร์ก), vitest, ส่วนขยาย Chrome Manifest V3, Web Speech API, Chrome Translator API, เซิร์ฟเวอร์ Node ในตัว Vite สำหรับเรียก AI
 
 ฟอนต์: [Silver](https://poppyworks.itch.io/silver) โดย Poppy Works (CC BY 4.0) และ IBM Plex Sans Thai (SIL OFL 1.1) รายละเอียดใน [public/fonts/CREDITS.md](public/fonts/CREDITS.md)
+
+## License
+
+โค้ดใช้สัญญาอนุญาต [MIT](LICENSE) ฟอนต์ใช้สัญญาอนุญาตของแต่ละฟอนต์ตามที่เขียนไว้ด้านบน
