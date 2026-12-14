@@ -20,3 +20,6 @@
 .plans caption { text-align: left; caption-side: bottom; padding-top: 4px; font-size: 13px; }
 .plans th, .plans td { text-align: left; padding: 6px 8px; border-bottom: 2px solid var(--border); }
 .plans th { font-weight: 600; }
+.shots { display: grid; gap: 8px; width: 100%; margin: 4px 0; }
+.shots.n2 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: start; }
+.shots img { display: block; width: 100%; max-width: 420px; height: auto; border: 3px solid var(--ink); border-radius: 3px; background: var(--bg); }
