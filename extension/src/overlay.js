@@ -167,10 +167,10 @@ export function startOverlay(site) {
   // shortcut: polls every 250 ms instead of observing, because sites replace the caption node; fine for one tab
   setInterval(() => {
     const watching = site.isWatchPage(location.href);
-    // once per video: English subtitles on (the user can change them afterwards; we don't fight that)
+    // once per video: English audio + subtitles (the user can change them afterwards; we don't fight that)
     const page = location.pathname + (new URLSearchParams(location.search).get('v') ?? '');
     if (watching && forceEn && site.forceEnglish && doneFor !== page) {
-      if (site.forceEnglish(document) || ++attempts > 40) { doneFor = page; attempts = 0; }
+      if (site.forceEnglish(document) || ++attempts > 80) { doneFor = page; attempts = 0; }
     }
     const root = watching ? site.cueRoot(document) : null;
     if (!root) { host.remove(); hide.remove(); return; }
