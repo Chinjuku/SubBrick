@@ -8,7 +8,7 @@ export function renderHome(ctx) {
   el.className = 'home';
   const t = ctx.today();
   el.innerHTML = `
-    <h1>วันนี้</h1>
+    <div class="home-head"><h1>วันนี้</h1><a href="#/welcome">วิธีใช้ SubBricks</a></div>
     <section class="panel today">
       <div class="stat"><span class="px px57" id="h-due"></span><span>คำรอทบทวน</span></div>
       <div class="meter"><ol aria-hidden="true"></ol><span class="px px19" id="h-goal"></span><span class="sr" id="h-goal-text"></span></div>

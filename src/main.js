@@ -17,6 +17,7 @@ import { renderManage } from './manage.js';
 import { renderImport } from './importer.js';
 import { renderSettings, renderLevel } from './settings.js';
 import { renderInstall } from './install.js';
+import { renderWelcome } from './welcome.js';
 
 const LOG = 'subbricks.log.v1', BRICKS = 'subbricks.bricks.v1', CLIPS = 'subbricks.clips.v1', INBOX = 'subbricks.inbox.v1';
 const app = document.getElementById('app');
@@ -99,7 +100,7 @@ function updateCount() {
 // '#/clips/<videoId>' and the like share their page with '#/clips'; '#/import' is #8's old name for clips
 const ROUTES = {
   '#/': ['home', renderHome], '#/review': ['review', renderReview], '#/clips': ['clips', renderImport], '#/import': ['clips', renderImport],
-  '#/cards': ['cards', renderManage], '#/settings': ['settings', renderSettings], '#/level': ['settings', renderLevel], '#/install': ['settings', renderInstall],
+  '#/cards': ['cards', renderManage], '#/settings': ['settings', renderSettings], '#/level': ['settings', renderLevel], '#/install': ['settings', renderInstall], '#/welcome': ['home', renderWelcome],
 };
 
 function route() {
@@ -116,10 +117,10 @@ function route() {
   updateCount();
 }
 
-// first visit: offer the level test once (replaceState so Back does not bounce the user into it again)
+// first visit: the welcome roadmap once (its first step is the level test); replaceState so Back does not bounce back
 if (!state.prefs.asked) {
   ctx.setPrefs({ ...state.prefs, asked: true });
-  if (!location.hash.startsWith('#/level')) history.replaceState(null, '', '#/level');
+  if (!location.hash.startsWith('#/welcome')) history.replaceState(null, '', '#/welcome');
 }
 
 // Chrome extension bridge (docs/PLAN.md section 4): words saved on streaming sites arrive here

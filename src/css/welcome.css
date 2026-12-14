@@ -1,0 +1,22 @@
+.welcome { display: grid; gap: 16px; }
+.welcome .hero { margin-top: 0; }
+.welcome h1 { margin: 0; }
+.welcome .logo { color: var(--primary); font-size: 1.3em; }
+.welcome .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.road { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; position: relative; }
+.road::before { content: ''; position: absolute; left: 19px; top: 20px; bottom: 20px; border-left: 4px dashed var(--border); } /* the road */
+.road > li { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 12px; align-items: start; position: relative; }
+.road .num { width: 42px; height: 42px; display: grid; place-items: center; font-size: 24px; background: var(--card); border: 3px solid var(--ink); border-radius: 3px; box-shadow: 0 3px 0 var(--ink); }
+.road .done .num { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+.road .panel { margin-top: 0; justify-items: start; }
+.pts { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.boxes { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 6px; width: 100%; }
+.boxes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.boxes li { display: grid; gap: 2px; padding: 8px; border: 3px solid var(--ink); border-radius: 3px; text-align: center; }
+.boxes .px { font-size: 18px; }
+.welcome .actions .btn { flex: 1 1 240px; text-align: center; }
+.road .num { font-size: 30px; }
+.plans { width: 100%; border-collapse: collapse; margin: 4px 0; }
+.plans caption { text-align: left; caption-side: bottom; padding-top: 4px; font-size: 13px; }
+.plans th, .plans td { text-align: left; padding: 6px 8px; border-bottom: 2px solid var(--border); }
+.plans th { font-weight: 600; }

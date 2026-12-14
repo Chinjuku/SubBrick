@@ -126,7 +126,7 @@ export function renderSettings(ctx) {
 
   drawLevel(); drawKnown();
   root.append(
-    h('h1', {}, 'ตั้งค่า'), msg, err,
+    h('h1', {}, 'ตั้งค่า'), h('p', {}, h('a', { href: '#/welcome' }, 'วิธีใช้ SubBricks ทีละขั้น')), msg, err,
     h('div', { class: 'panel' }, h('h2', {}, 'การเรียน'),
       h('div', { class: 'form-row' }, h('label', { for: 's-goal' }, 'เป้าต่อวัน (การ์ด)'), goalIn, goalErr),
       h('fieldset', { class: 'form-row' }, h('legend', {}, 'เสียงเริ่มต้น'), ...voiceBtns),
