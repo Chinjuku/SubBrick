@@ -40,7 +40,8 @@ const CSS = `
 
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; };
 const local = makeLocal();
-const ask = msg => chrome.runtime.sendMessage(msg).catch(() => ({ error: 'ส่วนขยายเพิ่งถูกโหลดใหม่ รีเฟรชหน้านี้หนึ่งครั้ง' }));
+// sendMessage throws at once (not a rejected promise) when the extension was reloaded under an open tab
+const ask = async msg => { try { return await chrome.runtime.sendMessage(msg); } catch { return { error: 'ส่วนขยายเพิ่งถูกโหลดใหม่ รีเฟรชหน้านี้หนึ่งครั้ง' }; } };
 
 export function startOverlay(site) {
   let snap, thaiLine = true, trError = false, lines = [], key = '', pausedByUs = false, lastTitle = '';

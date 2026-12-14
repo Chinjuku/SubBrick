@@ -27,6 +27,10 @@ describe('local translator', () => {
     expect(T.create).toHaveBeenCalledTimes(1);
     expect(await l.translate('a')).toBe('สวัสดี:a');
   });
+  it('gives up when the browser never answers', async () => {
+    const T = { availability: () => new Promise(() => {}), create: vi.fn() };
+    expect(await makeLocal(T, 20).translate('a')).toBeNull();
+  });
   it('gives up quietly when unavailable or when create throws', async () => {
     expect(await makeLocal(fake('unavailable')).translate('a')).toBeNull();
     const T = fake('available'); T.create.mockRejectedValue(new Error('x'));
