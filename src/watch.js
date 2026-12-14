@@ -5,6 +5,7 @@ import { lineAt, tokens } from './stage.js';
 import { scoreShadow } from './shadow.js';
 import { speak } from './speech.js';
 import { variantOf } from './variants.js';
+import { openQuiz } from './clipquiz.js';
 
 // translation cache {videoId: {d, th}}: keep the newest `keep` videos by day
 export const pruneTr = (all, keep = 10) =>
@@ -28,7 +29,7 @@ function loadApi() {
 // lookup(word) -> existing card or undefined; onSave(word) -> true if saved, false if it turned out to be a duplicate.
 // lines: [{text,t,d}]; th: {[lineIndex]: string} (filled by the host); wantTr(index) asks the host to translate ahead;
 // meaningOf(word, sentence) -> Promise<{meaning,pos,region?,other?}> (rejects with a Thai message)
-export function renderWatch(video, { lookup, onSave, onKnown, onFirstPlay, onVisible, onReset, lines, th, thaiLine, wantTr, meaningOf }) {
+export function renderWatch(video, { markOf = () => '', lookup, onSave, onKnown, onFirstPlay, onVisible, onReset, lines, th, thaiLine, wantTr, meaningOf }) {
   const status = h('p', { class: 'muted', role: 'status' });
   const error = h('p', { class: 'error', role: 'alert' });
   const count = h('span', { class: 'muted' });
@@ -54,9 +55,11 @@ export function renderWatch(video, { lookup, onSave, onKnown, onFirstPlay, onVis
   const bulk = h('div', { class: 'bulk' });
   let confirming = false;
   const fsBtn = h('button', { type: 'button', class: 'btn small', onclick: toggleFullscreen }, 'เต็มจอ');
+  const quizBtn = h('button', { type: 'button', class: 'btn small yellow', onclick: () => quiz(false) }, 'ควิซ');
   const el = h('section', { class: 'stage', 'aria-label': 'ดูคลิปและเก็บคำศัพท์' },
     h('div', { class: 'stage-bar' },
       h('h2', { class: 'stage-title' }, video.title),
+      quizBtn,
       document.fullscreenEnabled && fsBtn,
       h('button', { type: 'button', class: 'btn small', onclick: () => onReset() }, 'ล้างลิงก์'),
     ),
@@ -115,6 +118,21 @@ export function renderWatch(video, { lookup, onSave, onKnown, onFirstPlay, onVis
   }
 
   const say = (msg = '', err = '') => { status.textContent = msg; error.textContent = err; };
+
+  // quiz on the clip's hard words (levels switched on, minus words marked known); opens by itself when the video ends
+  function quiz(ended) {
+    if (document.querySelector('dialog.quiz')) return;
+    openQuiz(video.words.filter(w => levelOn(w) && !w.known), {
+      ended,
+      save: w => {
+        if (w.saved || lookup(w.word) || !w.meaning.trim() || !onSave(w)) return false;
+        w.saved = true;
+        if (entries.has(w)) paintState(w);
+        drawBulk();
+        return true;
+      },
+    });
+  }
 
   function toggleFullscreen() {
     if (document.fullscreenElement) document.exitFullscreen();
@@ -206,7 +224,13 @@ export function renderWatch(video, { lookup, onSave, onKnown, onFirstPlay, onVis
       playerVars: { playsinline: 1, fs: 0 }, // YouTube's own fullscreen would hide the word panel; ours covers both
       events: {
         onReady: () => player.setPlaybackRate(slow ? 0.75 : 1),
-        onStateChange: e => { if (e.data === YT.PlayerState.PLAYING && !started) { started = true; onFirstPlay(); } },
+        onStateChange: e => {
+          if (e.data === YT.PlayerState.PLAYING && !started) { started = true; onFirstPlay(); }
+          if (e.data === YT.PlayerState.ENDED && loopIdx == null) {
+            if (document.fullscreenElement === el) document.exitFullscreen();
+            quiz(true);
+          }
+        },
         onError: () => {
           blocked = true; shownKey = null;
           say('', 'เล่นคลิปนี้ในแอปไม่ได้ (เจ้าของคลิปห้ามฝัง) แสดงคำทั้งหมดแทน เปิดดูที่ YouTube ได้จากลิงก์เวลาของแต่ละคำ');
@@ -259,7 +283,7 @@ export function renderWatch(video, { lookup, onSave, onKnown, onFirstPlay, onVis
   function drawLine(i) {
     fill(lineBox, i < 0
       ? h('span', { class: 'muted' }, 'กดเล่นวิดีโอ แล้วแตะคำในประโยคเพื่อดูความหมาย')
-      : tokens(lines[i].text).map(t => t.word ? h('button', { type: 'button', class: 'tok', onclick: () => tapWord(t.word, i) }, t.text) : t.text));
+      : tokens(lines[i].text).map(t => t.word ? h('button', { type: 'button', class: `tok ${markOf(t.word)}`.trim(), onclick: () => tapWord(t.word, i) }, t.text) : t.text));
     drawTh(i);
     for (const b of transcript.querySelectorAll('[aria-current]')) b.removeAttribute('aria-current');
     const cur = transcript.children[i];

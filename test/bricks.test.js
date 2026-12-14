@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { BLUEPRINTS, slots, toSvg } from '../src/blueprints.js';
-import { syncBricks, layout, completePlan, pickPlan } from '../src/bricks.js';
+import { syncBricks, layout, completePlan, pickPlan, planStatus } from '../src/bricks.js';
 
 const empty = { earned: [], plan: null, built: [] };
 const card = (word, box) => ({ word, box });
@@ -71,11 +71,16 @@ describe('completePlan / pickPlan', () => {
     expect(done).toMatchObject({ plan: null, built: [{ id: 'lodge', d: '2026-02-02' }] });
     expect(full.plan).toBe('lodge');
   });
-  it('refuses pick while a plan is active or id is unknown', () => {
-    const active = ledger(1, { plan: 'lodge' });
-    expect(pickPlan(active, 'castle')).toBe(active);
+  it('picks only unlocked blueprints, and can switch the current plan', () => {
     expect(pickPlan(empty, 'nope')).toBe(empty);
-    expect(pickPlan(empty, 'castle').plan).toBe('castle');
+    expect(pickPlan(empty, 'castle')).toBe(empty); // locked until the lighthouse is built
+    expect(pickPlan(empty, 'lodge').plan).toBe('lodge');
+    const active = ledger(5, { plan: 'lodge' });
+    expect(pickPlan(active, 'lodge')).toBe(active);
+    const after = ledger(50, { built: [{ id: 'lodge', d: 'x' }], plan: 'lodge' });
+    const switched = pickPlan(after, 'cottage');
+    expect(switched.plan).toBe('cottage');
+    expect(layout(switched, BLUEPRINTS).current.placed).toBe(4); // bricks move with the plan
   });
 });
 
@@ -96,5 +101,15 @@ describe('nextBricks', () => {
     ];
     expect(nextBricks(cards, { earned: [{ w: 'd', d: '2026-12-01' }] })).toEqual({ count: 2, soonest: '2026-12-15' });
     expect(nextBricks([], { earned: [] })).toEqual({ count: 0, soonest: null });
+  });
+});
+
+describe('planStatus', () => {
+  it('unlocks blueprints one by one and keeps built ones open', () => {
+    const st = b => planStatus(b).map(p => `${p.id}:${p.unlocked ? 'open' : 'locked'}${p.built ? '+built' : ''}${p.current ? '+now' : ''}`);
+    expect(st(empty)).toEqual(['lodge:open', 'cottage:locked', 'lighthouse:locked', 'castle:locked']);
+    expect(st({ ...empty, plan: 'cottage', built: [{ id: 'lodge', d: 'x' }] }))
+      .toEqual(['lodge:open+built', 'cottage:open+now', 'lighthouse:locked', 'castle:locked']);
+    expect(planStatus(empty)[3].after).toBe('lighthouse');
   });
 });

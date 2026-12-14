@@ -33,8 +33,22 @@ export function completePlan(bricks, blueprints, day) {
   return { ...bricks, plan: null, built: [...bricks.built, { id: current.id, d: day }] };
 }
 
+// Blueprints unlock in order: the first is open, each next one opens when the one before it is built.
+// A built blueprint can be built again; the current plan can be switched to any unlocked one (placed bricks move with it).
+export function planStatus(bricks, blueprints = BLUEPRINTS) {
+  const built = new Set(bricks.built.map(b => b.id));
+  return blueprints.map((b, i) => ({
+    id: b.id,
+    current: bricks.plan === b.id,
+    built: built.has(b.id),
+    unlocked: i === 0 || built.has(blueprints[i - 1].id),
+    after: i ? blueprints[i - 1].id : null,
+  }));
+}
+
 export function pickPlan(bricks, id) {
-  return bricks.plan === null && BLUEPRINTS.some(b => b.id === id) ? { ...bricks, plan: id } : bricks;
+  const s = planStatus(bricks).find(p => p.id === id);
+  return s?.unlocked && !s.current ? { ...bricks, plan: id } : bricks;
 }
 
 // cards one correct review away from a brick: box 2, word not yet earned; soonest = earliest due date among them

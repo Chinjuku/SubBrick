@@ -17,7 +17,8 @@ export function createBridge({ win, storage, origin }) {
         const { queue = [] } = await storage.get('queue');
         await storage.set({ queue: queue.filter(i => !d.ids.includes(i.id)) });
       } else if (d.type === 'snapshot' && strings(d.deck) && strings(d.known) && strings(d.levels)) {
-        await storage.set({ snapshot: { deck: d.deck, known: d.known, levels: d.levels, at: new Date().toISOString() } });
+        const vocab = Number.isInteger(d.vocab) && d.vocab >= 0 && d.vocab <= 10000 ? d.vocab : 0; // level-test estimate, for highlighting
+        await storage.set({ snapshot: { deck: d.deck, known: d.known, levels: d.levels, vocab, at: new Date().toISOString() } });
       }
     },
     // chrome.storage.onChanged: a word saved in another tab reaches an app tab that is already open

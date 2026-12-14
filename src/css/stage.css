@@ -50,3 +50,28 @@
 }
 /* no white scrollbar track: thin, on the page colour */
 html, .log, .transcript, .stage-panel { scrollbar-width: thin; scrollbar-color: var(--ink-2) transparent; }
+
+/* end-of-clip quiz (T24) */
+dialog.quiz {
+  width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 24px); padding: 20px; overflow: auto;
+  background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 6px; box-shadow: 0 6px 0 var(--ink);
+}
+dialog.quiz::backdrop { background: rgb(29 26 43 / .55); }
+.quiz-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.quiz-head h2 { margin: 0; font-size: 20px; }
+.quiz-types, .quiz-choices { display: grid; gap: 10px; margin: 12px 0; }
+.quiz-types { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.quiz-help { padding-left: 20px; }
+.quiz-q { font-size: 28px; font-weight: 700; margin: 8px 0; overflow-wrap: anywhere; }
+.quiz-q.sentence { font-size: 22px; font-weight: 500; line-height: 1.5; }
+.quiz-q .blank { font-weight: 700; color: var(--red-dk, var(--ink)); }
+.quiz-choice { justify-content: flex-start; text-align: left; white-space: normal; min-height: 48px; }
+.quiz-choice.right, .quiz-choice.right:disabled { background: var(--green-dk); color: #fff; }
+.quiz-choice.wrong, .quiz-choice.wrong:disabled { background: var(--red, #C8352A); color: #fff; text-decoration: line-through; }
+.quiz-note { font-weight: 600; min-height: 1.5em; }
+.quiz-score { font-size: 40px; font-weight: 700; margin: 0; }
+.quiz-missed { padding-left: 20px; }
+
+/* T26: words hard for this learner, same rule as the extension overlay */
+.tok.level { background: var(--yellow-lt); border-bottom: 3px solid var(--yellow); border-radius: 2px; font-weight: 600; }
+.tok.deck, .tok.known { opacity: .6; }

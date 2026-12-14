@@ -1,5 +1,5 @@
 import { BLUEPRINTS, toSvg } from './blueprints.js';
-import { layout, nextBricks, pickPlan } from './bricks.js';
+import { layout, nextBricks, pickPlan, planStatus } from './bricks.js';
 
 const bp = id => BLUEPRINTS.find(b => b.id === id);
 const SEEN = 'subbricks.seen.v1'; // bricks already shown on the home building
@@ -43,18 +43,9 @@ export function renderBuilding(ctx) {
     note.className = 'muted';
     note.textContent = `มีก้อนรออยู่ ${spare} ก้อน จะเติมลงแบบที่เลือกทันที`;
     note.hidden = !spare; // the next-bricks line already explains how bricks come
-    const list = document.createElement('div');
-    list.className = 'plans';
-    for (const b of BLUEPRINTS) {
-      const btn = document.createElement('button');
-      btn.className = 'plan-pick';
-      btn.innerHTML = toSvg(b, 0, 1) + '<span></span>';
-      btn.lastChild.textContent = `${b.name} · ${b.size} ก้อน`;
-      btn.onclick = () => { ctx.setBricks(pickPlan(ctx.bricks, b.id)); ctx.refresh(); };
-      list.append(btn);
-    }
-    el.append(note, why, list);
+    el.append(note, why);
   }
+  el.append(planList(ctx, current));
   if (built.length) {
     const done = document.createElement('div');
     done.className = 'built';
@@ -63,4 +54,30 @@ export function renderBuilding(ctx) {
     el.append(done);
   }
   return el;
+}
+
+// Every blueprint, always visible: the current one, built ones, ones to pick, and locked ones with what opens them.
+function planList(ctx, current) {
+  const wrap = document.createElement('div');
+  wrap.className = 'plan-list';
+  const h3 = document.createElement('h3');
+  h3.textContent = current ? 'แบบแปลนทั้งหมด (กดเพื่อเปลี่ยน ก้อนที่วางแล้วย้ายไปด้วย)' : 'แบบแปลนทั้งหมด';
+  const list = document.createElement('div');
+  list.className = 'plans';
+  for (const s of planStatus(ctx.bricks)) {
+    const b = bp(s.id);
+    const btn = document.createElement('button');
+    btn.className = 'plan-pick' + (s.current ? ' current' : '') + (s.unlocked ? '' : ' locked');
+    btn.setAttribute('aria-pressed', String(s.current));
+    btn.innerHTML = toSvg(b, s.current ? current.placed : s.built ? b.size : 0, 1) + '<span></span><small></small>';
+    btn.children[1].textContent = `${b.name} · ${b.size} ก้อน`;
+    btn.children[2].textContent = s.current ? 'กำลังสร้าง'
+      : !s.unlocked ? `ล็อก: สร้าง${bp(s.after).name}ให้เสร็จก่อน`
+      : s.built ? 'สร้างแล้ว สร้างอีกได้' : 'เลือกได้';
+    btn.disabled = !s.unlocked || s.current;
+    btn.onclick = () => { ctx.setBricks(pickPlan(ctx.bricks, s.id)); ctx.refresh(); };
+    list.append(btn);
+  }
+  wrap.append(h3, list);
+  return wrap;
 }

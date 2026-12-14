@@ -7,6 +7,7 @@ import { translateWindow } from './stage.js';
 import { makeLocal } from './localtr.js';
 import './css/stage.css';
 import { COMMON, RANKS } from './words.js';
+import { wordMark } from './marks.js';
 
 const TR = 'subbricks.tr.v1';
 const local = makeLocal(); // Chrome's on-device translator: free, no key; the server (AI key) is the fallback
@@ -163,6 +164,9 @@ export function renderImport(ctx) {
     tr = { th: saved, busy: false, stop: false };
     watch = renderWatch(video, {
       lines: video.lines, th: tr.th, thaiLine: ctx.settings.thaiLine !== false, wantTr, meaningOf,
+      // yellow = hard for this learner (level test), dimmed = already a card or marked known; same rule as the extension
+      markOf: word => wordMark(word, { deck: ctx.cards.map(c => c.word.toLowerCase()), known: ctx.prefs.known ?? [],
+        levels: [...video.levels], vocab: ctx.prefs.level?.vocab ?? 0 }, RANKS),
       lookup: word => findByWord(ctx.cards, word),
       onSave: saveWord,
       onKnown: (w, on) => ctx.setPrefs({ ...ctx.prefs, known: on ? [...new Set([...ctx.prefs.known, w.word])] : ctx.prefs.known.filter(k => k !== w.word) }),

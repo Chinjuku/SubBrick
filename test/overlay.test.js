@@ -19,3 +19,25 @@ describe('wordMark', () => {
     expect(wordMark('studying', undefined, ranks)).toBe('level');
   });
 });
+
+describe('wordMark with a level test result', () => {
+  it('highlights words ranked beyond the estimated vocabulary', () => {
+    const tested = { deck: [], known: [], levels: ['mid', 'hard', 'rare'], vocab: 5000 };
+    expect(wordMark('studying', tested, ranks)).toBe(''); // rank 4000 < 5000: probably known
+    expect(wordMark('procrastinate', tested, ranks)).toBe('level'); // 9000
+    expect(wordMark('zyzzyva', tested, ranks)).toBe('level'); // not in the list
+    expect(wordMark('studying', { ...tested, vocab: 3500 }, ranks)).toBe('level');
+    expect(wordMark('the', { ...tested, vocab: 100 }, ranks)).toBe(''); // top 3,000 never
+  });
+  it('ignores case', () => {
+    expect(wordMark('Brick', snap, ranks)).toBe('deck');
+    expect(wordMark('Procrastinate', snap, ranks)).toBe('level');
+  });
+});
+
+describe('wordMark contractions', () => {
+  it('never highlights contractions', () => {
+    expect(wordMark("you're", snap, ranks)).toBe('');
+    expect(wordMark('didn\u2019t', snap, ranks)).toBe('');
+  });
+});

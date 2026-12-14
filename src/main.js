@@ -129,7 +129,7 @@ const toBridge = data => postMessage({ ns: 'subbricks', ...data }, location.orig
 function sendSnapshot() {
   if (!state.extension) return;
   toBridge({ type: 'snapshot', deck: state.cards.map(c => c.word.toLowerCase()), known: state.prefs.known ?? [],
-    levels: state.prefs.level?.levels ?? ['mid', 'hard', 'rare'] });
+    levels: state.prefs.level?.levels ?? ['mid', 'hard', 'rare'], vocab: state.prefs.level?.vocab ?? 0 });
 }
 addEventListener('message', e => {
   if (!bridgeOk(e) || e.data.type !== 'items' || !Array.isArray(e.data.items)) return;

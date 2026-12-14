@@ -8,6 +8,7 @@ import { wordMark } from './marks.js';
 import { makeLocal } from '../../src/localtr.js';
 import { loadFonts, PIXEL, TEXT } from './fonts.js';
 import { sanitize, sampleFile } from './sample.js';
+import { makeSmoother } from './cues.js';
 
 const CSS = `
 :host { all: initial; }
@@ -22,6 +23,8 @@ const CSS = `
 .en .deck, .en .known { opacity: .6; }
 .th { font-size: .8em; color: #FFF3D6; margin-top: 2px; }
 .th:empty { display: none; }
+.th.stale { opacity: .45; } /* the previous Thai line stays (faded) until the new one arrives, so the box never jumps */
+.box { transition: none; }
 .pop { position: fixed; pointer-events: auto; width: min(340px, 90vw); transform: translateX(-50%); color: #1D1A2B; background: #FFFBF0;
   border: 3px solid #1D1A2B; border-radius: 3px; box-shadow: 6px 6px 0 #1D1A2B; padding: 12px 14px; font-size: 15px; line-height: 1.5; text-align: left; }
 .pop[hidden] { display: none; }
@@ -49,7 +52,7 @@ const ask = async msg => { try { return await chrome.runtime.sendMessage(msg); }
 
 export function startOverlay(site) {
   loadFonts();
-  let snap, forceEn = true, doneFor = '', attempts = 0, thaiLine = true, trError = false, lines = [], key = '', pausedByUs = false, lastTitle = '';
+  let trTimer, snap, forceEn = true, doneFor = '', attempts = 0, thaiLine = true, trError = false, lines = [], key = '', pausedByUs = false, lastTitle = '';
   chrome.storage.local.get(['snapshot', 'thaiLine', 'forceEn']).then(d => { snap = d.snapshot; thaiLine = d.thaiLine !== false; forceEn = d.forceEn !== false; draw(); });
   chrome.storage.onChanged.addListener((c, area) => {
     if (area !== 'local') return;
@@ -82,13 +85,19 @@ export function startOverlay(site) {
     en.replaceChildren(...lines.map(line => el('div', {}, ...tokens(line).map(t => (t.word
       ? el('button', { type: 'button', className: wordMark(t.word, snap, RANKS), textContent: t.text, onclick: () => open(t.word, lines.join(' ')) })
       : t.text)))));
-    th.textContent = '';
-    if (!thaiLine || trError || !lines.length) return;
+    if (!thaiLine || trError || !lines.length) { th.textContent = ''; th.classList.remove('stale'); return; }
+    th.classList.add('stale');
+    clearTimeout(trTimer);
+    trTimer = setTimeout(translateNow, 300); // rolling captions change word by word: translate once they settle
+  }
+
+  function translateNow() {
     const asked = key;
     const line = lines.join(' ').slice(0, 300);
     // on-device first (free, instant); the server (AI key) is the fallback
     local.translate(line).then(v => (v != null ? { value: v } : ask({ type: 'translate', line }))).then(r => {
       if (asked !== key) return;
+      th.classList.remove('stale');
       if (r.error) { trError = true; th.textContent = `แปลไทยไม่ได้: ${r.error}`; } else if (r.value) th.textContent = `${r.value} (แปลอัตโนมัติ)`;
     });
   }
@@ -162,6 +171,8 @@ export function startOverlay(site) {
     });
   }
 
+  const smooth = makeSmoother();
+
   addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { e.preventDefault(); e.stopImmediatePropagation(); close(); } }, true);
 
   // shortcut: polls every 250 ms instead of observing, because sites replace the caption node; fine for one tab
@@ -179,8 +190,9 @@ export function startOverlay(site) {
     if (!hide.isConnected) document.head.append(hide);
     place();
     lastTitle = site.title(document) || lastTitle; // Netflix shows its title only with the controls
-    const next = site.readCue(root), k = next.join('\n');
-    if (k !== key && pop.hidden) { key = k; lines = next; draw(); }
+    if (!pop.hidden) return; // the line stays put while its word popup is open
+    const next = smooth(site.readCue(root), Date.now());
+    if (next) { lines = next; key = next.join('\n'); draw(); }
   }, 250);
 
   // popup "save sample": the subtitle subtree only, sanitized

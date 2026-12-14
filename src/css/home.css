@@ -26,3 +26,12 @@
 .home-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
 .home-head { align-items: center; }
 .building .next-bricks { font-weight: 600; }
+.plan-list h3 { margin: 12px 0 8px; font-size: 16px; }
+.plan-pick small { font-weight: 400; font-size: 14px; }
+.plan-pick.current { background: var(--yellow, #F8C630); }
+.plan-pick:disabled { cursor: default; }
+.plan-pick.current:disabled { opacity: 1; }
+.plan-pick.locked { box-shadow: none; border-style: dashed; color: var(--ink-2); }
+.plan-pick.locked svg { opacity: .45; filter: grayscale(1); }
+.plan-pick:disabled:active { transform: none; box-shadow: 0 4px 0 var(--ink); }
+.plan-pick.locked:active { box-shadow: none; }
