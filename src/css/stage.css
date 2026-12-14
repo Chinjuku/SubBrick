@@ -42,8 +42,11 @@
   .line-th { font-size: 22px; line-height: 1.4; color: var(--ink); }
   .tok { min-width: 0; padding: 0 2px; }
   /* leave room under the video for both subtitle lines and the buttons */
-  .stage-video .player { max-height: none; width: min(100%, calc((100vh - 380px) * 16 / 9)); margin-inline: auto; }
   .stage-panel { max-height: calc(100vh - 120px); }
+}
+/* tall enough screens: shrink the video so both subtitle lines and the buttons fit without scrolling (short phone landscape keeps the old size and scrolls) */
+@media (min-height: 600px) and ((min-width: 801px) or (orientation: landscape)) {
+  .stage-video .player { max-height: none; width: min(100%, calc((100vh - 380px) * 16 / 9)); margin-inline: auto; }
 }
 /* no white scrollbar track: thin, on the page colour */
 html, .log, .transcript, .stage-panel { scrollbar-width: thin; scrollbar-color: var(--ink-2) transparent; }
