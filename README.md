@@ -67,6 +67,8 @@ cp .env.example .env
 
 ภาพทั้งหมด (คอมพิวเตอร์ มือถือ และส่วนขยาย) อยู่ใน [docs/portfolio](docs/portfolio)
 
+ภาพวิดีโอในภาพหน้าจอมาจาก TED Talk "Inside the Mind of a Master Procrastinator" โดย Tim Urban ([youtube.com/watch?v=arj7oStGLkU](https://www.youtube.com/watch?v=arj7oStGLkU)) © TED Conferences, LLC ใช้เพื่อแสดงการทำงานของแอปเท่านั้น SubBricks ไม่มีส่วนเกี่ยวข้องกับ TED
+
 ## ข้อจำกัด
 
 - ส่วนขยายใช้ได้เฉพาะ Chrome บนคอมพิวเตอร์ Safari ยังไม่รองรับ
