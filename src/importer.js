@@ -4,10 +4,21 @@ import { today } from './clock.js';
 import { extractHardWords, parseVideoId, timeLink } from './youtube.js';
 import { pruneTr, renderWatch } from './watch.js';
 import { translateWindow } from './stage.js';
+import { makeLocal } from './localtr.js';
 import './css/stage.css';
 import { COMMON, RANKS } from './words.js';
 
 const TR = 'subbricks.tr.v1';
+const local = makeLocal(); // Chrome's on-device translator: free, no key; the server (AI key) is the fallback
+
+// Thai for these lines: on-device when every line comes back, else one server call for all of them
+async function thaiLines(lines) {
+  const loc = await Promise.all(lines.map(l => local.translate(l)));
+  if (loc.every(t => typeof t === 'string')) return loc;
+  return (await fetchJson('/api/translations', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lines }),
+  }, 60000)).th;
+}
 const BATCH = 50; // server accepts at most 50 words per meanings call
 
 // fetch + JSON with a timeout, so a stuck request frees the UI instead of spinning forever
@@ -69,7 +80,7 @@ export function renderImport(ctx) {
     else { status.textContent = msg; error.textContent = err; }
   };
 
-  function onFetch(e) { e.preventDefault(); load(urlInput.value); }
+  function onFetch(e) { e.preventDefault(); local.warm(); load(urlInput.value); } // a click lets Chrome download the translator once
 
   async function load(url) {
     say('กำลังดึงซับ…');
@@ -103,11 +114,7 @@ export function renderImport(ctx) {
     if (!idx.length) return;
     const owner = video;
     tr.busy = true;
-    fetchJson('/api/translations', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ lines: idx.map(i => video.lines[i].text.slice(0, 300)) }),
-    }, 60000).then(({ th }) => {
+    thaiLines(idx.map(i => video.lines[i].text.slice(0, 300))).then(th => {
       if (owner !== video) return;
       idx.forEach((i, k) => { if (typeof th[k] === 'string') tr.th[i] = th[k]; });
       try {

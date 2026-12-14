@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { makeLocal } from '../extension/src/localtr.js';
+import { makeLocal } from '../src/localtr.js';
 
 const fake = (status, out = 'สวัสดี') => ({
   availability: vi.fn(async () => status),

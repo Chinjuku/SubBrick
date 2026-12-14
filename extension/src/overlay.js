@@ -5,7 +5,7 @@ import { RANKS } from '../../src/words.js';
 import { variantOf } from '../../src/variants.js';
 import { speak } from '../../src/speech.js';
 import { wordMark } from './marks.js';
-import { makeLocal } from './localtr.js';
+import { makeLocal } from '../../src/localtr.js';
 import { loadFonts, PIXEL, TEXT } from './fonts.js';
 import { sanitize, sampleFile } from './sample.js';
 
