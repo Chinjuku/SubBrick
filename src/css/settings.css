@@ -19,3 +19,5 @@
 .install .how { padding-left: 40px; }
 .install .how li { margin-bottom: 12px; }
 .install .how p { margin: 2px 0 0; }
+.install .how .shot { display: block; width: 100%; max-width: 640px; height: auto; margin-top: 8px; border: 3px solid var(--ink); border-radius: 3px; }
+.install .how .shot.popup { max-width: 300px; }

@@ -1,20 +1,81 @@
 # SubBricks
 
-Learn English words from what you watch. Save words from YouTube clips (and, with the Chrome extension, from Netflix, Disney+ and HBO Max subtitles), review them in 1/3/7-day boxes, and every word that reaches box 3 becomes a brick for a pixel building. Dam the beaver shows you the next step.
+เรียนคำศัพท์อังกฤษจากคลิปและซีรีส์ที่ดูอยู่แล้ว เก็บคำจากซับ YouTube (และจาก Netflix, Disney+, HBO Max ผ่านส่วนขยาย Chrome) ทบทวนแบบกล่อง 1/3/7 วัน คำที่จำได้จริงกลายเป็นอิฐ ค่อยๆ สร้างบ้านพิกเซลทีละก้อน
 
-Grown from project #8 (flashcards). Your #8 cards are kept: SubBricks runs on the same address, http://localhost:5188.
+*Learn English words from what you watch: save words from subtitles, review them in 1/3/7-day boxes, and every word you really know becomes a brick for a pixel house. Thai UI, runs on your own computer.*
 
-## Run
+| คอมพิวเตอร์ | มือถือ |
+|---|---|
+| ![หน้าคลิป: วิดีโอ ซับอังกฤษ บรรทัดแปลไทย และรายการคำยาก](docs/portfolio/desktop/07-clip-stage.jpg) | ![หน้าแรกบนมือถือ](docs/portfolio/phone/02-home.png) |
+
+## ทำอะไรได้บ้าง
+
+- **วัดระดับคำศัพท์** 48 คำ 3 นาที แอปจะขีดเส้นใต้เฉพาะคำที่น่าจะยังไม่รู้
+- **คลิป YouTube:** วางลิงก์คลิปที่มีซับอังกฤษ ดูไปแตะคำไป ได้ความหมายพร้อมประโยค มีบรรทัดแปลไทย วนประโยค เล่นช้า และฝึกพูดตาม
+- **ส่วนขยาย Chrome:** ซับบน YouTube และ Netflix กดได้ทีละคำ มีบรรทัดแปลไทย และเลือกเสียงกับซับอังกฤษให้เอง
+- **ทบทวนการ์ด** 3 กล่อง ทุก 1, 3, 7 วัน ฟังเสียงได้ทั้งสำเนียง US และ UK
+- **เควสประจำวัน** ตั้งเป้าว่าจะทบทวนวันละกี่ใบ ทำติดกันนับเป็นวันต่อเนื่อง
+- **ต่ออิฐสร้างบ้าน** การ์ดที่ขึ้นกล่อง 3 ได้อิฐ 1 ก้อน มีแบบแปลน 4 แบบ
+- **จัดการการ์ด** ค้นหา แก้ ลบ สำรองข้อมูล และส่งออกไป Anki
+
+ข้อมูลทั้งหมดเก็บในเบราว์เซอร์ของคุณเอง ไม่มีบัญชี ไม่มีการส่งการ์ดขึ้นเซิร์ฟเวอร์
+
+## ลองใช้บนเครื่องตัวเอง
+
+ต้องมี [Node.js](https://nodejs.org) 18 ขึ้นไป และ Google Chrome บนคอมพิวเตอร์
 
 ```bash
+git clone https://github.com/Chinjuku/SubBrick.git
+cd SubBrick
 npm install
-cp .env.example .env   # optional: add ANTHROPIC_API_KEY or GEMINI_API_KEY for Thai meanings
-npm run dev            # http://localhost:5188
+npm start
 ```
 
-`npm start` builds the app and serves the production build on the same port. `npm test` runs the tests.
+แล้วเปิด **http://localhost:5188** ใน Chrome ครั้งแรกจะเจอหน้า "ยินดีต้อนรับ" ที่พาไปทีละขั้น (เปิดดูอีกได้จากปุ่ม "? วิธีใช้ SubBricks" ในหน้าแรก)
 
-## Rules this app keeps
+- `npm start` สร้างแอปและส่วนขยาย แล้วเปิดเซิร์ฟเวอร์ที่พอร์ต 5188 (พอร์ตนี้ตายตัว เพราะข้อมูลในเบราว์เซอร์ผูกกับที่อยู่นี้) บน Windows ขั้นสร้างไฟล์ zip ของส่วนขยายต้องใช้คำสั่ง `zip` จึงควรรันใน Git Bash หรือ WSL
+- `npm run dev` เปิดแบบนักพัฒนา แก้โค้ดแล้วหน้าเปลี่ยนทันที
+- `npm test` รันเทสต์
 
-- AI keys stay in `.env` on the local server. The browser and the extension never see them.
-- The extension reads only the subtitle text already on screen. It never downloads video or touches DRM. Personal use only.
+### ความหมายและคำแปล (ไม่ใส่ key ก็ใช้ได้)
+
+- **ไม่มี key:** Chrome รุ่นใหม่มีตัวแปลในเครื่อง (Translator API) แอปใช้แปลบรรทัดไทยและความหมายคำได้ฟรี แต่แปลทีละคำ ไม่ดูบริบท
+- **มี key:** ความหมายดีกว่า ดูบริบทในประโยค คัดลอก `.env.example` เป็น `.env` แล้วใส่ `ANTHROPIC_API_KEY` หรือ `GEMINI_API_KEY` อย่างใดอย่างหนึ่ง key อยู่แค่บนเซิร์ฟเวอร์ในเครื่อง ไม่ถูกส่งไปที่เบราว์เซอร์หรือส่วนขยาย
+
+```bash
+cp .env.example .env
+```
+
+### ติดตั้งส่วนขยาย Chrome
+
+เปิดแอปแล้วไปที่ **ตั้งค่า > วิธีติดตั้งส่วนขยายทีละขั้น และดาวน์โหลด** (หรือ http://localhost:5188/#/install) มีปุ่มดาวน์โหลดไฟล์ zip และภาพประกอบทุกขั้น สรุปสั้นๆ:
+
+1. ดาวน์โหลด `subbricks-extension.zip` แล้วแตกไฟล์ (เก็บโฟลเดอร์ไว้ ห้ามลบ)
+2. เปิด `chrome://extensions` แล้วเปิด **Developer mode**
+3. กด **Load unpacked** แล้วเลือกโฟลเดอร์ที่แตกไว้
+4. เปิดคลิป YouTube ที่มีซับอังกฤษ ซับจะกดได้ทีละคำ
+
+ส่วนขยายลงแบบโหมดนักพัฒนา ใช้ได้ไม่จำกัดเวลา แต่ไม่อัปเดตเอง ทุกครั้งที่มีเวอร์ชันใหม่ต้องแตกไฟล์ทับแล้วกด reload ส่วนขยายต่อกับเซิร์ฟเวอร์ที่ `http://localhost:5188` เป็นค่าเริ่มต้น เปลี่ยนได้ในป๊อปอัปของส่วนขยาย
+
+## ภาพหน้าจอ
+
+| | |
+|---|---|
+| ![หน้าแนะนำ: แผน 7 ขั้น](docs/portfolio/desktop/01-welcome.png) | ![ทบทวนการ์ด ด้านหลัง](docs/portfolio/desktop/05-review-back.png) |
+| ![หน้าแรก: เป้าวันนี้และบ้านที่กำลังสร้าง](docs/portfolio/desktop/02-home.png) | ![รายการการ์ด](docs/portfolio/desktop/08-cards.png) |
+| ![ซับของ SubBricks บน YouTube กับบรรทัดแปลไทย](docs/portfolio/extension/youtube-subtitles.png) | ![กล่องความหมายเมื่อกดคำบนวิดีโอ](docs/portfolio/extension/youtube-word-popup.png) |
+
+ภาพทั้งหมด (คอมพิวเตอร์ มือถือ และส่วนขยาย) อยู่ใน [docs/portfolio](docs/portfolio)
+
+## ข้อจำกัด
+
+- ส่วนขยายใช้ได้เฉพาะ Chrome บนคอมพิวเตอร์ Safari ยังไม่รองรับ
+- ทดสอบกับหน้าจริงแล้วเฉพาะ YouTube และ Netflix ส่วน Disney+ กับ HBO Max ยังไม่ได้ทดสอบกับหน้าจริง
+- ส่วนขยายอ่านเฉพาะข้อความซับที่อยู่บนจอ ไม่ดาวน์โหลดวิดีโอ ไม่แตะ DRM ใช้ส่วนตัวเท่านั้น
+- ฝึกพูดตามใช้ระบบรู้จำเสียงของ Chrome ซึ่งส่งเสียงไปที่เซิร์ฟเวอร์ของ Google และเสียงสำเนียง UK ใช้เสียงของ Google ที่ต้องต่ออินเทอร์เน็ต
+
+## เทคโนโลยี
+
+Vite 6 + JavaScript ล้วน (ไม่มีเฟรมเวิร์ก), vitest, ส่วนขยาย Chrome Manifest V3, Web Speech API, Chrome Translator API, เซิร์ฟเวอร์ Node ในตัว Vite สำหรับเรียก AI
+
+ฟอนต์: [Silver](https://poppyworks.itch.io/silver) โดย Poppy Works (CC BY 4.0) และ IBM Plex Sans Thai (SIL OFL 1.1) รายละเอียดใน [public/fonts/CREDITS.md](public/fonts/CREDITS.md)
