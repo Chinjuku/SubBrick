@@ -16,6 +16,11 @@ describe('pickVoice', () => {
     const local = v('en-US', true, 'local');
     expect(pickVoice([v('en-US', false, 'net'), local], 'us')).toBe(local);
   });
+  it('UK prefers Google UK English Female over the local en-GB voice', () => {
+    const g = v('en-GB', false, 'Google UK English Female');
+    expect(pickVoice([v('en-GB', true, 'Daniel'), g], 'uk')).toBe(g);
+    expect(pickVoice([v('en-US', false, 'Google US English'), v('en-US', true, 'Samantha')], 'us').name).toBe('Samantha');
+  });
   it('missing voice gives null', () => {
     expect(pickVoice([v('en-US')], 'uk')).toBeNull();
     expect(pickVoice([], 'us')).toBeNull();
