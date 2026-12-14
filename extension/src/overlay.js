@@ -5,6 +5,7 @@ import { RANKS } from '../../src/words.js';
 import { variantOf } from '../../src/variants.js';
 import { speak } from '../../src/speech.js';
 import { wordMark } from './marks.js';
+import { makeLocal } from './localtr.js';
 import { sanitize, sampleFile } from './sample.js';
 
 const CSS = `
@@ -38,6 +39,7 @@ const CSS = `
 `;
 
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; };
+const local = makeLocal();
 const ask = msg => chrome.runtime.sendMessage(msg).catch(() => ({ error: 'ส่วนขยายเพิ่งถูกโหลดใหม่ รีเฟรชหน้านี้หนึ่งครั้ง' }));
 
 export function startOverlay(site) {
@@ -76,9 +78,11 @@ export function startOverlay(site) {
     th.textContent = '';
     if (!thaiLine || trError || !lines.length) return;
     const asked = key;
-    ask({ type: 'translate', line: lines.join(' ').slice(0, 300) }).then(r => {
+    const line = lines.join(' ').slice(0, 300);
+    // on-device first (free, instant); the server (AI key) is the fallback
+    local.translate(line).then(v => (v != null ? { value: v } : ask({ type: 'translate', line }))).then(r => {
       if (asked !== key) return;
-      if (r.error) { trError = true; th.textContent = `แปลไทยไม่ได้: ${r.error}`; } else th.textContent = r.value ?? '';
+      if (r.error) { trError = true; th.textContent = `แปลไทยไม่ได้: ${r.error}`; } else if (r.value) th.textContent = `${r.value} (แปลอัตโนมัติ)`;
     });
   }
 
@@ -89,6 +93,7 @@ export function startOverlay(site) {
   }
 
   function open(word, sentence) {
+    local.warm(); // a click is the user activation Chrome needs to start the one-time model download
     const v = site.video(document);
     if (v && !v.paused) { v.pause(); pausedByUs = true; }
     const t = v?.currentTime ?? 0;
