@@ -8,9 +8,14 @@
     "preview": "vite preview",
     "start": "npm run build:ext && vite build && vite preview",
     "test": "TZ=America/New_York vitest run",
-    "build:ext": "node scripts/build-ext.mjs"
+    "build:ext": "node scripts/build-ext.mjs",
+    "app": "npm run build:ext && vite build && electron .",
+    "dist:mac": "npm run build:ext && vite build && electron-builder --mac",
+    "dist:win": "npm run build:ext && vite build && electron-builder --win"
   },
   "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "jsdom": "^31.3.0",
     "subset-font": "^2.10.0",
     "vite": "^6.0.0",
@@ -20,5 +25,55 @@
     "@anthropic-ai/sdk": "^1.19.0",
     "@fontsource/ibm-plex-sans-thai": "^5.3.1",
     "youtube-transcript": "^1.3.1"
+  },
+  "main": "desktop/main.js",
+  "productName": "SubBricks",
+  "version": "1.0.0",
+  "description": "เรียนคำศัพท์อังกฤษจากซับ แล้วต่ออิฐสร้างบ้าน",
+  "author": "Chinjuku",
+  "license": "MIT",
+  "build": {
+    "appId": "io.github.chinjuku.subbricks",
+    "productName": "SubBricks",
+    "icon": "public/icons/icon-512.png",
+    "files": [
+      "desktop/**",
+      "server/**",
+      "src/**/*.js",
+      "dist/**",
+      "package.json",
+      "!src/css/**"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.education",
+      "identity": "-",
+      "hardenedRuntime": false
+    },
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "SubBricks-${version}-win-portable.exe"
+    },
+    "artifactName": "SubBricks-${version}-${os}-${arch}.${ext}"
   }
 }
