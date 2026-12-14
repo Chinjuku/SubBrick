@@ -1,7 +1,7 @@
 // API endpoints, mounted on both the dev server (`npm run dev`) and the preview server (`npm start`). AI keys stay here, never in the browser bundle.
 import { fetchTranscript } from 'youtube-transcript';
 import { parseVideoId, normalizeLines } from '../src/youtube.js';
-import { fillMeanings, translateLines, ProviderError, POS } from './providers.js';
+import { fillMeanings, translateLines, judgeAnswers, ProviderError, POS } from './providers.js';
 
 const MAX_WORDS = 50;
 const MAX_BODY = 20_000;
@@ -105,6 +105,32 @@ export async function translations(req, res, translate = translateLines) {
   }
 }
 
+// level test: does the typed Thai answer mean the English word? {items:[{word, answer}]} -> {ok: {word: bool}}
+export async function judge(req, res, ask = judgeAnswers) {
+  if (!String(req.headers['content-type']).startsWith('application/json')) return send(res, 415, { error: 'json_only' });
+  let items;
+  try {
+    items = (await readJson(req)).items;
+  } catch {
+    return send(res, 400, { error: 'bad_body' });
+  }
+  if (!Array.isArray(items) || !items.length || items.length > MAX_WORDS
+      || !items.every(i => typeof i?.word === 'string' && i.word.length <= 40 && typeof i?.answer === 'string' && i.answer.length <= 100)) {
+    return send(res, 400, { error: 'bad_items', message: `ส่งได้ 1-${MAX_WORDS} คำ` });
+  }
+  try {
+    const { text } = await ask(items);
+    let out;
+    try { out = JSON.parse(text).items; } catch {}
+    if (!Array.isArray(out)) return send(res, 502, { error: 'bad_reply', message: 'AI ตรวจคำตอบไม่ครบ' });
+    const asked = new Set(items.map(i => i.word.toLowerCase()));
+    send(res, 200, { ok: Object.fromEntries(out.filter(o => asked.has(String(o.word).toLowerCase()) && typeof o.ok === 'boolean').map(o => [String(o.word).toLowerCase(), o.ok])) });
+  } catch (e) {
+    if (e instanceof ProviderError) return send(res, e.http, { error: e.code, message: e.message });
+    send(res, 502, { error: 'ai_error', message: 'เรียก AI ไม่สำเร็จ' });
+  }
+}
+
 // the app's own address; a deployed server sets APP_ORIGIN (e.g. https://subbricks.example)
 const ALLOWED_ORIGIN = process.env.APP_ORIGIN || 'http://localhost:5188';
 
@@ -120,6 +146,7 @@ export function handle(req, res, translate) {
   if (pathname === '/api/health') return method(() => send(res, 200, { ok: true }), 'GET');
   if (pathname === '/api/meanings') return method(() => meanings(req, res), 'POST');
   if (pathname === '/api/translations') return method(() => translations(req, res, translate), 'POST');
+  if (pathname === '/api/judge') return method(() => judge(req, res), 'POST');
   send(res, 404, { error: 'not_found' });
 }
 

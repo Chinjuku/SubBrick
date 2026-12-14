@@ -15,7 +15,8 @@ import { renderHome } from './home.js';
 import { renderReview } from './review.js';
 import { renderManage } from './manage.js';
 import { renderImport } from './importer.js';
-import { renderSettings, renderLevel } from './settings.js';
+import { renderSettings } from './settings.js';
+import { renderLevel } from './leveltest.js';
 import { renderInstall } from './install.js';
 import { renderWelcome } from './welcome.js';
 

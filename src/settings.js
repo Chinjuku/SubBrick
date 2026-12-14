@@ -3,8 +3,6 @@ import { fill, h } from './dom.js';
 import { today } from './clock.js';
 import { exportData, loadJson, mergeBackup, parseBackup } from './store.js';
 import { toAnkiTsv } from './anki.js';
-import { buildTest, scoreTest } from './level.js';
-import { LIST } from './words.js';
 import { LEVELS } from './youtube.js';
 
 // '' / 0 / 2.5 / 101 are errors, never silently rounded
@@ -155,64 +153,5 @@ export function renderSettings(ctx) {
           h('li', {}, 'ฟอนต์ IBM Plex Sans Thai, SIL OFL 1.1'),
           h('li', {}, 'รายการสะกด US/UK จาก VarCon โดย Kevin Atkinson (ลิขสิทธิ์แบบอนุญาตกว้าง ประกาศอยู่ใน src/data/VARCON-NOTICE.txt)'),
           h('li', {}, 'แดมและอาคารทั้งหมดเป็นภาพพิกเซลที่เราวาดเอง')))));
-  return root;
-}
-
-export function renderLevel(ctx) {
-  const root = h('section', { class: 'level' });
-  let items = [], answers = [], i = 0, phase = 'intro';
-
-  function onKey(e) {
-    if (!root.isConnected) return removeEventListener('keydown', onKey);
-    if (phase !== 'test') return;
-    if (e.key === '1') answer(true);
-    if (e.key === '2') answer(false);
-  }
-  addEventListener('keydown', onKey);
-
-  function begin() { items = buildTest(LIST); answers = []; i = 0; phase = 'test'; draw(); } // a fresh random test each time
-
-  function answer(known) {
-    answers.push({ ...items[i], known });
-    i++;
-    draw();
-  }
-
-  function draw() {
-    if (phase === 'intro') {
-      fill(root,
-        h('h1', {}, 'ทดสอบระดับคำศัพท์'),
-        h('p', {}, `ดูคำทีละคำ 48 คำ (ประมาณ 3 นาที) แล้วกด "รู้" ถ้ารู้ความหมาย หรือ "ไม่รู้"`),
-        h('p', { class: 'muted' }, 'มีคำปลอมปนอยู่ ถ้าไม่แน่ใจให้กด "ไม่รู้" ผลใช้ตั้งระดับคำเริ่มต้นในหน้านำเข้า และทดสอบใหม่ได้ทุกเมื่อ'),
-        h('div', { class: 'actions' },
-          h('a', { href: '#/', class: 'btn' }, 'ข้ามไปก่อน'),
-          h('button', { type: 'button', class: 'btn primary', onclick: begin }, 'เริ่มทดสอบ')));
-      return;
-    }
-    if (i >= items.length) {
-      phase = 'result';
-      const r = scoreTest(answers);
-      if (r.reliable) ctx.setPrefs({ ...ctx.prefs, level: { vocab: r.vocab, levels: r.levels } }); // an unreliable run must not overwrite a good result
-      fill(root,
-        h('h1', {}, 'ผลทดสอบ'),
-        !r.reliable && h('p', { class: 'error', role: 'alert' }, 'คุณกด "รู้" กับคำปลอมหลายคำ ผลนี้ไม่น่าเชื่อถือ ลองทำใหม่แล้วกด "ไม่รู้" ถ้าไม่แน่ใจ (หน้านำเข้าจะเปิดทุกระดับ)'),
-        r.reliable && h('p', { class: 'result' }, `ประมาณ ${r.vocab.toLocaleString('th-TH')} คำ`, h('span', { class: 'muted' }, ' จาก 10,000 คำที่ใช้บ่อย')),
-        h('p', {}, `หน้านำเข้าจะเปิดระดับ: ${r.levels.map(levelName).join(', ')} (ปรับเองได้ในหน้านำเข้า)`),
-        h('p', { class: 'muted' }, 'เป็นค่าประมาณจากการกดตอบ ไม่ใช่คะแนนมาตรฐาน'),
-        h('div', { class: 'actions' },
-          h('button', { type: 'button', class: 'btn', onclick: begin }, 'ทำใหม่'),
-          h('a', { href: '#/import', class: 'btn primary' }, 'ไปหน้านำเข้า')));
-      return;
-    }
-    fill(root,
-      h('p', { class: 'muted progress' }, `คำที่ ${i + 1} จาก ${items.length}`),
-      h('div', { class: 'bar', role: 'progressbar', 'aria-label': 'ความคืบหน้า', 'aria-valuemin': 0, 'aria-valuemax': items.length, 'aria-valuenow': i }, h('span', { style: `width:${Math.round(i / items.length * 100)}%` })),
-      h('div', { class: 'card static' }, h('span', { class: 'word' }, items[i].word), h('span', { class: 'hint muted' }, 'รู้ความหมายไหม? ถ้าไม่แน่ใจให้กด "ไม่รู้"')),
-      h('div', { class: 'actions' },
-        h('button', { type: 'button', class: 'btn primary', onclick: () => answer(true) }, 'รู้ (1)'),
-        h('button', { type: 'button', class: 'btn', onclick: () => answer(false) }, 'ไม่รู้ (2)')));
-  }
-
-  draw();
   return root;
 }

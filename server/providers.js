@@ -14,6 +14,8 @@ const TRANSLATE_INSTRUCTION = 'Translate each English subtitle line into natural
 // region/other are optional: only set when the word is clearly US-only or UK-only (other = the other regional form)
 const item = { type: 'object', properties: { word: { type: 'string' }, meaning: { type: 'string' }, pos: { type: 'string', enum: POS }, region: { type: 'string', enum: ['us', 'uk'] }, other: { type: 'string' } }, required: ['word', 'meaning', 'pos'] };
 const schema = extra => ({ type: 'object', properties: { items: { type: 'array', items: { ...item, ...extra } } }, required: ['items'], ...extra });
+const JUDGE_INSTRUCTION = 'A Thai learner was shown an English word and typed its meaning in Thai. For each item decide ok=true when the Thai answer is a correct meaning of the word in any common sense (synonyms and small spelling mistakes are fine), ok=false when it is wrong, empty or only loosely related. Return one item per input word, keeping the word exactly as given.';
+const judgeSchema = extra => ({ type: 'object', properties: { items: { type: 'array', items: { type: 'object', properties: { word: { type: 'string' }, ok: { type: 'boolean' } }, required: ['word', 'ok'], ...extra } } }, required: ['items'], ...extra });
 const thSchema = extra => ({ type: 'object', properties: { th: { type: 'array', items: { type: 'string' } } }, required: ['th'], ...extra });
 
 export const GEMINI_MODEL_DEFAULT = 'gemini-3.5-flash-lite'; // cheapest current model per ai.google.dev/gemini-api/docs/models
@@ -88,3 +90,4 @@ async function gemini(prompt, system, sch, env = process.env, retryMs = 1500) {
 const run = (prompt, system, sch, env, retryMs, client) => (pickProvider(env) === 'gemini' ? gemini(prompt, system, sch, env, retryMs) : claude(prompt, system, sch, client));
 export const fillMeanings = (prompt, env = process.env, retryMs, client) => run(prompt, INSTRUCTION, schema, env, retryMs, client);
 export const translateLines = (lines, env = process.env, retryMs, client) => run(lines.map((l, i) => `${i + 1}. ${l}`).join('\n'), TRANSLATE_INSTRUCTION, thSchema, env, retryMs, client);
+export const judgeAnswers = (items, env = process.env, retryMs, client) => run(items.map(i => `- ${i.word} | ${i.answer}`).join('\n'), JUDGE_INSTRUCTION, judgeSchema, env, retryMs, client);
