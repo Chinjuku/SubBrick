@@ -28,6 +28,9 @@ const CSS = `
 .pop .tag { display: inline-block; font: 700 12px ui-monospace, monospace; padding: 1px 6px; border: 2px solid #1D1A2B; border-radius: 2px; margin-right: 6px; color: #fff; }
 .pop .tag.us { background: #2F5FD0; } .pop .tag.uk { background: #C8352A; }
 .pop .muted { color: #4E4760; font-size: 13px; }
+.pop .meaning { margin: 4px 0 0; font-size: 22px; font-weight: 700; line-height: 1.3; }
+.pop .auto { margin: 2px 0 6px; font-size: 11px; }
+.pop .auto:empty { display: none; }
 .pop input { width: 100%; min-height: 40px; font: inherit; border: 3px solid #1D1A2B; border-radius: 3px; padding: 4px 8px; margin: 6px 0; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .pop button { min-height: 44px; padding: 0 12px; font: 600 14px system-ui, sans-serif; color: #1D1A2B; background: #FFFBF0; border: 3px solid #1D1A2B;
@@ -100,6 +103,8 @@ export function startOverlay(site) {
     const t = v?.currentTime ?? 0;
     const variant = variantOf(word);
     const meaningEl = el('p', { textContent: 'กำลังหาความหมาย…' });
+    const autoEl = el('p', { className: 'muted auto' }); // small note under the meaning when it is machine-translated
+    const shown = text => { meaningEl.className = 'meaning'; meaningEl.textContent = text; };
     const input = el('input', { placeholder: 'พิมพ์ความหมายเองได้', hidden: true });
     input.setAttribute('aria-label', 'ความหมาย (ไทย)');
     let meaning = '', pos = '';
@@ -128,7 +133,7 @@ export function startOverlay(site) {
     const tag = variant && tagOf(variant.region, variant.other, variant.th);
     pop.replaceChildren(
       el('button', { type: 'button', className: 'x', textContent: 'ปิด', onclick: close }),
-      el('h2', { lang: 'en', textContent: word }), tag ?? '', meaningEl, input, // replaceChildren would print null
+      el('h2', { lang: 'en', textContent: word }), tag ?? '', meaningEl, autoEl, input, // replaceChildren would print null
       el('p', { className: 'muted', lang: 'en', textContent: sentence }),
       el('div', { className: 'row' },
         el('button', { type: 'button', textContent: 'ฟัง US', onclick: () => speak(word, 'us') }),
@@ -141,13 +146,13 @@ export function startOverlay(site) {
     ask({ type: 'meaning', word, sentence: sentence.slice(0, 300) }).then(r => {
       if (r.value) {
         meaning = r.value.meaning ?? ''; pos = r.value.pos ?? '';
-        meaningEl.textContent = [meaning, pos && `(${pos})`].filter(Boolean).join(' ');
+        shown([meaning, pos && `(${pos})`].filter(Boolean).join(' '));
         if (!variant && r.value.region && r.value.other) meaningEl.before(tagOf(r.value.region, r.value.other));
       } else {
         input.hidden = false;
         // no AI answer (no key, offline): the on-device translator gives a plain translation of the single word
         local.translate(word).then(v => {
-          if (v) { meaning = v; meaningEl.textContent = `${v} (แปลอัตโนมัติจากคำเดี่ยว อาจไม่ตรงบริบท พิมพ์แก้ได้)`; }
+          if (v) { meaning = v; shown(v); autoEl.textContent = 'แปลอัตโนมัติจากคำเดี่ยว อาจไม่ตรงบริบท พิมพ์แก้ได้'; }
           else meaningEl.textContent = r.error ? `หาความหมายไม่ได้: ${r.error}` : 'ไม่พบความหมาย';
         });
       }
