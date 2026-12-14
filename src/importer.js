@@ -135,13 +135,21 @@ export function renderImport(ctx) {
     const known = video.words.find(w => w.word === word && w.meaning);
     if (known) return known;
     if (meaningCache.has(word)) return meaningCache.get(word);
-    const { meanings } = await fetchJson('/api/meanings', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ words: [{ word, sentence }] }),
-    }, 60000);
-    const m = meanings[word] ?? Object.values(meanings)[0];
-    if (!m?.meaning) throw new Error('AI ไม่ได้ตอบความหมาย');
+    let m;
+    try {
+      const { meanings } = await fetchJson('/api/meanings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ words: [{ word, sentence }] }),
+      }, 60000);
+      m = meanings[word] ?? Object.values(meanings)[0];
+      if (!m?.meaning) throw new Error('AI ไม่ได้ตอบความหมาย');
+    } catch (err) {
+      // no AI key or AI down: the word alone through Chrome's on-device translator, flagged as a guess
+      const t = await local.translate(word);
+      if (typeof t !== 'string' || !t.trim()) throw err;
+      m = { meaning: t.trim(), pos: '', auto: true };
+    }
     meaningCache.set(word, m);
     return m;
   }

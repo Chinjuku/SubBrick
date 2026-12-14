@@ -283,7 +283,7 @@ export function renderWatch(video, { lookup, onSave, onKnown, onFirstPlay, onVis
       if (m.pos) w.pos = m.pos;
       if (m.region) { w.region = m.region; w.other = m.other; }
       if (m.meaning && !w.meaning.trim()) w.meaning = m.meaning;
-      if (tapped === w) say();
+      if (tapped === w) { say(m.auto ? 'แปลอัตโนมัติจากคำเดี่ยว อาจไม่ตรงบริบท พิมพ์แก้ได้' : ''); }
     } catch (e) {
       if (tapped === w) say('', `${e.message} (พิมพ์ความหมายเองแล้วเก็บได้)`);
     }
