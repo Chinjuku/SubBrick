@@ -2,7 +2,7 @@
 
 - Project: SubBricks, a refactor of #8 flashcards (new sheet row; the #8 row stays untouched)
 - ID: 16 · Size: L · Folder: ~/Documents/project/project_challenge/16-subbricks
-- Repo: github.com/Chinjuku/SubBrick (public since 2026-12-14, default branch feat/subbricks)
+- Repo: github.com/Chinjuku/SubBrick (public since 2026-12-14, default branch main)
 - #8 docs (SPEC, PLAN, DESIGN, STATUS) moved to `docs/archive-8/` for reference
 - Current step: **5 Build** (Gate 1 approved 2026-12-14)
 - Models: Opus high for grill, spec, plan, review; Sonnet medium for build
@@ -147,3 +147,4 @@ Mood board: `cd design && python3 -m http.server 5199 --bind 127.0.0.1`, then ht
 - Portfolio + README + install pictures (2026-12-14): docs/portfolio/{desktop,phone,extension} (Playwright with the seed deck and demo bricks/clip for most pages; clip stage desktop/phone and YouTube overlay from the user's Chrome because it has the on-device translator; popup rendered from extension/dist with stubbed chrome.*). Install guide steps 1,4,5,6,7 now have pictures (public/install/*.jpg; chrome://extensions shots from a fresh headless Chrome, English UI, red box on the control). README rewritten in Thai: run locally, keys optional, extension install, limits. Extension overlay shot shows the build loaded in the user's Chrome at that time.
 - 2026-12-14: pushed feat/subbricks (c021d15) to origin and set Chinjuku/SubBrick public on the user's yes.
 - 2026-12-14: desktop app (Electron 45, electron-builder 26). desktop/main.js runs server/standalone.js (dist + /api on 127.0.0.1:5188), then opens Chrome --app=http://localhost:5188 (same profile = same cards, extension, translator) or an Electron window without Chrome; tray menu: open, own window, AI key file in userData/.env, reload keys, quit. Port taken by SubBricks already = reuse. Builds: mac arm64/x64 zip (ad-hoc signed, hardenedRuntime off; unsigned so Gatekeeper needs Open Anyway), win portable exe (built on mac, NOT run on Windows yet). release/ gitignored; not uploaded to GitHub Releases (needs the user's yes). 320 tests.
+- 2026-12-14: on the user's yes: pushed, created main from feat/subbricks (same commit) and made it the default branch, published GitHub release v1.0.0 with mac arm64/x64 zips and win portable exe.
