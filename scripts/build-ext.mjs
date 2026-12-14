@@ -21,3 +21,9 @@ cpSync('extension/manifest.json', `${out}/manifest.json`);
 for (const f of ['popup.html', 'popup.css']) cpSync(`extension/src/${f}`, `${out}/${f}`);
 for (const f of ['icon-192.png', 'icon-512.png']) cpSync(`public/icons/${f}`, `${out}/icons/${f}`);
 console.log('built', out);
+// The app serves this zip at /subbricks-extension.zip (public/ is copied into the production build).
+// shortcut: uses the system `zip` (macOS/Linux), Windows needs Git Bash or WSL; swap for a node zip lib if that matters.
+import { execFileSync } from 'node:child_process';
+rmSync('public/subbricks-extension.zip', { force: true });
+execFileSync('zip', ['-qr', '../../public/subbricks-extension.zip', '.'], { cwd: out });
+console.log('zipped public/subbricks-extension.zip');

@@ -148,7 +148,7 @@ export function renderSettings(ctx) {
         h('p', {}, 'ใช้ได้เฉพาะ Chrome บนคอมพิวเตอร์ (ไม่ใช่มือถือ และไม่ใช่เบราว์เซอร์อื่น) อ่านเฉพาะข้อความซับที่อยู่บนหน้าจอ ไม่ดาวน์โหลดวิดีโอ และใช้ส่วนตัวเท่านั้น'),
         h('p', {}, h('b', {}, ctx.extension ? 'เชื่อมต่อกับส่วนขยายแล้ว' : 'ยังไม่พบส่วนขยายในเบราว์เซอร์นี้')),
         h('p', { class: 'muted' }, 'YouTube และ Netflix ทดสอบกับหน้าจริงแล้ว ส่วน Disney+ และ HBO Max ยังไม่ได้ทดสอบกับหน้าจริง ซับอาจไม่ขึ้น'),
-        h('p', { class: 'muted' }, 'ติดตั้ง: รัน npm run build:ext แล้วใน Chrome > ส่วนขยาย > เปิดโหมดนักพัฒนาซอฟต์แวร์ > โหลดแบบยังไม่แพ็ก > เลือกโฟลเดอร์ extension/dist')),
+        h('p', {}, h('a', { href: '#/install' }, 'วิธีติดตั้งส่วนขยายทีละขั้น และดาวน์โหลด'))),
       h('div', { class: 'panel' }, h('h2', {}, 'เครดิต'),
         h('ul', { class: 'credits' },
           h('li', {}, 'ฟอนต์ Silver โดย Poppy Works, CC BY 4.0 (', h('a', { href: 'https://poppyworks.itch.io/silver', target: '_blank', rel: 'noopener' }, 'poppyworks.itch.io/silver'), ')'),

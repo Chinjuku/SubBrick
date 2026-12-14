@@ -13,3 +13,9 @@
   section.settings > .panel:nth-of-type(n) { grid-column: 1; grid-row: auto; }
   .settings-side { grid-column: 2; grid-row: 2 / span 3; }
 }
+
+/* install guide */
+.install .panel { margin-bottom: 16px; }
+.install .how { padding-left: 40px; }
+.install .how li { margin-bottom: 12px; }
+.install .how p { margin: 2px 0 0; }
