@@ -50,6 +50,24 @@
         "netflix.js"
       ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.disneyplus.com/*"
+      ],
+      "js": [
+        "disney.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://play.hbomax.com/*"
+      ],
+      "js": [
+        "hbo.js"
+      ],
+      "run_at": "document_idle"
     }
   ],
   "background": {
