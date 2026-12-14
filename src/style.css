@@ -87,7 +87,7 @@ a { color: var(--primary); }
 .sticky .btn:disabled { opacity: .5; cursor: not-allowed; }
 .pick { display: grid; gap: 4px; padding: 8px 0; border-top: 1px solid var(--border); }
 .pick-head { display: flex; align-items: center; gap: 8px; min-height: 48px; cursor: pointer; }
-.pick-head input { width: 24px; height: 24px; accent-color: var(--primary); margin: 0; }
+.pick-head input { margin: 0; }
 .sentence { font-size: 14px; padding-left: 32px; overflow-wrap: anywhere; }
 .meaning-field { display: grid; gap: 4px; margin-left: 32px; font-size: 14px; color: var(--muted); }
 .meaning-input {
@@ -302,3 +302,49 @@ body.stage-mode .content { flex: 1; min-height: 0; display: flex; flex-direction
   body.stage-mode .tabs a { flex: 1; justify-content: center; min-width: 44px; padding: 0; margin: 0; }
   body.stage-mode .tabs .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+
+/* 8-bit form controls (tokens only): 3px ink border, square corners, hard pixel shadows, stepped (no smooth) motion */
+:is(input:not([type=checkbox], [type=radio], [type=file], [type=range], [type=hidden]), textarea, select) {
+  font: inherit; color: var(--ink); background: var(--paper); min-height: 44px; padding: 8px 12px;
+  border: 3px solid var(--ink); border-radius: var(--r-btn); box-shadow: inset 3px 3px 0 var(--off); /* sunk into the page */
+}
+:is(input, textarea, select)::placeholder { color: var(--ink-2); opacity: 1; }
+:is(input:not([type=checkbox], [type=radio]), textarea, select):focus-visible { outline: 3px dashed var(--blue); outline-offset: 2px; background: #FFFFFF; }
+:is(input, textarea, select):disabled { background: var(--off); color: var(--ink-2); cursor: not-allowed; }
+:is(input, textarea, select)[aria-invalid="true"] { border-color: var(--red-dk); box-shadow: inset 3px 3px 0 #F6D3CF; }
+textarea { min-height: 96px; resize: vertical; }
+select {
+  appearance: none; padding-right: 40px; cursor: pointer;
+  /* pixel down-arrow */
+  background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' shape-rendering='crispEdges'%3E%3Cpath fill='%231D1A2B' d='M0 0h12v2H0zM2 2h8v2H2zM4 4h4v2H4zM5 6h2v2H5z'/%3E%3C/svg%3E") no-repeat right 14px center / 12px 8px;
+}
+
+/* checkbox: brick square with a pixel tick; radio: pixel octagon with a square dot */
+input[type=checkbox]:not([role=switch]), input[type=radio] {
+  appearance: none; flex: none; position: relative; width: 26px; height: 26px; margin: 0; cursor: pointer;
+  background: var(--paper); border: 3px solid var(--ink); border-radius: 0; box-shadow: 0 3px 0 var(--ink);
+}
+input[type=radio] { clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px); box-shadow: none; }
+input[type=radio]::before { /* the clip-path cuts the corners of the border: redraw them as pixel steps */
+  content: ''; position: absolute; inset: -3px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26' shape-rendering='crispEdges'%3E%3Cpath fill='%231D1A2B' d='M3 3h3v3H3zM20 3h3v3h-3zM3 20h3v3H3zM20 20h3v3h-3z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
+}
+input[type=checkbox]:not([role=switch]):checked {
+  background: var(--yellow) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='12' shape-rendering='crispEdges'%3E%3Cpath fill='%231D1A2B' d='M12 0h2v4h-2zM10 4h2v2h-2zM8 6h2v2H8zM6 8h2v2H6zM4 10h2v2H4zM2 8h2v2H2zM0 6h2v2H0z'/%3E%3C/svg%3E") no-repeat center / 14px 12px;
+}
+input[type=radio]:checked { background: var(--yellow); }
+input[type=radio]:checked::after { content: ''; position: absolute; inset: 5px; background: var(--ink); }
+input[type=checkbox]:active, input[type=radio]:active { transform: translateY(2px); }
+input[type=checkbox]:not([role=switch]):active { box-shadow: 0 1px 0 var(--ink); }
+
+/* switch: same look as the extension popup (red when on, square knob jumps in one step) */
+input[type=checkbox][role=switch] {
+  appearance: none; flex: none; position: relative; width: 48px; height: 26px; margin: 0; cursor: pointer;
+  background: var(--paper); border: 3px solid var(--ink); border-radius: var(--r-btn); box-shadow: 0 3px 0 var(--ink);
+}
+input[type=checkbox][role=switch]::after { content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; background: var(--ink-2); }
+input[type=checkbox][role=switch]:checked { background: var(--red); }
+input[type=checkbox][role=switch]:checked::after { left: 25px; background: var(--paper); }
+
+input[type=checkbox]:focus-visible, input[type=radio]:focus-visible { outline: 3px dashed var(--blue); outline-offset: 3px; }
+input[type=checkbox]:disabled, input[type=radio]:disabled { background-color: var(--off); box-shadow: none; cursor: not-allowed; }

@@ -2,7 +2,7 @@
 .settings .form-row label, .settings legend { font-weight: 600; padding: 0; }
 .settings input[type=number] { font: inherit; min-height: 44px; width: 8em; padding: 8px 12px; }
 .settings .opt, .settings .sw { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; }
-.settings .opt input, .settings .sw input { width: 24px; height: 24px; margin: 0; flex: none; }
+.settings .opt input, .settings .sw input { margin: 0; flex: none; }
 .settings .sw { grid-auto-flow: column; justify-content: start; }
 .settings .credits { padding-left: 20px; display: grid; gap: 6px; overflow-wrap: anywhere; }
 .settings .credits a { display: inline-block; min-height: 24px; }
