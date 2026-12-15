@@ -28,7 +28,7 @@
   },
   "main": "desktop/main.js",
   "productName": "SubBricks",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "เรียนคำศัพท์อังกฤษจากซับ แล้วต่ออิฐสร้างบ้าน",
   "author": "Chinjuku",
   "license": "MIT",
