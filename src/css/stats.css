@@ -1,0 +1,80 @@
+/* Stats page + home "7 days" panel. Tokens only; heat colours pair with text checked in test/contrast.test.js */
+.stats { display: grid; gap: 16px; }
+.stats .panel { margin-top: 0; min-width: 0; }
+.stats h2 { margin: 0 0 12px; font-size: 18px; }
+.stats h3 { margin: 12px 0 8px; font-size: 16px; }
+.stats-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.stats-head h1 { margin: 0; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.tile { display: grid; gap: 2px; align-content: start; padding: 10px 12px; background: var(--paper); border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); border-radius: var(--r-btn); min-width: 0; }
+.tile small { overflow-wrap: anywhere; }
+
+/* heat: 0 none … 4 a lot; the number inside keeps the meaning readable without colour */
+.cell { display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 0; background: var(--paper); color: var(--ink); font: inherit; padding: 0; }
+.cell.h0 { background: var(--paper); }
+.cell.h1 { background: var(--yellow-lt); }
+.cell.h2 { background: var(--yellow); }
+.cell.h3 { background: var(--orange); }
+.cell.h4 { background: var(--red-dk); color: #FFFFFF; }
+.cell.plan { outline: 3px dotted var(--blue); outline-offset: -6px; }
+
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cal-head h3 { margin: 0; text-align: center; flex: 1; }
+.cal-head .btn { min-width: 44px; margin-top: 10px; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 12px; }
+.cal .wd { text-align: center; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.cal .wd.plan { color: var(--blue-dk); text-decoration: underline dotted; }
+.cal .cell { min-height: 44px; aspect-ratio: 1; max-height: 64px; width: 100%; cursor: pointer; font-weight: 600; }
+.cal .cell.empty { border: 0; background: none; cursor: default; }
+.cal .cell.today { box-shadow: inset 0 0 0 3px var(--ink); }
+.cal .cell.picked { border-width: 4px; transform: translateY(-2px); box-shadow: 0 3px 0 var(--ink); }
+.cal .cell:focus-visible { outline: 3px dashed var(--blue); outline-offset: 2px; }
+.day-detail { min-height: 3em; margin: 12px 0 8px; padding: 8px 12px; background: var(--cream); border: 2px solid var(--ink); }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; }
+.legend .cell { width: 20px; height: 20px; }
+.legend .key { margin-left: 12px; outline-offset: -5px; }
+
+.bars { list-style: none; margin: 8px 0 0; padding: 0 0 4px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(40px, 1fr); gap: 4px; height: 170px; overflow-x: auto; }
+.bars li { display: grid; grid-template-rows: auto 110px auto; align-items: end; justify-items: center; min-width: 0; }
+.bars .bar-val { font-weight: 600; font-size: 14px; }
+.bars .bar-fill { display: block; width: 70%; min-height: 3px; background: var(--blue); border: 2px solid var(--ink); border-bottom: 0; align-self: end; }
+.bars .bar-fill.now { background: var(--red); }
+.bars .bar-day { font-size: 12px; white-space: nowrap; border-top: 2px solid var(--ink); width: 100%; text-align: center; padding-top: 2px; }
+
+.plan-days { display: flex; flex-wrap: wrap; gap: 4px 16px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.plan-days legend { font-weight: 600; padding: 0; margin-bottom: 4px; }
+.plan-days .opt { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.plan-time { display: grid; gap: 4px; margin: 8px 0; font-weight: 600; max-width: 200px; }
+
+.level-chart { width: 100%; max-width: 480px; height: auto; display: block; margin: 0 auto 8px; }
+.level-chart .grid { stroke: var(--line); stroke-width: 2; stroke-dasharray: 4 4; }
+.level-chart .axis { font: 12px var(--pixel); fill: var(--ink-2); }
+.level-chart .line { fill: none; stroke: var(--blue); stroke-width: 4; }
+.level-chart .dot { fill: var(--yellow); stroke: var(--ink); stroke-width: 2; }
+.test-list { padding-left: 20px; display: grid; gap: 4px; }
+
+.hbars { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.hbars li { display: grid; grid-template-columns: minmax(90px, 30%) 1fr auto; align-items: center; gap: 8px; }
+.hb-track { height: 18px; background: var(--off); border: 2px solid var(--ink); }
+.hb-fill { display: block; height: 100%; background: var(--green); }
+.hb-val { font-weight: 600; min-width: 2ch; text-align: right; }
+
+.badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+.badge { display: grid; gap: 2px; justify-items: center; text-align: center; padding: 10px 8px; background: var(--off); border: 3px dashed var(--ink-2); color: var(--ink-2); }
+.badge.on { background: var(--paper); border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); color: var(--ink); }
+.badge.new { background: var(--yellow-lt); }
+.medal { width: 32px; height: 32px; background: var(--line);
+  clip-path: polygon(8px 0, 24px 0, 32px 8px, 32px 24px, 24px 32px, 8px 32px, 0 24px, 0 8px); }
+.badge.on .medal { background: var(--yellow); box-shadow: inset 0 0 0 4px var(--orange); }
+.badge.new .medal { animation: medal .6s steps(3) 2; }
+@keyframes medal { 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .badge.new .medal { animation: none; } .cal .cell.picked { transform: none; } }
+
+/* home: last 7 days */
+.week-strip { list-style: none; margin: 0 0 8px; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.week-strip .cell { min-height: 40px; font-size: 14px; font-weight: 600; }
+.week-strip .cell.today { box-shadow: inset 0 0 0 3px var(--ink); }
+.week h2 { margin: 0 0 8px; }
+
+@media (min-width: 1100px) { .stats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } .stats-head, .stats > .panel:nth-of-type(1) { grid-column: 1 / -1; } }

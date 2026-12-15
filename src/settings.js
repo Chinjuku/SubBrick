@@ -58,6 +58,7 @@ export function renderSettings(ctx) {
     try {
       const r = parseLevelFile(await file.text());
       ctx.setPrefs({ ...ctx.prefs, level: r.level }); // the learner chose this file: it replaces the current result
+      if (r.exportedAt) ctx.addTests?.([{ d: r.exportedAt, ...r.level, mode: 'import' }]); // same day + vocab is skipped
       levelMsg.textContent = `นำเข้าผลทดสอบแล้ว${r.exportedAt ? ` (ทดสอบเมื่อ ${r.exportedAt})` : ''}`;
       drawLevel();
     } catch (ex) { levelErr.textContent = ex.message; }
@@ -96,7 +97,7 @@ export function renderSettings(ctx) {
   }
 
   function download() {
-    const extra = { settings: ctx.settings, log: loadJson(localStorage, 'subbricks.log.v1', {}), bricks: ctx.bricks, clips: ctx.clips };
+    const extra = { settings: ctx.settings, log: loadJson(localStorage, 'subbricks.log.v1', {}), bricks: ctx.bricks, clips: ctx.clips, tests: ctx.tests ?? [] };
     save(exportData(ctx.cards, ctx.prefs, today(), extra), ['application/json', `subbricks-backup-${today()}.json`]);
     msg.textContent = `สำรอง ${ctx.cards.length} การ์ดแล้ว`; err.textContent = '';
   }
@@ -117,6 +118,7 @@ export function renderSettings(ctx) {
       ctx.setCards(r.cards);
       ctx.setPrefs({ ...ctx.prefs, known: r.known, level: ctx.prefs.level ?? b.level });
       if (b.extra.settings) { ctx.setSettings(b.extra.settings); drawPrefs(); } // setSettings cleans bad values
+      if (b.extra.tests) ctx.addTests?.(b.extra.tests); // cleaned and merged, never replaced
       msg.textContent = `เพิ่ม ${r.addedCards} การ์ดใหม่ ข้าม ${r.skipped} ใบที่มีอยู่แล้ว (ไม่ทับของเดิม) · คำที่รู้แล้วเพิ่ม ${r.addedKnown} คำ`;
       drawKnown(); drawLevel();
     } catch (ex) {

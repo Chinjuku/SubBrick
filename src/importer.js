@@ -94,6 +94,7 @@ export function renderImport(ctx) {
       video = { id: data.id, title: data.title, lines: data.lines, levels: new Set(ctx.prefs.level?.levels ?? ['mid', 'hard', 'rare']), words: words.map(w => ({ ...w, meaning: '', pos: '', saved: false })) };
       clip = { site: 'youtube', key: data.id, title: data.title, url: timeLink(data.id, 0), d: today(), saved: ctx.cards.filter(c => c.source?.videoId === data.id).length };
       ctx.addClip(clip);
+      ctx.logEvent?.({ clips: 1 });
       history.replaceState(null, '', `#/clips/${data.id}`);
       say('');
       openStage();
@@ -164,6 +165,7 @@ export function renderImport(ctx) {
     tr = { th: saved, busy: false, stop: false };
     watch = renderWatch(video, {
       lines: video.lines, th: tr.th, thaiLine: ctx.settings.thaiLine !== false, wantTr, meaningOf,
+      onQuiz: s => ctx.logEvent?.({ quizzes: 1, quizRight: s.right, quizTotal: s.total, quizPerfect: s.total > 0 && s.right === s.total ? 1 : 0 }),
       // yellow = hard for this learner (level test), dimmed = already a card or marked known; same rule as the extension
       markOf: word => wordMark(word, { deck: ctx.cards.map(c => c.word.toLowerCase()), known: ctx.prefs.known ?? [],
         levels: [...video.levels], vocab: ctx.prefs.level?.vocab ?? 0 }, RANKS),
@@ -205,6 +207,7 @@ export function renderImport(ctx) {
       source: { title: video.title, url: timeLink(video.id, w.t), t: w.t, end: w.t + (line?.d ?? 0), site: 'youtube', videoId: video.id },
     }, today()), added: today() }, ...ctx.cards]);
     ctx.addClip({ ...clip, saved: ++clip.saved });
+    ctx.logEvent?.({ words: 1 });
     ctx.dam?.react?.('saved');
     return true;
   }

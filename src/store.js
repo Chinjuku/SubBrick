@@ -81,6 +81,24 @@ export function saveJson(storage, key, value) {
   }
 }
 
+// --- level test history: [{d, vocab, levels, mode: 'typed'|'quick'|'import'}], oldest first, max 100 ---
+export const TESTS_KEY = 'subbricks.tests.v1';
+const cleanTest = t => {
+  const l = cleanLevel(t);
+  return l && typeof t.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.d) && l.vocab >= 0 && l.vocab <= 10000
+    ? { d: t.d, ...l, mode: ['typed', 'quick', 'import'].includes(t.mode) ? t.mode : 'import' } : null;
+};
+export const loadTests = (storage = localStorage) => {
+  const list = loadJson(storage, TESTS_KEY, []);
+  return Array.isArray(list) ? list.map(cleanTest).filter(Boolean) : [];
+};
+// adds tests (skips ones with the same day and vocab), keeps them by day, and stores at most 100
+export function addTests(list, more) {
+  const out = [...list];
+  for (const t of more.map(cleanTest).filter(Boolean)) if (!out.some(o => o.d === t.d && o.vocab === t.vocab)) out.push(t);
+  return out.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0)).slice(-100);
+}
+
 const SETTINGS_KEY = 'subbricks.settings.v1';
 export function loadSettings(storage = localStorage) {
   const s = loadJson(storage, SETTINGS_KEY, {});
@@ -88,6 +106,9 @@ export function loadSettings(storage = localStorage) {
     goal: Number.isInteger(s.goal) && s.goal >= 1 && s.goal <= 100 ? s.goal : 10,
     voice: s.voice === 'uk' ? 'uk' : 'us',
     thaiLine: typeof s.thaiLine === 'boolean' ? s.thaiLine : true,
+    // study plan: weekdays 0 (Sunday) to 6, and an optional 'HH:MM' time; shown on the stats page only (no notifications)
+    studyDays: Array.isArray(s.studyDays) ? [...new Set(s.studyDays.filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : [],
+    studyTime: typeof s.studyTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s.studyTime) ? s.studyTime : '',
   };
 }
 export const saveSettings = (settings, storage = localStorage) => saveJson(storage, SETTINGS_KEY, settings);
@@ -95,7 +116,7 @@ export const saveSettings = (settings, storage = localStorage) => saveJson(stora
 // --- backup file: v2 (SubBricks) adds settings/log/bricks/clips; v1 files from #8 still import ---
 export const exportData = (cards, prefs, day, extra = {}) =>
   JSON.stringify({ app: 'subbricks', version: 2, exportedAt: day, cards, known: prefs.known, level: prefs.level, ...extra }, null, 2);
-const EXTRA = { settings: 'object', log: 'object', bricks: 'object', clips: 'array' };
+const EXTRA = { settings: 'object', log: 'object', bricks: 'object', clips: 'array', tests: 'array' };
 
 const validCard = c => c && typeof c.id === 'string' && typeof c.word === 'string' && c.word.trim() && typeof c.meaning === 'string'
   && Number.isInteger(c.box) && c.box >= 1 && c.box <= 3 && /^\d{4}-\d{2}-\d{2}$/.test(c.due);

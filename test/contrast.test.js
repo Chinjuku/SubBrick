@@ -20,6 +20,7 @@ const PAIRS = [
   ['white', 'red'], ['white', 'blue'], ['ink', 'yellow'], ['ink', 'green'], ['white', 'green-dk'], ['ink', 'orange'],
   ['red-dk', 'paper'], ['blue-dk', 'paper'], ['blue-dk', 'cream'], ['green-dk', 'paper'], ['cream', 'ink'],
   ['ink', 'yellow-lt'], ['ink-2', 'off'],
+  ['white', 'red-dk'], ['blue-dk', 'paper'], // stats: busiest calendar day, planned weekday labels
 ];
 
 describe('theme contrast', () => {

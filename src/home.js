@@ -1,5 +1,6 @@
 import './css/home.css';
 import { renderBuilding } from './building.js';
+import { renderWeek } from './statspage.js';
 
 const SITE = { youtube: 'YouTube', netflix: 'Netflix', disney: 'Disney+', hbo: 'HBO Max' };
 
@@ -42,5 +43,6 @@ export function renderHome(ctx) {
     list.append(li);
   }
   el.querySelector('.today').after(renderBuilding(ctx));
+  el.querySelector('.today').after(renderWeek(ctx)); // right under today's numbers, above the building
   return el;
 }

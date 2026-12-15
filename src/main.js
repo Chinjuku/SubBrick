@@ -1,12 +1,12 @@
 import '@fontsource/ibm-plex-sans-thai/400.css';
 import '@fontsource/ibm-plex-sans-thai/600.css';
-import { load, save, loadPrefs, savePrefs, loadSettings, saveSettings, loadJson, saveJson } from './store.js';
+import { load, save, loadPrefs, savePrefs, loadSettings, saveSettings, loadJson, saveJson, loadTests, addTests, TESTS_KEY } from './store.js';
 import { migrate } from './migrate.js';
 import { dueCards } from './scheduler.js';
 import { today } from './clock.js';
 import { syncBricks, completePlan } from './bricks.js';
 import { BLUEPRINTS } from './blueprints.js';
-import { openDay, addReviewed, goalMet, streak } from './log.js';
+import { openDay, addReviewed, goalMet, streak, bump } from './log.js';
 import { nextStep } from './dam.js';
 import { mountDam } from './dam-view.js';
 import { iconSvg } from './icons.js';
@@ -19,6 +19,7 @@ import { renderSettings } from './settings.js';
 import { renderLevel } from './leveltest.js';
 import { renderInstall } from './install.js';
 import { renderWelcome } from './welcome.js';
+import { renderStats } from './statspage.js';
 
 const LOG = 'subbricks.log.v1', BRICKS = 'subbricks.bricks.v1', CLIPS = 'subbricks.clips.v1', INBOX = 'subbricks.inbox.v1';
 const app = document.getElementById('app');
@@ -78,8 +79,14 @@ const ctx = {
   get clips() { return loadJson(localStorage, CLIPS, []); },
   // clip = {site, key, title, url?, d, saved}; newest first, unique by site + key, max 20
   addClip(clip) { saveJson(localStorage, CLIPS, [clip, ...ctx.clips.filter(c => c.site !== clip.site || c.key !== clip.key)].slice(0, 20)); },
+  get log() { return state.log; },
+  // stats counters for today ({clips: 1}, {words: 2}, ...); see COUNTERS in log.js
+  logEvent(counts) { setLog(bump(openDay(state.log, today(), dueNow()), today(), counts)); },
+  get tests() { return loadTests(localStorage); },
+  // level test results for the history chart; returns the stored list
+  addTests(more) { const list = addTests(loadTests(localStorage), more); saveJson(localStorage, TESTS_KEY, list); return list; },
   logReview(correct) {
-    setLog(addReviewed(openDay(state.log, today(), dueNow()), today()));
+    setLog(bump(addReviewed(openDay(state.log, today(), dueNow()), today()), today(), { correct: correct ? 1 : 0 }));
     hint();
     dam.react(correct ? 'correct' : 'wrong');
   },
@@ -101,7 +108,7 @@ function updateCount() {
 // '#/clips/<videoId>' and the like share their page with '#/clips'; '#/import' is #8's old name for clips
 const ROUTES = {
   '#/': ['home', renderHome], '#/review': ['review', renderReview], '#/clips': ['clips', renderImport], '#/import': ['clips', renderImport],
-  '#/cards': ['cards', renderManage], '#/settings': ['settings', renderSettings], '#/level': ['settings', renderLevel], '#/install': ['settings', renderInstall], '#/welcome': ['home', renderWelcome],
+  '#/cards': ['cards', renderManage], '#/settings': ['settings', renderSettings], '#/level': ['settings', renderLevel], '#/install': ['settings', renderInstall], '#/welcome': ['home', renderWelcome], '#/stats': ['home', renderStats],
 };
 
 function route() {
@@ -144,7 +151,7 @@ addEventListener('message', e => {
     && saveJson(localStorage, INBOX, { seen: r.seen });
   if (stored && r.acked.length) toBridge({ type: 'ack', ids: r.acked });
   if (first) sendSnapshot();
-  if (r.added) dam.react('saved');
+  if (r.added) { ctx.logEvent({ words: r.added }); dam.react('saved'); }
   if (first || (r.added && page === 'home')) route(); // Dam's clips hint and the home counts change
 });
 

@@ -1,4 +1,5 @@
-// Log: {[day]: {reviewed, due}}, day = local 'YYYY-MM-DD'. Pure; never mutates.
+// Log: {[day]: {reviewed, due, correct?, clips?, words?, quizzes?, quizRight?, quizTotal?, quizPerfect?, tests?}},
+// day = local 'YYYY-MM-DD'. The optional counters feed the stats page. Pure; never mutates.
 const KEEP = 400;
 
 export function openDay(log, day, dueCount) {
@@ -12,6 +13,18 @@ export const addReviewed = (log, day) => {
   const e = log[day] ?? { reviewed: 0, due: 0 };
   return { ...log, [day]: { ...e, reviewed: e.reviewed + 1 } };
 };
+
+export const COUNTERS = ['correct', 'clips', 'words', 'quizzes', 'quizRight', 'quizTotal', 'quizPerfect', 'tests'];
+// adds counts ({clips: 1, ...}) to a day; unknown names and non-positive numbers are ignored
+export function bump(log, day, counts) {
+  const e = { reviewed: 0, due: 0, ...log[day] };
+  let changed = false;
+  for (const k of COUNTERS) {
+    const n = counts?.[k];
+    if (Number.isFinite(n) && n > 0) { e[k] = (Number(e[k]) || 0) + Math.floor(n); changed = true; }
+  }
+  return changed ? { ...log, [day]: e } : log;
+}
 
 export const goalMet = (entry, goal) => !!entry && entry.reviewed >= Math.min(goal, entry.due);
 

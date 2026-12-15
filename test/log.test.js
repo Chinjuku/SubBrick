@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { openDay, addReviewed, goalMet, streak } from '../src/log.js';
+import { openDay, addReviewed, goalMet, streak, bump } from '../src/log.js';
 
 const met = (reviewed, due) => ({ reviewed, due });
 
@@ -59,5 +59,19 @@ describe('streak', () => {
     const log = { '2023-12-31': met(1, 1), '2024-01-01': met(1, 1), '2024-02-29': met(1, 1), '2024-03-01': met(1, 1) };
     expect(streak(log, '2024-01-01', 1)).toBe(2);
     expect(streak(log, '2024-03-01', 1)).toBe(2);
+  });
+});
+
+describe('bump', () => {
+  it('adds known counters to a day without mutating', () => {
+    const a = openDay({}, 'd', 4);
+    const b = bump(bump(a, 'd', { clips: 1, words: 2 }), 'd', { words: 1, quizzes: 1, quizRight: 7, quizTotal: 10 });
+    expect(b.d).toEqual({ reviewed: 0, due: 4, clips: 1, words: 3, quizzes: 1, quizRight: 7, quizTotal: 10 });
+    expect(a.d).toEqual({ reviewed: 0, due: 4 });
+  });
+  it('ignores unknown names, zero, negative and non-numbers', () => {
+    const a = { d: { reviewed: 1, due: 1 } };
+    expect(bump(a, 'd', { nope: 3, words: 0, clips: -1, tests: 'x' })).toBe(a);
+    expect(bump({}, 'e', { correct: 1 }).e).toEqual({ reviewed: 0, due: 0, correct: 1 });
   });
 });

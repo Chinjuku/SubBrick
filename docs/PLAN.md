@@ -24,8 +24,10 @@ Gate 1 approved 2026-12-14: D1 bridge content script, D4 font rule, D5 downloads
 | `flashcards.prefs.v1` | store.js | `{known: string[], level: {vocab, levels} \| null, asked: boolean}` | #8 key, unchanged (an old test pins the exact shape) |
 | `subbricks.meta.v1` | migrate.js | `{schema: 2, migratedAt: day}` | absent = not upgraded yet |
 | `subbricks.backup.v1` | migrate.js | `{at: day, cards: string \| null, prefs: string \| null}` | raw copy of both #8 keys, written once before the first upgrade, never overwritten |
-| `subbricks.settings.v1` | settings | `{goal: 10, voice: 'us' \| 'uk', thaiLine: true}` | missing or bad fields fall back to these defaults |
-| `subbricks.log.v1` | log.js | `{[day]: {reviewed: number, due: number}}` | `due` = due cards at the first open that day; keep the last 400 days |
+| `subbricks.settings.v1` | settings | `{goal: 10, voice: 'us' \| 'uk', thaiLine: true, studyDays: number[] (0=Sun..6), studyTime: 'HH:MM' \| ''}` | missing or bad fields fall back to these defaults |
+| `subbricks.log.v1` | log.js | `{[day]: {reviewed: number, due: number, correct?, clips?, words?, quizzes?, quizRight?, quizTotal?, quizPerfect?, tests?}}` | `due` = due cards at the first open that day; keep the last 400 days; optional counters (stats page) via `bump()` |
+| `subbricks.tests.v1` | store.js | `[{d, vocab, levels, mode: 'typed' \| 'quick' \| 'import'}]` | level test history, oldest first, max 100, unique by d + vocab; in the backup as `tests` |
+| `subbricks.badges.v1` | statspage.js | `string[]` | badge ids already shown (a new one makes Dam happy once) |
 | `subbricks.bricks.v1` | bricks.js | `{earned: [{w, d}], plan: id \| null, built: [{id, d}]}` | `earned` is append-only and unique by normalized word |
 | `subbricks.clips.v1` | clips.js | `[{site, key, title, url?, d, saved}]` | newest first, max 20, unique by site + key |
 | `subbricks.tr.v1` | stage | `{[videoId]: {d, th: {[lineIndex]: string}}}` | YouTube Thai lines, max 10 videos (oldest dropped) |

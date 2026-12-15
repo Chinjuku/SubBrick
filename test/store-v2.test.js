@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { loadJson, saveJson, loadSettings, saveSettings, exportData, parseBackup } from '../src/store.js';
+import { loadJson, saveJson, loadSettings, saveSettings, exportData, parseBackup, addTests, loadTests } from '../src/store.js';
 
 const mem = (init = {}) => {
   const m = new Map(Object.entries(init));
@@ -36,20 +36,31 @@ describe('loadJson / saveJson', () => {
 
 describe('settings', () => {
   it('defaults to a goal of 10 cards, the US voice and the Thai line on', () => {
-    expect(loadSettings(mem())).toEqual({ goal: 10, voice: 'us', thaiLine: true });
+    expect(loadSettings(mem())).toEqual({ goal: 10, voice: 'us', thaiLine: true, studyDays: [], studyTime: '' });
   });
 
   it('keeps valid saved values', () => {
     const s = mem();
-    saveSettings({ goal: 25, voice: 'uk', thaiLine: false }, s);
-    expect(loadSettings(s)).toEqual({ goal: 25, voice: 'uk', thaiLine: false });
+    saveSettings({ goal: 25, voice: 'uk', thaiLine: false, studyDays: [5, 1, 1], studyTime: '19:30' }, s);
+    expect(loadSettings(s)).toEqual({ goal: 25, voice: 'uk', thaiLine: false, studyDays: [1, 5], studyTime: '19:30' });
   });
 
   it('replaces each bad value with its default', () => {
-    for (const bad of [{ goal: -3, voice: 'fr', thaiLine: 'yes' }, { goal: 2.5 }, { goal: 0 }, { goal: 101 }, { goal: '12' }]) {
+    for (const bad of [{ goal: -3, voice: 'fr', thaiLine: 'yes', studyDays: [7, -1, 1.5, '2'], studyTime: '25:00' }, { goal: 2.5 }, { goal: 0 }, { goal: 101 }, { goal: '12' }]) {
       const s = mem({ 'subbricks.settings.v1': JSON.stringify(bad) });
-      expect(loadSettings(s)).toEqual({ goal: 10, voice: 'us', thaiLine: true });
+      expect(loadSettings(s)).toEqual({ goal: 10, voice: 'us', thaiLine: true, studyDays: [], studyTime: '' });
     }
+  });
+});
+
+describe('level test history', () => {
+  it('cleans, de-duplicates by day + vocab, keeps order and at most 100', () => {
+    const t = (d, vocab, mode = 'typed') => ({ d, vocab, levels: ['rare'], mode });
+    let list = addTests([], [t('2026-02-01', 3000), t('2026-01-01', 2000), { d: 'x', vocab: 1, levels: ['rare'] }, t('2026-01-01', 2000, 'import')]);
+    expect(list.map(x => x.d)).toEqual(['2026-01-01', '2026-02-01']);
+    for (let i = 0; i < 120; i++) list = addTests(list, [t(`2027-01-${String(i % 28 + 1).padStart(2, '0')}`, i)]);
+    expect(list).toHaveLength(100);
+    expect(loadTests(mem({ 'subbricks.tests.v1': JSON.stringify([t('2026-01-01', 99999), 5, t('2026-03-03', 100, 'weird')]) }))).toEqual([{ d: '2026-03-03', vocab: 100, levels: ['rare'], mode: 'import' }]);
   });
 });
 

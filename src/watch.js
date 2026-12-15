@@ -29,7 +29,7 @@ function loadApi() {
 // lookup(word) -> existing card or undefined; onSave(word) -> true if saved, false if it turned out to be a duplicate.
 // lines: [{text,t,d}]; th: {[lineIndex]: string} (filled by the host); wantTr(index) asks the host to translate ahead;
 // meaningOf(word, sentence) -> Promise<{meaning,pos,region?,other?}> (rejects with a Thai message)
-export function renderWatch(video, { markOf = () => '', lookup, onSave, onKnown, onFirstPlay, onVisible, onReset, lines, th, thaiLine, wantTr, meaningOf }) {
+export function renderWatch(video, { markOf = () => '', onQuiz = () => {}, lookup, onSave, onKnown, onFirstPlay, onVisible, onReset, lines, th, thaiLine, wantTr, meaningOf }) {
   const status = h('p', { class: 'muted', role: 'status' });
   const error = h('p', { class: 'error', role: 'alert' });
   const count = h('span', { class: 'muted' });
@@ -124,6 +124,7 @@ export function renderWatch(video, { markOf = () => '', lookup, onSave, onKnown,
     if (document.querySelector('dialog.quiz')) return;
     openQuiz(video.words.filter(w => levelOn(w) && !w.known), {
       ended,
+      done: onQuiz,
       save: w => {
         if (w.saved || lookup(w.word) || !w.meaning.trim() || !onSave(w)) return false;
         w.saved = true;

@@ -74,6 +74,7 @@ export function renderLevel(ctx) {
     const enough = !typed || decidedCount(answers) >= MIN_DECIDED;
     const save = r.reliable && enough; // an unreliable or too thin run must not overwrite a good result
     const saved = save && ctx.setPrefs({ ...ctx.prefs, level: { vocab: r.vocab, levels: r.levels } }) !== false;
+    if (saved) { ctx.addTests?.([{ d: today(), vocab: r.vocab, levels: r.levels, mode: typed ? 'typed' : 'quick' }]); ctx.logEvent?.({ tests: 1 }); }
     const shown = answers.filter(a => a.kind === 'typed' && !a.fake);
     fill(root,
       h('h1', {}, 'ผลทดสอบ'),

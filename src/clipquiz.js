@@ -3,7 +3,8 @@ import { fill, h } from './dom.js';
 import { makeQuiz, scoreQuiz, QUIZ_TYPES } from './quiz.js';
 
 // words: the clip's hard words (with meanings); save(word) -> true when a card was added
-export function openQuiz(words, { save, ended = false }) {
+// done({right, total}) runs once per finished round (for the stats page)
+export function openQuiz(words, { save, ended = false, done = () => {} }) {
   const body = h('div', { class: 'quiz-body' });
   const dlg = h('dialog', { class: 'quiz', 'aria-label': 'ควิซจากคลิป' },
     h('div', { class: 'quiz-head' },
@@ -59,6 +60,7 @@ export function openQuiz(words, { save, ended = false }) {
 
   function result(qs, answers) {
     const s = scoreQuiz(qs, answers);
+    done({ right: s.right, total: s.total });
     const missed = words.filter(w => s.wrong.includes(w.word));
     const out = h('p', { role: 'status' });
     const saveBtn = h('button', { type: 'button', class: 'btn primary', onclick: () => {
