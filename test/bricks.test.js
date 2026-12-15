@@ -8,7 +8,7 @@ const ledger = (n, extra = {}) => ({ ...empty, earned: Array.from({ length: n },
 
 describe('blueprints', () => {
   it('has the agreed sizes', () => {
-    expect(Object.fromEntries(BLUEPRINTS.map(b => [b.id, b.size]))).toEqual({ lodge: 46, cottage: 72, lighthouse: 80, castle: 148 });
+    expect(Object.fromEntries(BLUEPRINTS.map(b => [b.id, b.size]))).toEqual({ lodge: 46, cottage: 72, lighthouse: 80, castle: 148, temple: 212, rocket: 112 });
   });
   it('places bottom row first, left to right', () => {
     const s = slots(BLUEPRINTS[0]);
@@ -108,8 +108,8 @@ describe('nextBricks', () => {
 describe('planStatus', () => {
   it('keeps every blueprint open', () => {
     const st = b => planStatus(b).map(p => `${p.id}:${p.unlocked ? 'open' : 'locked'}${p.built ? '+built' : ''}${p.current ? '+now' : ''}`);
-    expect(st(empty)).toEqual(['lodge:open', 'cottage:open', 'lighthouse:open', 'castle:open']);
+    expect(st(empty)).toEqual(['lodge:open', 'cottage:open', 'lighthouse:open', 'castle:open', 'temple:open', 'rocket:open']);
     expect(st({ ...empty, plan: 'cottage', built: [{ id: 'lodge', d: 'x' }] }))
-      .toEqual(['lodge:open+built', 'cottage:open+now', 'lighthouse:open', 'castle:open']);
+      .toEqual(['lodge:open+built', 'cottage:open+now', 'lighthouse:open', 'castle:open', 'temple:open', 'rocket:open']);
   });
 });

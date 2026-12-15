@@ -1,5 +1,6 @@
 import { BLUEPRINTS, toSvg } from './blueprints.js';
 import { layout, nextBricks, pickPlan, planStatus } from './bricks.js';
+import { openShowcase } from './showcase.js';
 
 const bp = id => BLUEPRINTS.find(b => b.id === id);
 const SEEN = 'subbricks.seen.v1'; // bricks already shown on the home building
@@ -30,7 +31,11 @@ export function renderBuilding(ctx) {
     const p = document.createElement('p');
     p.innerHTML = `<span class="px px38"></span> ก้อน`;
     p.firstChild.textContent = `${current.placed}/${current.size}`;
-    el.append(art, p, why);
+    const zoom = document.createElement('button');
+    zoom.type = 'button'; zoom.className = 'btn small'; zoom.textContent = 'ดูเต็มจอ / แชร์';
+    zoom.onclick = () => openShowcase(b, current.placed);
+    art.onclick = zoom.onclick; art.title = 'กดเพื่อดูเต็มจอ';
+    el.append(art, p, zoom, why);
     if (current.words.length) {
       const last = document.createElement('p');
       last.className = 'muted';
@@ -50,7 +55,13 @@ export function renderBuilding(ctx) {
     const done = document.createElement('div');
     done.className = 'built';
     done.innerHTML = '<h3>สร้างเสร็จแล้ว</h3>';
-    for (const { id } of built) done.insertAdjacentHTML('beforeend', toSvg(bp(id), bp(id).size, 1));
+    for (const { id } of built) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'built-item'; b.setAttribute('aria-label', `${bp(id).name} ดูเต็มจอและแชร์`);
+      b.innerHTML = toSvg(bp(id), bp(id).size, 1);
+      b.onclick = () => openShowcase(bp(id), bp(id).size);
+      done.append(b);
+    }
     el.append(done);
   }
   return el;
