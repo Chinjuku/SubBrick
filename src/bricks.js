@@ -34,14 +34,14 @@ export function completePlan(bricks, blueprints, day) {
 }
 
 // Blueprints unlock in order: the first is open, each next one opens when the one before it is built.
-// A built blueprint can be built again; the current plan can be switched to any unlocked one (placed bricks move with it).
+// A built blueprint can be built again; the current plan can be switched to any blueprint at any time (placed bricks move with it).
 export function planStatus(bricks, blueprints = BLUEPRINTS) {
   const built = new Set(bricks.built.map(b => b.id));
   return blueprints.map((b, i) => ({
     id: b.id,
     current: bricks.plan === b.id,
     built: built.has(b.id),
-    unlocked: i === 0 || built.has(blueprints[i - 1].id),
+    unlocked: true, // the learner picks freely (feedback 2026-12-15); no build order
     after: i ? blueprints[i - 1].id : null,
   }));
 }

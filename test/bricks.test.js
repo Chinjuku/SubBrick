@@ -71,9 +71,10 @@ describe('completePlan / pickPlan', () => {
     expect(done).toMatchObject({ plan: null, built: [{ id: 'lodge', d: '2026-02-02' }] });
     expect(full.plan).toBe('lodge');
   });
-  it('picks only unlocked blueprints, and can switch the current plan', () => {
+  it('picks any blueprint, and can switch the current plan', () => {
     expect(pickPlan(empty, 'nope')).toBe(empty);
-    expect(pickPlan(empty, 'castle')).toBe(empty); // locked until the lighthouse is built
+    expect(pickPlan(empty, 'castle').plan).toBe('castle');
+    expect(pickPlan(ledger(5, { plan: 'lodge' }), 'castle').plan).toBe('castle'); // switch before the current one is done
     expect(pickPlan(empty, 'lodge').plan).toBe('lodge');
     const active = ledger(5, { plan: 'lodge' });
     expect(pickPlan(active, 'lodge')).toBe(active);
@@ -105,11 +106,10 @@ describe('nextBricks', () => {
 });
 
 describe('planStatus', () => {
-  it('unlocks blueprints one by one and keeps built ones open', () => {
+  it('keeps every blueprint open', () => {
     const st = b => planStatus(b).map(p => `${p.id}:${p.unlocked ? 'open' : 'locked'}${p.built ? '+built' : ''}${p.current ? '+now' : ''}`);
-    expect(st(empty)).toEqual(['lodge:open', 'cottage:locked', 'lighthouse:locked', 'castle:locked']);
+    expect(st(empty)).toEqual(['lodge:open', 'cottage:open', 'lighthouse:open', 'castle:open']);
     expect(st({ ...empty, plan: 'cottage', built: [{ id: 'lodge', d: 'x' }] }))
-      .toEqual(['lodge:open+built', 'cottage:open+now', 'lighthouse:locked', 'castle:locked']);
-    expect(planStatus(empty)[3].after).toBe('lighthouse');
+      .toEqual(['lodge:open+built', 'cottage:open+now', 'lighthouse:open', 'castle:open']);
   });
 });
