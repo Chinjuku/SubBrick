@@ -56,7 +56,7 @@ describe('applyInbox', () => {
     expect(applyInbox(state(), [save(), save()], [], 'd').added).toBe(1);
   });
   it('acks and drops invalid items', () => {
-    const r = applyInbox(state(), [save({ t: -1 }), { id: 'z' }], [], 'd');
+    const r = applyInbox(state(), [save({ site: 'hulu' }), { id: 'z' }], [], 'd'); // t: -1 is repaired now, an unknown site is not
     expect(r).toMatchObject({ added: 0, acked: ['a1', 'z'] });
     expect(r.cards).toHaveLength(1);
   });
@@ -69,5 +69,27 @@ describe('applyInbox', () => {
     expect(r.seen[0]).toBe('s1');
     expect(JSON.stringify(s)).toBe(frozen);
     expect(seen).toHaveLength(499);
+  });
+});
+
+describe('repairItem via applyInbox', () => {
+  it('keeps words that only had fixable problems (videoId null from Shorts, long text, bad time)', () => {
+    const items = [
+      save({ id: 'r1', word: 'one', videoId: null, url: null }),
+      save({ id: 'r2', word: 'two', sentence: 's'.repeat(400), title: 't'.repeat(300), meaning: 'm'.repeat(300), t: NaN, end: -5 }),
+    ];
+    const r = applyInbox(state(), items, [], '2026-01-01');
+    expect(r.added).toBe(2);
+    expect(r.dropped).toBe(0);
+    const two = r.cards.find(c => c.word === 'two');
+    expect(two.example).toHaveLength(300);
+    expect(two.meaning).toHaveLength(200);
+    expect(two.source).toMatchObject({ t: 0 });
+    expect(two.source.end).toBeUndefined();
+    expect(r.cards.find(c => c.word === 'one').source.videoId).toBeUndefined();
+  });
+  it('counts words it still cannot use', () => {
+    const r = applyInbox(state(), [save({ id: 'x1', site: 'hulu' }), save({ id: 'x2', word: ' ' })], [], '2026-01-01');
+    expect(r).toMatchObject({ added: 0, dropped: 2, acked: ['x1', 'x2'] });
   });
 });

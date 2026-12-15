@@ -152,6 +152,11 @@ body.stage-mode .tabs { margin-bottom: 8px; }
 @media (min-width: 900px) { .word { font-size: 44px; } .word.small { font-size: 24px; } .meaning { font-size: 26px; } .example { font-size: 18px; } }
 .page-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
 .page-head h1 { margin: 0; }
+.head-btns { display: flex; gap: 8px; justify-content: flex-end; }
+.page-head:has(.head-btns) { flex-wrap: wrap; }
+.page-head:has(.head-btns) h1 { white-space: nowrap; }
+.refresh-msg:not(:empty) { margin: 0 0 16px; padding: 8px 12px; background: var(--yellow-lt); border: 3px solid var(--ink); }
+.refresh-msg p { margin: 0 0 4px; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0 0; }
 .search { flex: 1; min-width: 180px; min-height: 48px; font: inherit; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--r-btn); background: var(--card); color: var(--ink); }
 .undo { display: none; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 4px 4px 4px 16px; background: var(--ink); color: var(--bg); border-radius: var(--r-btn); }

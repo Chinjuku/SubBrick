@@ -30,5 +30,7 @@ describe('youtube parser', () => {
   });
   it('links a saved word back to the clip and second', () => {
     expect(youtube.link('https://www.youtube.com/watch?v=arj7oStGLkU&t=180s', 186.7)).toEqual({ videoId: 'arj7oStGLkU', url: 'https://youtu.be/arj7oStGLkU?t=186' });
+    expect(youtube.link('https://www.youtube.com/shorts/abcDEF12345', 3)).toEqual({ videoId: 'abcDEF12345', url: 'https://youtu.be/abcDEF12345?t=3' });
+    expect(youtube.link('https://www.youtube.com/', 3)).toEqual({}); // no id: saved without a link, never videoId null
   });
 });

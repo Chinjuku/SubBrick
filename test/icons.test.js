@@ -3,7 +3,7 @@ import { ICONS, iconSvg } from '../src/icons.js';
 
 describe('nav icons', () => {
   it('has a 16x16 grid for each nav page', () => {
-    for (const name of ['home', 'review', 'clips', 'cards', 'settings']) {
+    for (const name of ['home', 'review', 'clips', 'cards', 'stats', 'settings']) {
       const g = ICONS[name];
       expect(g, name).toHaveLength(16);
       expect(g.every(r => r.length === 16), name).toBe(true);

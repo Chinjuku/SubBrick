@@ -15,8 +15,10 @@ export default {
   title: doc => text(doc.querySelector('h1.ytd-watch-metadata')) || doc.title.replace(/^\(\d+\)\s*/, '').replace(/ - YouTube$/, ''),
   video: doc => doc.querySelector('video.html5-main-video') ?? doc.querySelector('video'),
   // YouTube cards can replay their sentence in review
+  // watch?v=ID and /shorts/ID; nothing when the page has no video id (the word is still saved, without a replay link)
   link(url, t) {
-    const videoId = new URL(url).searchParams.get('v');
-    return { videoId, url: `https://youtu.be/${videoId}?t=${Math.floor(t)}` };
+    const u = new URL(url);
+    const videoId = u.searchParams.get('v') || u.pathname.match(/^\/(?:shorts|live)\/([\w-]{6,})/)?.[1];
+    return videoId ? { videoId, url: `https://youtu.be/${videoId}?t=${Math.floor(t)}` } : {};
   },
 };

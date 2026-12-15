@@ -32,9 +32,28 @@ export function renderManage(ctx) {
   const search = h('input', { type: 'search', class: 'search', 'aria-label': 'ค้นหาคำหรือความหมาย', placeholder: 'ค้นหาคำหรือความหมาย', oninput: e => { query = e.target.value; drawList(); } });
   const dueChip = h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', onclick: () => { dueOnly = !dueOnly; drawList(); } });
   const undoBar = h('div', { class: 'undo', role: 'status' });
+  // words saved from the extension that did not show up: pull them again (and re-read the deck from storage)
+  const refreshMsg = h('div', { class: 'refresh-msg', role: 'status' });
+  const refreshBtn = h('button', { type: 'button', class: 'btn', onclick: refresh }, 'รีเฟรชคำ');
+  async function refresh() {
+    if (!ctx.refreshWords) return;
+    refreshBtn.disabled = true; refreshBtn.textContent = 'กำลังดึง…';
+    const r = await ctx.refreshWords();
+    if (!root.isConnected) return;
+    refreshBtn.disabled = false; refreshBtn.textContent = 'รีเฟรชคำ';
+    const dropped = r.dropped ? ` (มี ${r.dropped} คำที่ข้อมูลเสียจนเพิ่มไม่ได้)` : '';
+    if (r.status === 'noext') {
+      fill(refreshMsg, h('p', {}, 'ส่วนขยายไม่ตอบ ถ้าเพิ่งติดตั้งหรืออัปเดตส่วนขยาย ให้รีโหลดหน้านี้ 1 ครั้ง คำที่เก็บไว้จะเข้ามาเอง (ส่วนขยายใช้ได้เฉพาะ Chrome บนคอมพิวเตอร์)'),
+        h('button', { type: 'button', class: 'btn small', onclick: () => location.reload() }, 'รีโหลดหน้านี้'));
+    } else {
+      fill(refreshMsg, h('p', {}, r.status === 'added' ? `เพิ่มคำใหม่ ${r.added} คำแล้ว${dropped}` : `ไม่มีคำใหม่ รายการเป็นปัจจุบันแล้ว${dropped}`));
+      drawList();
+    }
+  }
   const list = h('ul', { class: 'list' });
   root.append(
-    h('div', { class: 'page-head' }, h('h1', {}, 'การ์ดทั้งหมด'), addBtn),
+    h('div', { class: 'page-head' }, h('h1', {}, 'การ์ดทั้งหมด'), h('div', { class: 'head-btns' }, refreshBtn, addBtn)),
+    refreshMsg,
     form,
     h('div', { class: 'toolbar' }, search, dueChip),
     undoBar, list);

@@ -98,6 +98,19 @@ const ctx = {
       met: goalMet(e, state.settings.goal), streak: streak(state.log, day, state.settings.goal) };
   },
   refresh: () => route(),
+  // "refresh words": re-read the deck, ask the extension for its queue, report what came in.
+  // -> 'added' | 'none' | 'noext' (no answer: no extension here, or an old one left behind after an update)
+  async refreshWords() {
+    state.cards = load(localStorage, today());
+    const t0 = Date.now(), before = state.cards.length;
+    state.pulling = true;
+    toBridge({ type: 'hello', v: 1 });
+    await new Promise(r => setTimeout(r, 1500));
+    state.pulling = false;
+    updateCount();
+    if (!(state.inboxAt >= t0)) return { status: 'noext' };
+    return { status: state.cards.length > before ? 'added' : 'none', added: state.cards.length - before, dropped: state.inboxLast?.dropped ?? 0 };
+  },
 };
 
 function updateCount() {
@@ -108,7 +121,7 @@ function updateCount() {
 // '#/clips/<videoId>' and the like share their page with '#/clips'; '#/import' is #8's old name for clips
 const ROUTES = {
   '#/': ['home', renderHome], '#/review': ['review', renderReview], '#/clips': ['clips', renderImport], '#/import': ['clips', renderImport],
-  '#/cards': ['cards', renderManage], '#/settings': ['settings', renderSettings], '#/level': ['settings', renderLevel], '#/install': ['settings', renderInstall], '#/welcome': ['home', renderWelcome], '#/stats': ['home', renderStats],
+  '#/cards': ['cards', renderManage], '#/settings': ['settings', renderSettings], '#/level': ['settings', renderLevel], '#/install': ['settings', renderInstall], '#/welcome': ['home', renderWelcome], '#/stats': ['stats', renderStats],
 };
 
 function route() {
@@ -151,8 +164,22 @@ addEventListener('message', e => {
     && saveJson(localStorage, INBOX, { seen: r.seen });
   if (stored && r.acked.length) toBridge({ type: 'ack', ids: r.acked });
   if (first) sendSnapshot();
+  state.inboxAt = Date.now(); state.inboxLast = { added: r.added, dropped: r.dropped ?? 0 };
   if (r.added) { ctx.logEvent({ words: r.added }); dam.react('saved'); }
-  if (first || (r.added && page === 'home')) route(); // Dam's clips hint and the home counts change
+  // pages that list words show the new ones at once; never re-render under someone typing or mid-review
+  const typing = ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName) && app.contains(document.activeElement);
+  if (state.pulling) hint(); // a refresh redraws its own list
+  else if (first || (r.added && ['home', 'cards', 'stats'].includes(page) && !typing)) route();
+});
+
+// back to this tab: ask the extension for anything saved meanwhile (it also pushes on save, this covers a missed push)
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') toBridge({ type: 'hello', v: 1 }); });
+// another SubBricks tab changed the deck: read it again so this tab never shows (or saves over) an old list
+addEventListener('storage', e => {
+  if (e.key !== 'flashcards.v1' || page === 'review') return;
+  state.cards = load(localStorage, today());
+  updateCount();
+  if (['home', 'cards', 'stats'].includes(page)) route();
 });
 
 addEventListener('hashchange', route);
